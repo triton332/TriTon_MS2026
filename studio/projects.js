@@ -667,6 +667,17 @@ async function testProjects(good) {
   if(!await flushDraft()) throw Error('Draft failed')
   setEditing(true)
   showLyrics()
+  const lines=$('lrcText')
+  lines.value='[00:00.10]\n[00:00.40][00:00.60] Dòng sau'
+  lines.setSelectionRange(0,0)
+  $('stampLine').click()
+  if(lines.value!==lrcStamp(Math.round(pos*1000))+' \n[00:00.40][00:00.60] Dòng sau')
+    throw Error('Restamping a blank cue damaged the next line')
+  const second=lines.value.indexOf('\n')+1
+  lines.setSelectionRange(second,second)
+  $('stampLine').click()
+  if(!lines.value.endsWith(' [00:00.60] Dòng sau'))
+    throw Error('Restamping erased a repeated cue')
   $('lrcText').value='[00:00.20] Kiểm thử có dấu\n[00:00.70]'
   $('saveLyrics').click()
   setEditing(false)

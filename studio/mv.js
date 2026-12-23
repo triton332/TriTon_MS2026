@@ -345,7 +345,9 @@ function showLyrics() {
   }
   $('stampLine').onclick=()=>{
     const index=box.value.slice(0,box.selectionStart).lastIndexOf('\n')+1
-    const len=(box.value.slice(index).match(/^(?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+/)||[''])[0].length
+    // Change only the first stamp on this line. Whitespace must not
+    // consume a newline after a blank cue or another occurrence's stamp.
+    const len=(box.value.slice(index).match(/^[ \t]*(?:\[\d+:\d+(?:[.:]\d+)?\][ \t]*)?/)||[''])[0].length
     box.setRangeText(lrcStamp(Math.round(pos*1000))+' ',index,index+len,'end')
     box.focus()
   }

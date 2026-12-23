@@ -2,6 +2,7 @@
 
 ## Sprint 04 · Thiết kế MV, 24/12/2026
 
+- Sửa thao tác **Gắn mốc** ở dòng trống có thời gian từng làm mất mốc của dòng kế tiếp. Chỉ thay mốc đầu trên dòng đang chọn. Giữ mốc lặp và ký tự xuống dòng. Kiểm tra hai trường hợp trong bản đóng gói.
 - Sửa lỗi cắt mất mặt trăng khi chọn mẫu Ballad ở 9:16. Trên mẫu theo thể loại, khung dọc giữ trọn chiều ngang của mặt trời hoặc mặt trăng khi chuyển động. Nếu có bìa, lấy vùng đồi bên trái. Ảnh riêng, mẫu Nguyên bản và 16:9 giữ cách lấy hình cũ. Kiểm tra cả hai biên chuyển động trong bản đóng gói.
 - Bổ sung chỉnh chữ trực tiếp, ba phông/kiểu chữ, màu và cỡ theo từng tỷ lệ. Sửa tình huống thao tác kéo nhanh chỉ nhận nhấn và thả. Lấy tọa độ cuối khi thả chuột. Đã thử bằng Qt trên Linux với cửa sổ 1366 × 768.
 - Thêm Ballad, Acoustic, City Pop, EDM, chuyển động nền và logo. Trình xem và MP4 dùng cùng bố cục, phông đóng gói và hàm chuyển động tương ứng.
