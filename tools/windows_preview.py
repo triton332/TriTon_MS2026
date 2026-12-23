@@ -14,12 +14,28 @@ sys.path.insert(0, str(ROOT))
 SMOKE = sys.argv[1:] == ["--self-test"]
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioPreview"
 
+if os.name == "nt" and getattr(sys, "frozen", False):
+    # WebEngine's child process must find its own data in the relocated bundle.
+    qt = ROOT / "PyQt5" / "Qt5"
+    for key, path in {
+        "QTWEBENGINEPROCESS_PATH": qt / "bin/QtWebEngineProcess.exe",
+        "QTWEBENGINE_RESOURCES_PATH": qt / "resources",
+        "QTWEBENGINE_LOCALES_PATH": qt / "translations/qtwebengine_locales",
+    }.items():
+        if path.exists():
+            os.environ[key] = str(path)
+
 if SMOKE:
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    if os.name != "nt":
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    else:
+        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu --enable-logging --log-level=0"
+        os.environ["CHROME_LOG_FILE"] = str(STATE.parent / "engine.log")
+        os.environ["QT_LOGGING_RULES"] = "qt.webenginecontext.debug=true"
     os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu")
     os.environ.setdefault("QT_QUICK_BACKEND", "software")
 
-from PyQt5.QtCore import QObject, Qt, QThread, QTimer, QUrl, pyqtSignal, pyqtSlot
+from PyQt5.QtCore import QObject, Qt, QThread, QTimer, QUrl, pyqtSignal, pyqtSlot, qInstallMessageHandler
 from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PyQt5.QtWebChannel import QWebChannel
@@ -149,6 +165,12 @@ class Bridge(QObject):
                 QTimer.singleShot(150, QApplication.instance().quit)
 
 
+def trace(message):
+    if SMOKE:
+        with (STATE.parent / "triton-trace.log").open("a", encoding="utf-8") as log:
+            print(message, file=log, flush=True)
+
+
 def fail(message):
     (STATE.parent / "triton-test-error.txt").write_text(message, encoding="utf-8")
     QApplication.exit(1)
@@ -189,6 +211,7 @@ class Studio(QWebEngineView):
             self.showNormal()
 
     def loaded(self, ok):
+        trace(f"Page loaded {ok}")
         if not ok:
             if SMOKE:
                 fail("Page failed to load")
@@ -207,11 +230,16 @@ class Studio(QWebEngineView):
 
 def main():
     STATE.mkdir(parents=True, exist_ok=True)
+    if SMOKE:
+        qInstallMessageHandler(lambda typ, context, text: trace(text))
+    trace("Initializing Qt")
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
     app.setApplicationName("TriTonStudioPreview")
+    trace("Creating browser")
     window = Studio()
+    trace("Showing window")
     window.show()
     if SMOKE:
         QTimer.singleShot(110000, lambda: fail("No successful export within 110 seconds"))

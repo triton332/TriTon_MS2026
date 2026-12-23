@@ -453,7 +453,15 @@ function size() {
   }) + ' MB'
 }
 
+function paintControls() {
+  for (const el of [$('amp'),$('vol'),$('zoom')]){
+    const value = el === $('vol') && muted ? 0 : Number(el.value)
+    el.style.setProperty('--fill', 100*(value-Number(el.min))/(Number(el.max)-Number(el.min))+'%')
+  }
+}
+
 function settings() {
+  paintControls()
   setGroup('fps', [24, 30, 60].indexOf(fps));
   setGroup('modes', mode);
   setGroup('swatches', tint);
@@ -485,7 +493,7 @@ function list() {
   $('infotitle').textContent = tr().buffer ? 'Tệp trên thiết bị' : 'Bản mẫu im lặng'
   $('hint').textContent = tr().buffer ? tr().type + ' · ' + tr().buffer.sampleRate + ' Hz · ' + tr().buffer.numberOfChannels + ' kênh. Tệp trong phiên hiện tại.' : 'Chọn Nhập âm thanh để nghe thử và xuất MP4.'
   $('remove').hidden = !tr().buffer
-  $('tracks').scrollLeft = 0
+  if (index === 0) { $('tracks').scrollTop = 0; $('tracks').scrollLeft = 0 }
 }
 $('remove').onclick = () => {
   if (!tr().buffer || busy) return;
@@ -519,6 +527,7 @@ function audioContext() {
 }
 
 function volume() {
+  paintControls()
   if (gain) gain.gain.value = muted ? 0 : $('vol').value / 100;
   $('mute').innerHTML = icon(muted || !Number($('vol').value) ? 'silent' : 'speaker')
 }
@@ -591,6 +600,7 @@ function tick() {
 }
 let frame
 async function startPlay() {
+  if (busy) return
   if (pos >= dur()) pos = 0
   if (tr().buffer) {
     let a = audioContext();
@@ -601,7 +611,7 @@ async function startPlay() {
       note('Chưa thể phát âm thanh. Hãy kiểm tra thiết bị phát.');
       return
     }
-    if (old !== tr() || playing) return;
+    if (busy || old !== tr() || playing) return;
     source = a.createBufferSource();
     source.buffer = tr().buffer;
     source.connect(gain);
@@ -670,13 +680,13 @@ $('ruler').onpointerup = $('ruler').onpointercancel = () => {
   ruler();
   if (resume && pos < dur()) startPlay()
 }
-$('zoom').oninput = ruler;
+$('zoom').oninput = () => { paintControls(); ruler() };
 $('larger').onclick = () => {
-  $('zoom').stepUp(2);
+  $('zoom').stepUp(2);paintControls();
   ruler()
 };
 $('smaller').onclick = () => {
-  $('zoom').stepDown(2);
+  $('zoom').stepDown(2);paintControls();
   ruler()
 }
 $('choose').onclick = () => $('files').click();

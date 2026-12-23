@@ -453,7 +453,7 @@ aside {
 }
 
 .volume {
-    justify-content: end;
+    justify-content: flex-end;
     gap: 0
 }
 
@@ -1162,3 +1162,25 @@ dialog b {
 .legacy-flex .theme img { height:52px; margin-bottom:6px }
 .legacy-flex #stage canvas { height:auto }
 select option {background:#23252a; color:#eff1f5}
+
+/* Keep the approved lime controls on Qt Chromium builds without accent-color. */
+input[type=range] {
+    -webkit-appearance:none;
+    border-radius:8px;
+    background:linear-gradient(to right,var(--hi) var(--fill),#626770 var(--fill));
+}
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none;
+    height:14px;
+    width:14px;
+    background:var(--hi);
+    border-radius:50%;
+}
+.swatch[aria-pressed=true] {
+    outline:none;
+    box-shadow:0 0 0 3px var(--bg), 0 0 0 4px var(--color);
+}
+.theme[aria-pressed=true] img {
+    outline:none;
+    box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--hi);
+}

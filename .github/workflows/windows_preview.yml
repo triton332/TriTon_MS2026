@@ -55,10 +55,11 @@ jobs:
           $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'StudioState'
           New-Item -ItemType Directory -Path $env:LOCALAPPDATA
           $exe = Join-Path $target 'TriTonStudio.exe'
-          $p = Start-Process -FilePath $exe -ArgumentList '--self-test' -WorkingDirectory $target -PassThru
+          Get-ChildItem -Path $target -Recurse -File -Include QtWebEngineProcess.exe,icudtl.dat,qtwebengine_resources.pak | Select-Object -ExpandProperty FullName
+          $p = Start-Process -FilePath $exe -RedirectStandardError "$env:LOCALAPPDATA/stderr.log" -ArgumentList '--self-test' -WorkingDirectory $target -PassThru
           if (!$p.WaitForExit(150000)) { throw 'EXE self-test timed out' }
           if ($p.ExitCode -ne 0) {
-            Get-Content "$env:LOCALAPPDATA/triton-test-error.txt" -ErrorAction SilentlyContinue
+            Get-ChildItem -Path $env:LOCALAPPDATA -Recurse -File -Include '*.log','triton-test-error.txt' | ForEach-Object { Get-Content $_.FullName -Tail 35 -ErrorAction SilentlyContinue }
             throw "EXE self-test failed ($($p.ExitCode))"
           }
           Get-Content "$env:LOCALAPPDATA/TriTonStudioPreview/passed.txt" -ErrorAction Stop
