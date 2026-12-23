@@ -8,10 +8,12 @@ import tempfile
 from uuid import uuid4
 from zipfile import ZIP_STORED, ZipFile
 
+from .mv import validate_design
+
 CHUNK = 384 * 1024
 MAX_FILE = 120 * 1024 * 1024
 MAX_TOTAL = 512 * 1024 * 1024
-MAX_META = 512 * 1024
+MAX_META = 8 * 1024 * 1024
 FORMAT = "TriTon/1"
 HEX = re.compile(r"[0-9a-f]{64}")
 ID = re.compile(r"[0-9a-f]{32}")
@@ -27,7 +29,7 @@ def interval(value, lo, hi):
 
 
 def validate_project(doc):
-    check(type(doc) is dict and doc.get("format") == FORMAT)
+    check(type(doc) is dict and doc.get("format") in (FORMAT, "TriTon/2"))
     check(isinstance(doc.get("name"), str) and 0 < len(doc["name"].strip()) <= 100)
     tracks = doc.get("tracks")
     check(type(tracks) is list and 1 <= len(tracks) <= 64)
@@ -54,6 +56,10 @@ def validate_project(doc):
                                 fps=(24, 30, 60), amp=range(15, 101), res=range(4),
                                 rate=(4, 6, 12), aspect=range(3)).items():
             check(type(cfg.get(key)) is int and cfg[key] in values)
+        if doc["format"] == "TriTon/2":
+            validate_design(rec.get("design"))
+        else:
+            check("design" not in rec)
         status = rec.get("channels")
         check(type(status) is list and len(status) == 2)
         for row in status:

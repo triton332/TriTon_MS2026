@@ -1,6 +1,12 @@
 # Backlog | TriTon Music Studio 2026
 
-## Nhánh thử Sprint 03
+## Nhánh thử Sprint 04
+
+- MS-08 đã có xuất nhiều tỷ lệ từ một nguồn, bố cục chữ độc lập và lịch sử MP4 cục bộ. Còn thiếu lưu ảnh chụp cấu hình bất biến để dựng lại từng lần xuất.
+- MS-12 đã có nhập LRC/TXT, chữ ghi vào hình theo dòng, mẫu và chuyển động. Chưa căn tự động theo giọng hát hoặc tô màu theo từng từ.
+- Ưu tiên kiểm tra tốc độ dựng bài dài, khả năng đọc trên màn hình nhỏ và đồng bộ với bản thu được phép sử dụng. Xem [hướng dẫn S04](tools/HUONG_DAN.txt).
+
+## Mốc Sprint 03
 
 Thử nghiệm riêng trên `sprint03/projects`. Xem [hướng dẫn sử dụng](tools/HUONG_DAN.txt). Các mốc ổn định v13.2 bên dưới giữ phạm vi riêng.
 

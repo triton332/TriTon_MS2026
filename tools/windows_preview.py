@@ -13,7 +13,7 @@ from uuid import uuid4
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))
 SMOKE = sys.argv[1:] == ["--self-test"]
-STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS03"
+STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS04"
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -41,7 +41,8 @@ from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
 from studio.projects import Library
-from studio.exporter import Cancelled, encode, validate
+from studio.exporter import Cancelled, encode, validate, size_for
+from studio.mv import History, layer_names
 
 
 class Render(QThread):
@@ -105,6 +106,8 @@ class ProjectBridge(QObject):
             return json.dumps({"error": str(exc) or "Không thể xử lý dữ liệu."})
 
     def run_request(self, action, data):
+        if action == "history":
+            return History(STATE).page(data)
         if action == "store":
             if len(data["data"]) > 525000:
                 raise ValueError("Gói dữ liệu quá lớn.")
@@ -198,6 +201,7 @@ class ProjectBridge(QObject):
 class Bridge(QObject):
     progress = pyqtSignal(int)
     done = pyqtSignal(bool, str)
+    historyError = pyqtSignal(str)
 
     def __init__(self, window):
         super().__init__(window)
@@ -247,6 +251,8 @@ class Bridge(QObject):
             self.temp = tempfile.TemporaryDirectory(prefix="triton-")
             self.folder = Path(self.temp.name)
             self.output, self.cfg = dest, cfg
+            self.layers = layer_names(cfg)
+            self.layer_bytes = 0
             self.remaining = {"source.pcm": cfg["samples"] * cfg["channels"] * 2,
                               "heights.bin": frames * 154}
             (self.folder / "poster.jpg").write_bytes(base64.b64decode(poster, validate=True))
@@ -270,9 +276,24 @@ class Bridge(QObject):
         except (OSError, ValueError):
             return False
 
+    @pyqtSlot(str, str, result=bool)
+    def addLayer(self, name, content):
+        if not self.temp or self.worker or name not in self.layers or len(content) > 16000000:
+            return False
+        try:
+            raw = base64.b64decode(content, validate=True)
+            if not raw or self.layer_bytes + len(raw) > 256 * 1024 * 1024:
+                return False
+            (self.folder / name).write_bytes(raw)
+            self.layer_bytes += len(raw)
+            self.layers.remove(name)
+            return True
+        except (OSError, ValueError):
+            return False
+
     @pyqtSlot(result=bool)
     def finish(self):
-        if self.worker or not self.temp or any(self.remaining.values()):
+        if self.worker or not self.temp or self.layers or any(self.remaining.values()):
             return False
         self.worker = Render(self.folder, self.output, self.cfg)
         self.worker.progress.connect(self.progress.emit)
@@ -299,12 +320,20 @@ class Bridge(QObject):
         self.clear()
         if not error:
             self.last_dir = self.output.parent
+            if "record" in self.cfg:
+                try:
+                    History(STATE).add(self.cfg, self.output, size_for(self.cfg))
+                except Exception as exc:
+                    self.historyError.emit(str(exc))
+                    if SMOKE:
+                        fail(str(exc))
+                        return
         self.done.emit(not error, error or str(self.output))
         if SMOKE and not self.cfg.get("batch"):
             if error:
                 fail(error)
             else:
-                (STATE / "passed.txt").write_text("Project archive + recovery -> Qt UI -> FFmpeg -> ffprobe", encoding="utf-8")
+                (STATE / "passed.txt").write_text("MV project + captions + batch + history -> FFmpeg -> ffprobe", encoding="utf-8")
                 QTimer.singleShot(150, QApplication.instance().quit)
 
 
@@ -332,7 +361,7 @@ class Studio(QWebEngineView):
     def __init__(self):
         super().__init__()
         self.setPage(LocalPage(self))
-        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 03")
+        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 04")
         self.resize(1366, 768)
         self.setMinimumSize(920, 620)
         self.setContextMenuPolicy(Qt.NoContextMenu)
@@ -404,7 +433,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS03")
+    app.setApplicationName("TriTonStudioS04")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():

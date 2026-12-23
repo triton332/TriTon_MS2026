@@ -234,56 +234,17 @@ function coverImage(a,image,x,y,width,height) {
   a.drawImage(image,(image.width-w)/2,(image.height-h)/2,w,h,x,y,width,height)
 }
 
-function poster(canvas = $('art')) {
-  const aspect = $('aspect').selectedIndex
-  const height = [810,1800,2560][aspect], offset=(height-810)/2
-  if(canvas === $('art')) {
-    $('stage').dataset.aspect = String(aspect)
-    for(const layer of [canvas,$('visual')]) {
-      if(layer.height !== height) layer.height = height
-    }
-    updateSizes()
+function poster() {
+  const aspect=aspectNo()
+  $('stage').dataset.aspect=String(aspect)
+  for(const layer of [$('art'),$('visual')]) {
+    if(layer.height!==heightsMV[aspect]) layer.height=heightsMV[aspect]
   }
-  const a = canvas.getContext('2d'), m = tr().media || {}
-  const scale=canvas.width/1440
-  a.setTransform(scale,0,0,scale,0,0)
-  a.shadowBlur=0
-  const base=m.background ? m.background.img :
-    canvas===$('art') ? scenes[theme] : landscape(theme, Math.max(canvas.width,aspect?2560:0))
-  coverImage(a,base,0,0,1440,height)
-  a.save()
-  a.translate(0,offset)
-  const shade = a.createLinearGradient(0,-offset,0,810+offset)
-  shade.addColorStop(0,'#07101c16')
-  shade.addColorStop(.51,m.background?'#05101c86':'#05101c35')
-  shade.addColorStop(.78,m.background?'#05101c99':'#05101c18')
-  shade.addColorStop(1,'#05101c25')
-  a.fillStyle=shade
-  a.fillRect(0,-offset,1440,height)
-  if(m.cover) {
-    const side = aspect ? Math.min(offset+110,580) : 232
-    a.save()
-    a.beginPath()
-    a.roundRect(720-side/2,290-side,side,side,16)
-    a.clip()
-    coverImage(a,m.cover.img,720-side/2,290-side,side,side)
-    a.restore()
-  }
-  if(m.logo) {
-    const img = m.logo.img, f=Math.min(210/img.width,96/img.height)
-    a.drawImage(img,1376-img.width*f,52-offset,img.width*f,img.height*f)
-  }
-  a.fillStyle = '#fffbe9'
-  a.textAlign = 'center'
-  a.shadowColor = '#010d18b0'
-  a.shadowBlur = 20 * scale
-  a.shadowOffsetY = 3 * scale
-  a.font = '700 19px Inter'
-  a.fillText(Array.from((tr().artist === undefined ? 'TRITON STUDIO' : tr().artist).toUpperCase()).join(' '),720,366,1190)
-  a.font = '400 84px StudioSerif'
-  a.fillText(tr().title === undefined ? tr().n : tr().title,720,476,1180)
-  a.restore()
+  updateSizes()
+  syncMV()
+  paintBase($('art'),pos)
 }
+
 function demo(x, k) {
   let t = 2 * Math.PI * x;
   return (.21 + .6 * Math.abs(Math.sin(8.2 * t + k) * Math.cos(4.85 * t)) + .19 * Math.sin(t * 22 + k)) * (.24 + .76 * Math.abs(Math.sin(135 * t + Math.sin(38 * t) * 6))) * Math.min(1, x * 20, (1 - x) * 24)
@@ -387,6 +348,7 @@ function measure(t) {
 }
 
 function visual() {
+  if(design().motion) paintBase($('art'),pos)
   let a = $('visual').getContext('2d')
   a.clearRect(0, 0, 1440, a.canvas.height);
   a.save(); a.translate(0,(a.canvas.height-810)/2)
@@ -397,6 +359,7 @@ function visual() {
     a.fill()
   })
   a.restore()
+  showLayers(a)
 }
 
 function ruler() {
@@ -521,6 +484,7 @@ function syncExport() {
   $('saveProject').disabled = importing || !native || !tracks.some(s=>s.buffer)
   $('projects').disabled = importing || !native
   $('profile').disabled = importing
+  $('editLyrics').disabled = importing || !tr().buffer
   $('images').disabled = importing || !tr().buffer
   $('images').title = tr().buffer ? 'Hình nền, logo, ảnh bìa' : 'Nhập âm thanh để thêm ảnh'
 }
@@ -827,7 +791,7 @@ $('full').onclick = async () => {
     note('Hãy mở tệp bằng trình duyệt hỗ trợ toàn màn hình.')
   }
 }
-$('stage').onclick = () => $('play').click()
+$('stage').onclick = () => { if(!editing) $('play').click() }
 $('themes').innerHTML = titles.map((s, i) => '<button class="theme"><img alt="" src="' + thumbs[i] + '">' + s + '</button>').join('')
 $('swatches').innerHTML = colors.map((s, i) => '<button aria-label="' + ['Kem', 'Xanh lá', 'Xanh ngọc', 'Cam', 'Tím'][i] + '" class="swatch" style="--color:' + s + '"></button>').join('')
 function setTheme(i) {
@@ -894,7 +858,7 @@ $('reset').onclick = () => {
 }
 $('save').onclick = () => {
   try {
-    localStorage.setItem('triton_s03', JSON.stringify(options()));
+    localStorage.setItem('triton_s04', JSON.stringify(options()));
     note('Đã lưu cấu hình trên máy này.')
   } catch {
     note('Trình duyệt đang chặn lưu cục bộ. Vui lòng kiểm tra quyền ghi.')
@@ -912,18 +876,19 @@ $('song').oninput = () => {
   tr().title = $('song').value;
   $('tracks').children[index].querySelector('.name').textContent=tr().title||tr().n
   changed()
-  poster()
+  poster(); visual()
 }
 $('artist').oninput = () => {
   tr().artist = $('artist').value; changed()
-  poster()
+  poster(); visual()
 }
-$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
+$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Thiết kế cho phép kéo chữ, đặt phông, hiệu ứng nền và logo. Nhập lời từ LRC hoặc TXT. Mỗi tỷ lệ có bố cục chữ riêng. Lịch sử ghi lại các MP4 đã xuất trên máy.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
 $('modal').oncancel = e => {
   if (busy || projectBusy || batchActive) e.preventDefault()
 }
 const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, channel => {
   native = channel.objects.studio
+  native.historyError.connect(msg=>historyWarning=msg)
   window.projectApi=channel.objects.projects
   native.progress.connect(p => updateProgress(p, 'Đang dựng video'))
   native.done.connect((ok, message) => {
@@ -938,7 +903,7 @@ const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, cha
     $('dialogtitle').textContent = ok ? 'Đã xuất MP4' : 'Chưa xuất video'
     $('dialogbody').textContent = ''
     let text = document.createElement('p');
-    text.textContent = message;
+    text.textContent = message+(historyWarning?' · Không ghi được lịch sử. '+historyWarning:'');
     $('dialogbody').append(text)
     if (ok) {
       let b = document.createElement('button');
@@ -973,6 +938,7 @@ async function exportVideo() {
   busy = true;
   token++;
   cancelled = false
+  if(!batchActive) historyWarning=''
   $('close').hidden = true
   const buf = tr().buffer,
     samples = buf.length,
@@ -1000,10 +966,12 @@ async function exportVideo() {
     const canvas = document.createElement('canvas')
     const [width,height]=dimensions(cfg)
     canvas.width=width; canvas.height=height
-    poster(canvas)
+    movieConfig(cfg)
+    paintBase(canvas,0,true)
     const error = await call('begin', JSON.stringify(cfg), canvas.toDataURL('image/jpeg', .96).split(',')[1])
     canvas.width = 0
     if (error) throw Error(error)
+    await sendLayers(cfg)
     // Convert only the user-selected buffer. Preview gain and mute never affect the master.
     const left = buf.getChannelData(0),
       right = channels === 2 ? buf.getChannelData(1) : null
@@ -1041,6 +1009,7 @@ $('export').onclick = () => {
   modal('Xuất video', '<p>Xuất toàn bộ bài, không thay đổi âm lượng theo nút nghe thử.</p><div class="summary"></div><button class="primary" id="render">Chọn nơi lưu và xuất</button>')
   const params = {
     'Tệp nguồn': tr().filename,
+    'Phụ đề': design().cues.length+' mốc',
     'Hiển thị': mode ? 'Phổ tần' : 'Dạng sóng',
     'Nền': tr().media.background?'Ảnh riêng':titles[theme],
     'Tỷ lệ': $('aspect').value,
@@ -1131,7 +1100,7 @@ document.onkeydown = e => {
   }
 }
 try {
-  apply(JSON.parse(localStorage.getItem('triton_s03')))
+  apply(JSON.parse(localStorage.getItem('triton_s04')))
 } catch {}
 makePeaks();
 list();

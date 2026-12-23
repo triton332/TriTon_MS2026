@@ -74,6 +74,7 @@ function newRecord(parent,audio,bytes) {
     master:!parent, title:parent?(parent.title===undefined?parent.n:parent.title):undefined,
     artist:parent?parent.artist:undefined, notes:'',
     channels:platforms.map(()=>({rights:0,state:0,url:''})),
+    design:parent?{...copyData(parent.design),cues:[]}:copyData({...design(),cues:[]}),
     settings:options(),media:parent?{...parent.media}:{}
   }
 }
@@ -91,12 +92,12 @@ function manifest() {
   const real=projectTracks()
   if(!real.length) return null
   return {
-    format:'TriTon/1',name:projectName,selected:tr().id||real[0].id,
+    format:'TriTon/2',name:projectName,selected:tr().id||real[0].id,
     millis:tr().buffer?Math.round(pos*1000):0,
     tracks:real.map(t=>({
       id:t.id,song:t.song,master:t.master,label:t.label,filename:t.filename,
       title:t.title===undefined?t.n:t.title,artist:t.artist===undefined?'TriTon Studio':t.artist,
-      audio:t.audio,settings:t.settings,notes:t.notes,channels:t.channels,
+      design:t.design||defaultDesign(),audio:t.audio,settings:t.settings,notes:t.notes,channels:t.channels,
       background:t.media.background?t.media.background.ref:null,
       logo:t.media.logo?t.media.logo.ref:null,cover:t.media.cover?t.media.cover.ref:null
     }))
@@ -277,7 +278,9 @@ async function restoreProject(packet) {
         }
         media[key]=pictures.get(ref)
       }
-      next.push({...rec, media,buffer,bytes:bytes.length,d:buffer.duration,t:rec.settings.theme,
+      if(rec.design && rec.design.cues.some(c=>c[0]>Math.round(buffer.duration*1000)+10))
+        throw Error('Phụ đề vượt thời lượng bản thu.')
+      next.push({...rec, design:rec.design||defaultDesign(),media,buffer,bytes:bytes.length,d:buffer.duration,t:rec.settings.theme,
         n:rec.filename.replace(/\.[^.]+$/,'')||rec.filename,
         type:rec.filename.split('.').pop().toUpperCase().slice(0,8)})
     }
@@ -543,7 +546,8 @@ function showBatch() {
   if($('batch').disabled || busy || projectBusy) return
   stop()
   dialog('Xuất loạt',
-    '<p>Mặc định chọn bản chính của mỗi bài. Mỗi tệp dùng thiết lập riêng. Video có tên trùng sẽ được thêm số thứ tự.</p>'+
+    '<p>Mặc định chọn bản chính của mỗi bài. Chọn nhiều tỷ lệ để xuất cùng một bản thu. Để trống nếu muốn giữ tỷ lệ riêng từng bản.</p>'+
+    '<div class="row spread" id="ratios">'+formats.map((f,i)=>'<label><input type="checkbox" value="'+i+'">'+f+'</label>').join('')+'</div>'+
     '<div id="jobs" class="scroller"></div><div class="actions"><button class="outline" id="allJobs">Chọn tất cả</button><button class="primary" id="startJobs">Chọn thư mục và xuất</button></div>')
   const boxes=projectTracks().map(t=>{
     const row=document.createElement('label')
@@ -562,12 +566,14 @@ function showBatch() {
     $('jobs').append(row)
     return {box,t}
   })
+  const ratios=()=>all('#ratios input:checked').map(x=>Number(x.value))
   function refresh() {
     const n=boxes.filter(x=>x.box.checked).length
     $('startJobs').disabled=!n
-    $('startJobs').textContent='Chọn thư mục và xuất '+n+' bản'
+    $('startJobs').textContent='Xuất '+(n*(ratios().length||1))+' video…'
     $('allJobs').textContent=n===boxes.length?'Bỏ chọn':'Chọn tất cả'
   }
+  all('#ratios input').forEach(x=>x.onchange=refresh)
   boxes.forEach(x=>x.box.onchange=refresh)
   $('allJobs').onclick=()=>{
     const next=!boxes.every(x=>x.box.checked)
@@ -575,21 +581,32 @@ function showBatch() {
     refresh()
   }
   refresh()
-  $('startJobs').onclick=()=>runBatch(boxes.filter(x=>x.box.checked).map(x=>x.t))
+  $('startJobs').onclick=()=>runBatch(boxes.filter(x=>x.box.checked).map(x=>x.t),ratios())
 }
 
-async function runBatch(queue) {
+async function runBatch(sources,ratios=[]) {
+  const queue=[]
+  for(const t of sources) {
+    for(const aspect of (ratios.length?ratios:[t.settings.aspect])) queue.push({t,aspect})
+  }
   if(batchActive || busy || !queue.length) return
   const original=tr(), when=pos, results=[]
   batchActive=true
+  historyWarning=''
+  $('dialogbody').querySelectorAll('button,input').forEach(b=>b.disabled=true)
   batchStop=false
   $('close').hidden=true
   try {
-    if(!await rpc('batch')) return
-    for(const t of queue) {
+    if(!await rpc('batch')) {
+      $('dialogbody').querySelectorAll('button,input').forEach(b=>b.disabled=false)
+      return
+    }
+    for(const {t,aspect} of queue) {
       if(batchStop) break
       select(tracks.indexOf(t))
-      batchPrefix=(results.length+1)+'/'+queue.length+' · '
+      $('aspect').selectedIndex=aspect
+      settings()
+      batchPrefix=(results.length+1)+'/'+queue.length+' · '+formats[aspect]+' · '
       $('dialogtitle').textContent=batchPrefix+t.filename
       const result=await new Promise(resolve=>{
         batchComplete=resolve
@@ -599,11 +616,11 @@ async function runBatch(queue) {
         })
       })
       $('close').hidden=true
-      results.push({...result,name:t.filename})
+      results.push({...result,name:t.filename+' · '+formats[aspect]})
     }
     dialog(batchStop?'Đã dừng xuất loạt':'Kết quả xuất loạt','<p id="countDone"></p><div class="scroller" id="reportJobs"></div><div class="actions" id="batchActions"></div>')
     const count=results.filter(x=>x.ok).length
-    $('countDone').textContent='Đã xuất '+count+' / '+queue.length+' bản thu.'
+    $('countDone').textContent='Đã xuất '+count+' / '+queue.length+' video.'+(historyWarning?' Không ghi đủ lịch sử. '+historyWarning:'')
     results.forEach(r=>line($('reportJobs'),(r.ok?'Đã lưu · ':'Chưa xuất · ')+r.name,r.message))
     if(count) button($('batchActions'),'Mở thư mục',()=>native.showOutput(),'primary')
     return results
@@ -648,6 +665,24 @@ async function testProjects(good) {
   changed()
   seek(.25)
   if(!await flushDraft()) throw Error('Draft failed')
+  setEditing(true)
+  showLyrics()
+  $('lrcText').value='[00:00.20] Kiểm thử có dấu\n[00:00.70]'
+  $('saveLyrics').click()
+  setEditing(false)
+  if(design().cues.length!==2 || labelFor('caption',.3)!=='Kiểm thử có dấu' || labelFor('caption',.7)!=='')
+    throw Error('LRC timing mismatch')
+  applyPreset(1)
+  if(parseLRC('[offset:+40]\n[00:00.2][00:00.45] Test',1)[1][0]!==490)
+    throw Error('Repeated timestamp or offset failed')
+  let refused=false
+  try {parseLRC('[00:00.12] A\n[00:00.12] B',1)} catch(e) {refused=true}
+  if(!refused) throw Error('Duplicate cue accepted')
+  await addPicture('logo',image)
+  design().logo=1
+  design().layouts[2].title.size=65
+  changed()
+  if(!await flushDraft()) throw Error('MV draft failed')
   const savedDoc=manifest()
   const recent=await rpc('recent')
   if(!recent.length || !recent[0].current) throw Error('Recovery list missing')
@@ -658,10 +693,17 @@ async function testProjects(good) {
   await restoreProject(await archive('open'))
   if(JSON.stringify(manifest())!==JSON.stringify(savedDoc) || !tr().media.cover) throw Error('Archive mismatch')
   showBatch()
-  const report=await runBatch(projectTracks())
+  const source=tr(), originalAspect=source.settings.aspect
+  const report=await runBatch([source],[1,2])
   if(!report || report.length!==2 || !report.every(r=>r.ok)) throw Error('Batch failed '+JSON.stringify(report))
+  if(aspectNo()!==originalAspect || source.settings.aspect!==originalAspect) throw Error('Batch mutated layout')
+  const history=await rpc('history',0)
+  if(history.rows.length<2 || !history.rows.slice(0,2).every(x=>x.id===source.id && x.captions===2))
+    throw Error('Missing export history')
   $('modal').close()
   $('aspect').selectedIndex=0
   settings()
   changed()
 }
+
+initMV()

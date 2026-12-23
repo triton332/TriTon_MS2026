@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S03</b>
+<b id="version">S04</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -18,6 +18,7 @@
 <div id="summaryProject"><strong class="name" id="projectName">Dự án mới</strong><small id="draftState">Chưa có bản thu</small></div>
 </div>
 <div id="headActions" class="row">
+<button id="history" title="Lịch sử xuất" data-i="undo">Lịch sử</button>
 <button class="outline" id="batch" disabled data-i="bars">Xuất loạt</button>
 <button id="guide" title="Hướng dẫn" data-i="help">
 <span>Hướng dẫn</span>
@@ -65,6 +66,7 @@
 <button data-i="bars">Phổ tần</button>
 </div>
 <div class="row">
+<button id="editMV" title="Thiết kế MV" aria-pressed="false" class="compact outline" data-i="tune">Thiết kế</button>
 <select id="aspect" class="tiny" aria-label="Tỷ lệ video"><option>16:9</option><option>4:5</option><option>9:16</option></select>
 <button id="full" title="Toàn màn hình" data-i="full">
 </button>
@@ -96,6 +98,27 @@
 </button>
 <input aria-label="Âm lượng" type="range" min="0" max="100" value="75" id="vol">
 </div>
+</div>
+</section>
+<section id="mvPane" hidden>
+<div class="row spread"><h2>Thiết kế MV</h2><button id="exitMV" class="compact outline">Xong</button></div>
+<div class="mvBlock">
+<div class="label">Mẫu thiết kế</div>
+<div id="looks"></div>
+</div>
+<div class="mvBlock">
+<div class="row spread"><div class="label">Chữ trên khung</div><button class="compact" id="resetType" data-i="undo">Đặt lại</button></div>
+<select id="layer" aria-label="Lớp chữ"><option>Tên bài hát</option><option>Nghệ sĩ / Kênh</option><option>Phụ đề</option></select>
+<div class="sub">Kéo chữ trong khung để đổi vị trí riêng cho từng tỷ lệ.</div>
+<select id="font" aria-label="Phông chữ"><option>Studio Serif</option><option>Inter</option><option>Inter Bold</option></select>
+<div class="row spread"><label for="typeSize">Cỡ chữ</label><input id="typeSize" type="range" min="14" max="140" value="84"><span id="sizeNumber"></span></div>
+<div id="ink" class="row spread"></div>
+<button class="outline" id="editLyrics">Lời &amp; phụ đề</button>
+</div>
+<div class="mvBlock">
+<div class="label">Chuyển động</div>
+<label>Nền<select id="bgMotion"><option>Đứng yên</option><option>Tiến gần</option><option>Lùi xa</option><option>Trượt ngang</option></select></label>
+<label>Logo<select id="markMotion"><option>Đứng yên</option><option>Nâng hạ</option><option>Mờ và sáng dần</option></select></label>
 </div>
 </section>
 <div id="params">
@@ -187,6 +210,7 @@
 <div id="toast" role="status"></div>
 <script src="qrc:///qtwebchannel/qwebchannel.js">
 </script>
+<script src="mv.js"></script>
 <script src="studio.js">
 </script>
 <script src="projects.js"></script>

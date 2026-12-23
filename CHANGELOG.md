@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## Sprint 04 · Thiết kế MV, 24/12/2026
+
+- Bổ sung chỉnh chữ trực tiếp, ba phông/kiểu chữ, màu và cỡ theo từng tỷ lệ. Sửa tình huống thao tác kéo nhanh chỉ nhận nhấn và thả. Lấy tọa độ cuối khi thả chuột. Đã thử bằng Qt trên Linux với cửa sổ 1366 × 768.
+- Thêm Ballad, Acoustic, City Pop, EDM, chuyển động nền và logo. Trình xem và MP4 dùng cùng bố cục, phông đóng gói và hàm chuyển động tương ứng.
+- Nhập TXT hoặc LRC theo dòng, hiển thị mốc trống để ngắt phụ đề. Lưu thiết kế và mốc trong TriTon/2. Giữ nhập dự án S03. Tách lịch sử xuất cục bộ khỏi dự án.
+- Xuất nhiều tỷ lệ cho cùng bản thu và giữ nguyên lựa chọn ban đầu. Kiểm tra tự động cả ba MP4 bằng cách giải mã chính khung hình.
+- Linux đã qua 29 kiểm thử, mở dự án S03 và lưu lại S04. Các bài thử dùng âm thanh im lặng và dòng kiểm tra. Chưa đo tải bài dài có hiệu ứng 4K. Kiểm tra Windows theo từng commit trong Actions.
+
+
 ## Sprint 03 · Bản thử quản lý dự án, 24/12/2026
 
 - Thêm lưu và mở dự án ngoại tuyến. Tệp .triton là ZIP gồm project.json theo lược đồ TriTon/1 và dữ liệu theo mã SHA-256. Kiểm tra danh mục, dung lượng, cấu trúc và dữ liệu trước khi thay phiên đang mở. Lưu tệp tạm trước khi thay đích. Tách kho nháp khỏi S02.

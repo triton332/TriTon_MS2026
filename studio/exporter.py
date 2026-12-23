@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .mv import Compositor, layer_names
+
 SIZES = ((1280, 720), (1920, 1080), (2560, 1440), (3840, 2160))
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 BARS = 154
@@ -32,6 +34,7 @@ def validate(cfg):
         if type(cfg.get(key)) is not int or cfg[key] not in allowed:
             raise ValueError(f"Thông số không hợp lệ ({key})")
     size_for(cfg)
+    layer_names(cfg)
     if type(cfg.get("samples")) is not int or not 1 <= cfg["samples"] <= cfg["hz"] * 1800:
         raise ValueError("Thời lượng hỗ trợ tối đa 30 phút.")
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", cfg.get("color", "")):
@@ -67,6 +70,7 @@ def encode(folder, dest, cfg, stop, progress):
         if image.size != (w, h) and (cfg.get("aspect", 0) or image.size != (1440, 810)):
             raise ValueError("Kích thước nền không hợp lệ.")
         background = image.convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
+    compositor = Compositor(folder, cfg, (w, h)) if "mv" in cfg else None
     ratio = w / 1440
     columns = [round((212 + i * 6.6) * ratio) for i in range(BARS)]
     width = max(2, round(3.5 * ratio))
@@ -92,13 +96,15 @@ def encode(folder, dest, cfg, stop, progress):
                 for index, row in enumerate(heights):
                     if stop.is_set():
                         raise Cancelled
-                    frame = background.copy()
+                    frame = compositor.background(background, index) if compositor else background.copy()
                     draw = ImageDraw.Draw(frame)
                     for x, level in zip(columns, row):
                         length = max(1, round(int(level) * ratio))
                         y = bottom - length if cfg["mode"] else center - length // 2
                         draw.rounded_rectangle((x, y, x+width-1, y+length-1),
                                                radius=width//2, fill=cfg["color"])
+                    if compositor:
+                        compositor.overlay(frame, index)
                     proc.stdin.write(frame.tobytes())
                     percent = min(99, int(100 * (index+1) / frames))
                     if last != percent:

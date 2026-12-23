@@ -1,4 +1,11 @@
-TriTon Music Studio 2026 | S03 Preview | Windows x64
+TriTon Music Studio 2026 | S04 Preview | Windows x64
+
+CHUYỂN TỪ S03
+
+Mở được .triton đã lưu trong S03. Nháp S03 nằm riêng. Nếu chỉ có nháp,
+mở S03 để lưu thành .triton trước. Khi dùng S04, lưu sang tên mới vì
+S03 không đọc được dự án có định dạng mới. Giữ thư mục bản cũ để quay lại.
+Tệp .triton của S04 gồm cả lời và mốc thời gian đã nhập.
 
 BẮT ĐẦU
 
@@ -27,11 +34,11 @@ LƯU VÀ KHÔI PHỤC
    mô tả mới nhất hỏng, ứng dụng thử dùng phiên bản trước. Lưu cấu hình
    ở cột phải chỉ ghi thông số mặc định. Các chỉnh sửa không tự ghi đè
    tệp .triton đã xuất.
-6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS03\Projects.
+6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS04\Projects.
    Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
    Dữ liệu không còn được tham chiếu được dọn khi mở lại ứng dụng.
    Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
-   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S03 mỗi lần.
+   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S04 mỗi lần.
 
 THƯ VIỆN VÀ QUYỀN THEO KÊNH
 
@@ -58,5 +65,39 @@ DỰNG VÀ XUẤT
     Chọn thư mục và đợi bảng kết quả. Bản trùng tên được đánh số, các video
     đã hoàn tất vẫn còn nếu hủy. Nếu gặp lỗi, kiểm tra dung lượng ổ đĩa
     và FFmpeg, sau đó thử lại. Tệp nguồn không bị sửa.
+
+THIẾT KẾ MV
+
+12. Chọn Thiết kế ở trên khung hình. Chọn Nguyên bản, Ballad, Acoustic,
+    City Pop hoặc EDM trước khi chỉnh tay. Đổi mẫu sẽ đặt lại bố cục chữ
+    ở cả ba tỷ lệ, màu và chuyển động. Nền riêng, ảnh bìa, logo và mốc
+    phụ đề vẫn được giữ. Muốn thấy phong cảnh của mẫu, gỡ ảnh nền riêng.
+13. Chọn tên bài, nghệ sĩ hoặc phụ đề rồi kéo trực tiếp trên khung.
+    Đổi phông, cỡ và màu chữ. Đặt lại chỉ tác động đến lớp chữ đang chọn
+    ở tỷ lệ hiện tại. Đường viền chấm và nhãn gợi ý không có trong MP4.
+14. Nền có thể tiến gần, lùi xa hoặc trượt ngang. Logo có thể nâng hạ
+    hoặc đổi độ sáng bằng độ trong suốt. Nhập logo trước ở Ảnh & logo.
+    Chọn Đứng yên để tắt chuyển động. Các hiệu ứng dùng chung cho cả ba
+    tỷ lệ. Tùy chọn chuyển động có thể làm tăng thời gian dựng.
+15. Lời & phụ đề nhận tệp .lrc hoặc .txt UTF-8 tối đa 1 MB. Cũng có thể
+    dán trực tiếp. Dùng lời được phép sử dụng. Ví dụ kiểm tra ngắn
+
+    [00:00.20] Kiểm tra phụ đề
+    [00:00.70]
+
+    Dòng trống có mốc sẽ ẩn chữ. Dòng cuối có chữ giữ đến hết bài nếu
+    không có mốc tắt. Hỗ trợ nhiều mốc trên một dòng, offset tính bằng
+    mili giây, tối đa 1.000 mốc và 300 ký tự một dòng. Nên dùng dòng ngắn.
+    Chia đều thời gian chỉ ước tính cho TXT. Để sửa, tua đến vị trí mong
+    muốn, mở lại hộp thoại, đặt con trỏ trên dòng và chọn Gắn mốc.
+    Nhấn Áp dụng phụ đề. Chữ được ghi trực tiếp vào hình, không thể tắt
+    trong trình phát. Chưa hỗ trợ tô màu theo từng từ của karaoke.
+16. Xuất loạt cho phép chọn một bản chính cùng nhiều tỷ lệ. Chọn cả ba
+    để tạo ba video. Nếu để trống, mỗi bản dùng tỷ lệ đã lưu. Bố cục
+    từng tỷ lệ giữ riêng. Tốc độ khung hình và mức phân giải dùng chung.
+17. Lịch sử liệt kê các lần xuất thành công trên máy. Mở Chi tiết để xem
+    đường dẫn khi xuất và mã nguồn bản thu. Nhật ký nằm ở
+    %LOCALAPPDATA%\TriTonStudioS04\exports.sqlite3 và không đi theo
+    tệp .triton. Di chuyển video sẽ không cập nhật đường dẫn cũ.
 
 source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.

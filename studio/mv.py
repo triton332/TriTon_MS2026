@@ -1,0 +1,162 @@
+"""Motion, caption timing, and local output records for the desktop editor."""
+from bisect import bisect_right
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+import sqlite3
+
+from PIL import Image
+
+
+def require(flag):
+    if not flag:
+        raise ValueError("Thông số thiết kế hoặc phụ đề không hợp lệ.")
+
+
+def integer(v, start, end):
+    return type(v) is int and start <= v <= end
+
+
+def validate_design(design):
+    require(isinstance(design, dict))
+    require(integer(design.get("motion"), 0, 3) and integer(design.get("logo"), 0, 2))
+    require(integer(design.get("preset"), 0, 4))
+    layouts = design.get("layouts")
+    require(type(layouts) is list and len(layouts) == 3)
+    for layout in layouts:
+        require(type(layout) is dict)
+        for key in ("title", "artist", "caption"):
+            layer = layout.get(key)
+            require(type(layer) is dict)
+            for item, lo, hi in (("x", 0, 1000), ("y", 0, 1000), ("size", 14, 140),
+                                 ("font", 0, 2), ("ink", 0, 5)):
+                require(integer(layer.get(item), lo, hi))
+    cues = design.get("cues")
+    require(type(cues) is list and len(cues) <= 1000)
+    previous = -1
+    for cue in cues:
+        require(type(cue) is list and len(cue) == 2)
+        require(integer(cue[0], previous + 1, 1800000))
+        require(type(cue[1]) is str and len(cue[1]) <= 300 and "\n" not in cue[1])
+        previous = cue[0]
+
+
+def layer_names(config):
+    """All paths are derived locally, never from project-provided strings."""
+    if "mv" not in config:
+        return set()
+    mv = config["mv"]
+    require(type(mv) is dict and integer(mv.get("motion"), 0, 3))
+    require(integer(mv.get("logo"), 0, 2) and type(mv.get("hasLogo")) is bool)
+    cues = mv.get("cues")
+    require(type(cues) is list and len(cues) <= 1000 and integer(mv.get("top"), 0, 4096))
+    names = {"type.png"}
+    if mv["hasLogo"]:
+        names.add("logo.png")
+    previous = -1
+    for i, cue in enumerate(cues):
+        require(type(cue) is list and len(cue) == 2 and integer(cue[0], previous+1, 1800000))
+        require(type(cue[1]) is bool)
+        if cue[1]:
+            names.add(f"cue-{i}.png")
+        previous = cue[0]
+    return names
+
+
+def camera(mode, seconds):
+    # Smooth periodic movement. Return scale and horizontal crop fraction.
+    phase = (1 - math.cos(math.pi * seconds / 10)) / 2
+    return ((1, .5), (1 + .08 * phase, .5), (1.08 - .08 * phase, .5),
+            (1.10, phase))[mode]
+
+
+def plate(folder, name, width, height, top=0, full=False):
+    with Image.open(folder / name, formats=("PNG",)) as img:
+        require(img.width == width and top + img.height <= height)
+        if full:
+            require(img.height == height)
+        rgba = img.convert("RGBA")
+        rect = rgba.getbbox()
+        if not rect:
+            return None
+        return rgba.crop(rect), rect[0], rect[1]+top
+
+
+def paste(frame, item, dy=0, alpha=1.0):
+    if item:
+        pixels, x, y = item
+        mask = pixels.getchannel("A")
+        if alpha < 1:
+            mask = mask.point(lambda v: round(v * alpha))
+        frame.paste(pixels, (x, y+dy), mask)
+
+
+class Compositor:
+    """Load at most one caption at a time, including when exporting long projects."""
+    def __init__(self, folder, config, size):
+        self.folder, self.size = folder, size
+        self.mv, self.fps = config["mv"], config["fps"]
+        self.type = plate(folder, "type.png", *size, full=True)
+        self.logo = plate(folder, "logo.png", *size, full=True) if self.mv["hasLogo"] else None
+        self.stamps = [c[0] * self.fps for c in self.mv["cues"]]
+        self.active, self.caption = -1, None
+
+    def background(self, source, index):
+        w, h = self.size
+        z, fraction = camera(self.mv["motion"], index / self.fps)
+        if z == 1:
+            return source.copy()
+        matrix = (1/z, 0, w*(1-1/z)*fraction, 0, 1/z, h*(1-1/z)*.5)
+        return source.transform(self.size, Image.Transform.AFFINE, matrix,
+                                Image.Resampling.BILINEAR)
+
+    def overlay(self, frame, index):
+        seconds = index / self.fps
+        wave = (1-math.cos(seconds*math.pi/3)) / 2
+        style = self.mv["logo"]
+        dy = round(self.size[0] / 1440 * 17 * wave) if style == 1 else 0
+        paste(frame, self.logo, dy, 1-.45*wave if style == 2 else 1)
+        paste(frame, self.type)
+        current = bisect_right(self.stamps, index * 1000) - 1
+        if self.active != current:
+            self.active, self.caption = current, None
+            if current >= 0 and self.mv["cues"][current][1]:
+                self.caption = plate(self.folder, f"cue-{current}.png", *self.size,
+                                     top=self.mv["top"])
+        paste(frame, self.caption)
+
+
+class History:
+    """Store only successful exports in the local profile, outside portable files."""
+    def __init__(self, folder):
+        self.file = Path(folder) / "exports.sqlite3"
+
+    def connect(self):
+        db = sqlite3.connect(self.file, timeout=2)
+        db.execute("CREATE TABLE IF NOT EXISTS exports (id INTEGER PRIMARY KEY, record TEXT NOT NULL)")
+        return db
+
+    def add(self, config, output, size):
+        data = config["record"]
+        row = {k: data[k] for k in ("id", "song", "audio", "project", "source", "version", "preset")}
+        row.update(path=str(output), file=output.name, size=size, aspect=config["aspect"],
+                   fps=config["fps"], bitrate=config["rate"], title=config["title"],
+                   captions=len(config["mv"]["cues"]),
+                   duration=round(config["samples"] / config["hz"], 3),
+                   created=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        db = self.connect()
+        try:
+            with db:
+                db.execute("INSERT INTO exports(record) VALUES (?)", (json.dumps(row),))
+        finally:
+            db.close()
+
+    def page(self, offset):
+        require(integer(offset, 0, 10000000))
+        db = self.connect()
+        try:
+            rows = db.execute("SELECT record FROM exports ORDER BY id DESC LIMIT 21 OFFSET ?", (offset,)).fetchall()
+            return dict(rows=[json.loads(r[0]) for r in rows[:20]], more=len(rows) > 20)
+        finally:
+            db.close()

@@ -21,3 +21,5 @@ app-ui/user_config.json
 .env
 *.triton
 *.triton.*
+*.lrc
+*.sqlite3*

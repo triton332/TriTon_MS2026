@@ -1,6 +1,6 @@
-# TriTon Music Studio 2026 · Sprint 03
+# TriTon Music Studio 2026 · Sprint 04
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint03/projects`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint04/mv-editor`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
 
 ## Chạy bản thử từ mã nguồn
 
@@ -18,11 +18,18 @@ $py = ".\.venv\Scripts\python.exe"
 - **Hồ sơ & bản thu** quản lý phiên bản, bản chính và tình trạng quyền, duyệt, đăng trên YouTube và Facebook. Đây là ghi nhận thủ công.
 - **Ảnh & logo** và tỷ lệ 16:9, 4:5, 9:16 áp dụng cho bản đang chọn. **Xuất loạt** dựng tuần tự, có thể hủy và xem kết quả từng bản.
 
+## Biên tập MV
+
+- **Thiết kế** có bốn mẫu theo thể loại và mẫu nguyên bản. Chọn mẫu trước, rồi kéo chữ và chỉnh phông, cỡ hoặc màu theo từng tỷ lệ. Nền và logo có tùy chọn chuyển động.
+- **Lời & phụ đề** nhập LRC theo dòng hoặc chia đều thời gian cho văn bản TXT. Kiểm tra mốc trước khi xuất. Phụ đề được ghi vào hình.
+- **Xuất loạt** cho phép chọn một bản thu và nhiều tỷ lệ cùng lượt. **Lịch sử** lưu trên máy sau khi FFprobe kiểm tra đầu ra. Không đưa tệp dự án, lời, bản thu hay cơ sở dữ liệu lịch sử vào Git.
+- Tệp S04 dùng TriTon/2. Có thể mở TriTon/1 từ S03. Hãy lưu thành tệp mới để giữ khả năng quay lại S03. Kho nháp tự lưu tách theo phiên bản.
+
 ## Kiểm tra và khôi phục
 
 [Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Không đưa dữ liệu thử vào gói tải xuống.
 
-Để quay lại S02, mở bản cũ từ thư mục riêng hoặc dùng [mã nguồn S02](https://github.com/triton332/TriTon_MS2026/tree/b6bb3e72c5707fbe91a7dd69c64f92cda0713d38). Giữ tệp dự án để dùng lại với S03. S02 chưa đọc được định dạng mới.
+[Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S03](https://github.com/triton332/TriTon_MS2026/tree/c3191f7a5e54dfc25f4c42ac1778b7c6077580ee), mở thư mục bản cũ và dùng tệp đã lưu bằng S03.
 
 ## Hướng dẫn cũ dành cho v13.2
 
