@@ -18,11 +18,11 @@
 
 ## Kiểm tra trước khi bàn giao
 
-Chạy trong bản sao dùng riêng cho kiểm thử. [Script đóng gói](tools/build_zip.py) hiện xóa thư mục `.pack_tmp` ở gốc khi chạy.
+Chạy trong bản sao dùng riêng cho kiểm thử. [Script đóng gói](tools/build_zip.py) dùng danh sách tệp cho phép. Khi bổ sung thành phần chạy, cập nhật cả danh sách và test kiểm tra gói.
 
 ```sh
 python -m compileall -q app-ui audio-core render-core render_core src tests tools
-python -m unittest discover -s tests -v
+python tools/run_tests.py
 python tools/build_zip.py
 ```
 

@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | 1. Lưu mốc v13.1 | Nhánh khôi phục cùng commit với dev lúc bắt đầu | Đã tạo |
 | 2. Khởi tạo nhánh và tài liệu | Có thể xem phần thay đổi tài liệu tách biệt với mã gốc | Đã tạo |
-| 3. Khôi phục gói chạy | Có test bắt lỗi thiếu package, ZIP chạy ngoài cây nguồn và CI phát hiện 0 test | Chưa làm |
-| 4. Ổn định thao tác dựng | Đọc tệp hợp lệ, xử lý lỗi, lưu cấu hình, xuất bốn độ phân giải không ghi đè | Chưa làm |
+| 3. Khôi phục gói chạy | Có test bắt lỗi thiếu package, ZIP chạy ngoài cây nguồn và CI phát hiện 0 test | Đã kiểm tra cục bộ, chờ Windows |
+| 4. Ổn định thao tác dựng | Đọc tệp hợp lệ, xử lý lỗi, lưu cấu hình, xuất bốn độ phân giải không ghi đè | Đã thử bằng dữ liệu im lặng, chờ kiểm tra đồng bộ |
 | 5. Nghiệm thu | Bằng chứng Windows T01–T12 ứng với commit ứng viên và ghi chú phát hành | Chưa làm |
 
 ## Hướng mở rộng

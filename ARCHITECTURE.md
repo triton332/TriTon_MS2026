@@ -1,5 +1,9 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## Bản phát triển Sprint 01
+
+Giao diện khởi động trống và nạp tệp vào cùng một viewer. Cấu hình khôi phục độ phân giải. Worker báo trạng thái và log qua tín hiệu Qt. MoviePy 2.2.1 dựng trong thư mục tạm trước khi chuyển kết quả hoàn chỉnh sang tên MP4 riêng ở `dist/`. Gói nguồn gồm 10 tệp, không phụ thuộc WAV mặc định. Bảng dưới đây mô tả mốc khởi đầu v13.1 để đối chiếu.
+
 ## Đường chạy cần duy trì
 
 Điểm vào là [mainwindow_v13.1.py](app-ui/mainwindow_v13.1.py). Lệnh chạy từ gốc bản sao sau khi thiết lập môi trường là `python app-ui/mainwindow_v13.1.py`. Chưa xác minh khởi động trên Windows ở mốc khởi đầu.
@@ -27,9 +31,9 @@ flowchart TD
 
 ## Ba điểm dễ nhầm
 
-1. `render_core/` có dấu gạch dưới là package đang được nhập. [render-core](render-core/exporter.py) có dấu gạch nối chỉ là khung thử. [audio-core](audio-core/io_utils.py) cũng là mã cũ. Hai tệp cũ có lỗi thụt lề. Kiểm tra tham chiếu và sửa có kiểm thử trước khi cân nhắc loại bỏ.
+1. `render_core/` có dấu gạch dưới là package đang được nhập. [render-core](render-core/exporter.py) có dấu gạch nối chỉ là khung thử. [audio-core](audio-core/io_utils.py) cũng là mã cũ. Hai tệp cũ từng có lỗi thụt lề đã sửa trong Sprint 01. Kiểm tra tham chiếu và sửa có kiểm thử trước khi cân nhắc loại bỏ.
 2. [Giao diện PyQt6](src/ui/ui_main.py) và [CoreFacade](src/core/core_facade.py) là thử nghiệm tách biệt. Chưa đưa chúng vào gói v13.2. Không cần cài thêm PyQt6 cho đường chạy PyQt5.
-3. [config.json](config.json) ở gốc có thông số 4K. Giao diện chính dùng `app-ui/ui_config.json` với mặc định 1080p. Ô chọn độ phân giải có thể trở về 720p khi khởi động. Xác minh theo T07.
+3. [config.json](config.json) ở gốc có thông số 4K. Giao diện chính dùng `app-ui/ui_config.json` với mặc định 1080p. Ở v13.1, ô chọn độ phân giải có thể trở về 720p khi khởi động. Xác minh theo T07.
 
 ## Nhánh và dữ liệu
 

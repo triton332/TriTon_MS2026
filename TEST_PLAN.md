@@ -11,7 +11,7 @@ Trên bản sao 31 tệp văn bản của `eb2f993`, Python 3.12 trên Linux ph�
 - Dùng thư mục thử sạch, môi trường Python bên ngoài cây nguồn và Windows với Python 3.10 theo [workflow gốc](.github/workflows/ci_build.yml). Ghi lại mọi thay đổi phiên bản.
 - Kiểm tra `python --version`, `python -m pip freeze`, `ffmpeg -version` và `ffprobe -version`. Không đính kèm đường dẫn cá nhân hoặc thông tin truy cập trong log chia sẻ.
 - Chuẩn bị tệp thử cục bộ đã được phép sử dụng, gồm WAV, MP3, FLAC, một tệp lỗi, một đường dẫn có dấu và khoảng trắng. Dùng bản thử có các mốc âm thanh dễ nhận biết gần đầu và cuối để so đồng bộ. Không lấy nhạc từ bên ngoài.
-- Đặt tệp thử ở thư mục riêng. Script hiện tại xóa `.pack_tmp` ở gốc. Chỉ chạy script trong bản sao dùng riêng cho kiểm thử.
+- Đặt tệp thử ở thư mục riêng. Bản v13.1 từng xóa `.pack_tmp`. Giữ test bảo vệ thư mục có sẵn khi chạy script mới.
 
 ## 12 phép thử
 
@@ -44,6 +44,10 @@ Kiểm tra từng MP4 bằng cách thay tên tệp minh họa bên dưới. ffpr
 ```sh
 ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,duration:format=duration -of json "video-test.mp4"
 ```
+
+## Chạy tự động từ cây mã nguồn
+
+Chạy các lệnh trong [README](README.md). Bộ unittest kiểm tra danh sách tệp ZIP, loại dữ liệu ngoài phạm vi, từ chối thiếu exporter, giữ bản cũ và thư mục có sẵn, phần mở rộng âm thanh và trường hợp không có test. Công cụ `tools/verify_zip.py` mở bản giải nén trong tiến trình riêng, dùng Qt offscreen và một giây im lặng. Nó thử WAV, MP3, FLAC, hủy chọn, tệp hỏng, xuất 720p30, lỗi ghi, thử lại và khôi phục độ phân giải. T09 vẫn cần dữ liệu có mốc âm thanh để đo đồng bộ.
 
 ## Biên bản nghiệm thu
 

@@ -2,6 +2,15 @@
 
 ## v13.2 · Chưa phát hành
 
+### 23/12/2026 · Sprint 01
+
+- Sửa hai lỗi thụt lề. Thay test luôn đúng bằng sáu kiểm thử, thêm cơ chế báo lỗi khi bộ test rỗng. Bốn test đóng gói đã tái hiện lỗi trên mã cũ.
+- ZIP dùng danh sách 10 tệp, bao gồm `render_core/`. Không xóa `.pack_tmp` có sẵn. Không kèm nhạc, cấu hình cá nhân, cache hay log. Lịch sử [tệp mẫu](https://github.com/triton332/TriTon_MS2026/commit/7be39d5d38ecfd5d58f5c217685225dc17778ac1) chưa cho biết quyền phân phối. Tệp gốc vẫn tồn tại trên GitHub.
+- Chuyển bộ xuất sang MoviePy 2.2.1. Bỏ phụ thuộc WAV mặc định, xử lý lỗi đọc, giữ một viewer và khôi phục độ phân giải. Đổi tên riêng cho từng lượt xuất và dọn tệp tạm.
+- Đã biên dịch và qua 6/6 test trên Linux với Python 3.12.16 và FFmpeg 7.1.6. Gói giải nén mở được bằng Qt offscreen, nhận WAV/MP3/FLAC im lặng, xử lý lỗi ghi mô phỏng, dựng lại và giữ nguyên bản trước.
+- Thử riêng bộ xuất từ ZIP với một giây im lặng, 30 fps. ffprobe xác nhận H.264/AAC và hai luồng dài 1,000 giây ở 1280×720, 1920×1080, 2560×1440 và 3840×2160. Chưa đo độ lệch với bản thu có tín hiệu hoặc tải dựng dài.
+- Kiểm tra giải phụ thuộc Python 3.10 Windows x64 bằng pip dry-run. Chưa nghiệm thu ứng dụng trên máy Windows thực.
+
 ### 23/12/2026 · Khởi động
 
 - Đánh dấu `backup/v13.1` và tạo `stabilize/v13.2` từ [eb2f993](https://github.com/triton332/TriTon_MS2026/commit/eb2f993a3e892dad1d1d1b4dfb72f9a9c91a0385) trên `dev`.

@@ -16,7 +16,7 @@ def _load_theme(name: str, cfg_path: Path):
 
 def _read_audio_mono_norm(path: Path):
     audio = AudioSegment.from_file(path)
-    samples = np.array(audio.get_array_of_samples())
+    samples = np.array(audio.get_array_of_samples(), dtype=np.float32)
     if audio.channels == 2:
         samples = samples.reshape((-1, 2)).mean(axis=1)
     peak = np.max(np.abs(samples)) or 1
@@ -32,17 +32,22 @@ class WaveformViewer(QWidget):
         self.theme_name = theme_name
         self.theme = _load_theme(theme_name, self.cfg_path)
         self.mode = mode
-        self.data = self._load_data(audio_path)
+        self.data = np.empty(0, dtype=np.float32)
+        if audio_path:
+            self.load_audio(Path(audio_path))
         self.progress = 0.0  # 0..1 (vạch chạy)
         layout = QVBoxLayout(); layout.setContentsMargins(0, 0, 0, 0); self.setLayout(layout)
 
-    def _load_data(self, audio_path: str):
+    def load_audio(self, path: Path):
+        self.data = np.empty(0, dtype=np.float32)
+        self.progress = 0.0
         try:
-            if audio_path and Path(audio_path).exists():
-                return _read_audio_mono_norm(Path(audio_path))
-        except Exception:
-            pass
-        return np.sin(np.linspace(0, 40, 4000, dtype=np.float32))
+            samples = _read_audio_mono_norm(path)
+            if len(samples) < 2:
+                raise ValueError("Empty audio file")
+            self.data = samples
+        finally:
+            self.update()
 
     def set_mode(self, mode: str):
         self.mode = mode; self.update()

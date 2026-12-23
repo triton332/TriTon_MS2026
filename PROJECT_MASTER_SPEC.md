@@ -1,6 +1,6 @@
 # TriTon Music Studio 2026 | Đặc tả v13.2
 
-**Trạng thái** · Đang chuẩn bị phát triển, chưa phát hành. Mốc khởi động ngày 23/12/2026.
+**Trạng thái** · Đang phát triển, chưa phát hành. Mốc khởi động ngày 23/12/2026.
 
 Mục tiêu là giúp người dựng video mở một tệp âm thanh trên Windows, xem dạng sóng hoặc phổ tần, chọn thông số và xuất video MP4 có tiếng. Sau mỗi lần xuất, người dùng cần biết đã dùng tệp nào, video ở đâu và lỗi nào cần xử lý nếu có.
 

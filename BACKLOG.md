@@ -1,6 +1,6 @@
 # Backlog | TriTon Music Studio 2026
 
-**Bắt đầu với MS-03a.** Tái hiện lỗi đóng gói bằng một test trước khi thay đổi danh sách tệp. MS-02 có thể làm song song. Các mã MS-01 đến MS-12 giữ nguyên ý nghĩa giữa các đợt. Các mục có hậu tố là việc nhỏ thuộc cùng mã.
+**Việc tiếp theo** · Kiểm tra kết quả CI trên Windows và đo đồng bộ bằng nguồn có mốc âm thanh được phép dùng. Xem [nhật ký](CHANGELOG.md) để biết phạm vi đã thử trên Linux. Các mã MS-01 đến MS-12 giữ nguyên ý nghĩa giữa các đợt. Các mục có hậu tố là việc nhỏ thuộc cùng mã.
 
 ## P0 · v13.2
 
@@ -10,13 +10,13 @@ Hoàn thành khi có cả thay đổi và bằng chứng kiểm tra theo [kế h
 | --- | --- | --- | --- | --- |
 | MS-01a | Đã làm | Ghi lại commit gốc, tạo nhánh khôi phục và nhánh làm việc. Xác nhận 32 tệp gốc giữ nguyên. | — | Đối chiếu cây Git |
 | MS-01b | Đã làm | Chỉ định đường chạy PyQt5, phạm vi và điều kiện nghiệm thu trong bảy tài liệu. | 01a | Liên kết và mã yêu cầu |
-| MS-03a | Mở | Thay test luôn đúng bằng unittest kiểm tra ZIP tạo từ bản sao tạm. Ghi nhận lỗi thiếu package trước khi sửa. | 01b | T02, T03 |
-| MS-02 | Mở | Xử lý trường hợp không có WAV mẫu. Loại dữ liệu cá nhân, log, cache và mẫu chưa xác nhận quyền khỏi ZIP. Kiểm tra riêng nguồn tệp đã có trong Git. | 01b | T04, T12 |
-| MS-03b | Mở | Sửa hai lỗi thụt lề, kiểm tra phần mở rộng tệp và sửa danh sách đóng gói. Có đủ bộ xuất, hàm vẽ, logger và cấu hình. | 03a, 02 | T01–T04 |
-| MS-03c | Mở | Kiểm tra tương thích MoviePy với cách import hiện tại, khóa bộ thư viện đã thử. Ghi cách cài FFmpeg và chạy từ ZIP trong README. | 03b | T04, T08 |
-| MS-03d | Mở | Bổ sung CI cho nhánh ổn định và PR về dev. CI phải dừng khi 0 test, lỗi biên dịch hoặc thiếu tệp. Kiểm tra ZIP trước khi tải artifact lên. | 03b, 03c | T01–T04, T12 |
-| MS-04a | Mở | Khắc phục khung xem trùng, đầu vào lỗi, lựa chọn Spectrum và cấu hình không được khôi phục. | 01b | T05–T07 |
-| MS-04b | Mở | Đặt tên riêng, tránh ghi đè, xử lý lỗi và giải phóng tài nguyên. Kiểm chứng đồng bộ trên cả bốn độ phân giải. | 03c, 04a | T08–T11 |
+| MS-03a | Đã làm | Thay test luôn đúng bằng unittest kiểm tra ZIP tạo từ bản sao tạm. Ghi nhận lỗi thiếu package trước khi sửa. | 01b | T02, T03 |
+| MS-02 | Đã loại khỏi ZIP, chưa rõ quyền tệp gốc | Xử lý trường hợp không có WAV mẫu. Loại dữ liệu cá nhân, log, cache và mẫu chưa xác nhận quyền khỏi ZIP. Kiểm tra riêng nguồn tệp đã có trong Git. | 01b | T04, T12 |
+| MS-03b | Đạt trên Linux | Sửa hai lỗi thụt lề, kiểm tra phần mở rộng tệp và sửa danh sách đóng gói. Có đủ bộ xuất, hàm vẽ, logger và cấu hình. | 03a, 02 | T01–T04 |
+| MS-03c | Đạt trên Linux | Kiểm tra tương thích MoviePy với cách import hiện tại, khóa bộ thư viện đã thử. Ghi cách cài FFmpeg và chạy từ ZIP trong README. | 03b | T04, T08 |
+| MS-03d | Chờ xác minh Windows | Bổ sung CI cho nhánh ổn định và PR về dev. CI phải dừng khi 0 test, lỗi biên dịch hoặc thiếu tệp. Kiểm tra ZIP trước khi tải artifact lên. | 03b, 03c | T01–T04, T12 |
+| MS-04a | Đã thử một phần | Khắc phục khung xem trùng, đầu vào lỗi, lựa chọn Spectrum và cấu hình không được khôi phục. | 01b | T05–T07 |
+| MS-04b | Chưa đo đồng bộ | Đặt tên riêng, tránh ghi đè, xử lý lỗi và giải phóng tài nguyên. Kiểm chứng đồng bộ trên cả bốn độ phân giải. | 03c, 04a | T08–T11 |
 | MS-01c | Mở | Chạy nghiệm thu Windows, cập nhật README và nhật ký, ghi bằng chứng đúng commit. Xem xét riêng cách tích hợp hai lịch sử Git. | 03d, 04b | T01–T12 |
 
 ## Sau v13.2

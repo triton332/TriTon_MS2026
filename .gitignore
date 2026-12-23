@@ -9,3 +9,13 @@ build/
 .DS_Store
 .idea/
 .vscode/
+.venv/
+.pack_tmp/
+logs/
+app-ui/user_config.json
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.mp4
+.env

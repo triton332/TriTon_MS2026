@@ -1,8 +1,6 @@
-PyQt5
-numpy
-pydub
-pyqtgraph
-scipy
-moviepy
-ffmpeg-python
-proglog
+PyQt5==5.15.11
+numpy==1.26.4
+pydub==0.25.1
+scipy==1.13.1
+moviepy==2.2.1
+proglog==0.1.12
