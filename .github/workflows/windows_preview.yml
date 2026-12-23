@@ -1,0 +1,77 @@
+name: Windows preview
+on:
+  push:
+    branches: [sprint02/windows-preview]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/app-ui/assets/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+      - name: Install build dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.16.0
+      - run: python -m pip check
+      - name: Check source
+        run: python -m compileall -q app-ui audio-core render-core render_core src tests tools
+      - run: python tools/run_tests.py
+      - name: Ensure FFmpeg is available
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue) -or !(Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ffprobe -version
+      - name: Freeze the existing PyQt interface
+        run: |
+          Copy-Item app-ui/mainwindow_v13.1.py app-ui/studio_window.py
+          python -m PyInstaller --noconfirm --onedir --windowed --noupx --name TriTonStudio --paths app-ui --paths . --add-data "app-ui/ui_config.json:." --exclude-module imageio_ffmpeg --exclude-module dotenv --collect-data imageio tools/windows_preview.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item tools/HUONG_DAN.txt dist/TriTonStudio/
+          Compress-Archive -Path app-ui/studio_window.py,app-ui/ui_config.json,app-ui/config_manager.py,app-ui/waveform_viewer_v13_1.py,render_core/*.py,tools/windows_preview.py,requirements.txt -DestinationPath dist/TriTonStudio/source.zip
+          $licenses = New-Item -Type Directory dist/TriTonStudio/licenses
+          $site = python -c "import site;print(next(p for p in site.getsitepackages() if p.endswith('site-packages')))"
+          Get-ChildItem -Path "$site/*.dist-info" -Directory | ForEach-Object {
+            $folder = New-Item -Type Directory -Path (Join-Path $licenses.FullName $_.Name)
+            Get-ChildItem -Path $_.FullName -Filter "LICEN*" | Copy-Item -Destination $folder.FullName -Recurse
+          }
+      - name: Open EXE and check H.264 and AAC outside checkout
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'Studio portable'
+          Copy-Item dist/TriTonStudio $target -Recurse
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'StudioState'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA
+          $exe = Join-Path $target 'TriTonStudio.exe'
+          $p = Start-Process -FilePath $exe -ArgumentList '--self-test' -WorkingDirectory $target -PassThru
+          if (!$p.WaitForExit(150000)) { throw 'EXE self-test timed out' }
+          if ($p.ExitCode -ne 0) {
+            Get-Content "$env:LOCALAPPDATA/triton-test-error.txt" -ErrorAction SilentlyContinue
+            throw "EXE self-test failed ($($p.ExitCode))"
+          }
+          $movie = "$env:LOCALAPPDATA/TriTonStudioPreview/smoke.mp4"
+          $data = ffprobe -v error -show_streams -of json $movie | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $video = $data.streams | Where-Object codec_type -eq video
+          $audio = $data.streams | Where-Object codec_type -eq audio
+          if ($video.width -ne 1280 -or $video.height -ne 720 -or $video.codec_name -ne 'h264' -or $audio.codec_name -ne 'aac' -or $video.nb_frames -ne '30') { throw 'Bad video' }
+          if (Get-ChildItem dist/TriTonStudio -Recurse -File -Include *.wav,*.mp3,*.mp4,*.flac,user_config.json,render_log.txt) { throw 'Unexpected media or local state' }
+          Get-FileHash dist/TriTonStudio/TriTonStudio.exe | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TriTonStudio-Windows-x64-preview
+          path: dist/TriTonStudio/
+          if-no-files-found: error
+          retention-days: 14

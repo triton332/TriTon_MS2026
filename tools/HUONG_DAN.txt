@@ -1,0 +1,19 @@
+TriTon Music Studio 2026 | Windows x64 | Bản thử nghiệm Sprint 02
+
+Giao diện vẫn là v13.2-dev. Bản thử nghiệm chưa ký số. Không cần Python.
+Cần cài FFmpeg có FFprobe và bộ mã hóa libx264, AAC. Kiểm tra bằng PowerShell
+với hai lệnh ffmpeg -version và ffprobe -version.
+
+Giải nén toàn bộ gói vào một thư mục. Giữ TriTonStudio.exe cạnh thư mục
+_internal. Mở TriTonStudio.exe, bấm Choose Audio, chọn WAV, MP3 hoặc FLAC
+mà bạn được phép dùng. Chọn thông số và bấm Render Waveform.
+Spectrum dùng để xem trước. Kết quả MP4 hiển thị dạng sóng.
+
+Dán đường dẫn sau vào thanh địa chỉ File Explorer để xem video đã xuất
+%LOCALAPPDATA%\TriTonStudioPreview\dist
+
+Cấu hình và nhật ký nằm trong %LOCALAPPDATA%\TriTonStudioPreview.
+Các tệp này có thể chứa thông tin đường dẫn riêng.
+
+Bản thử dùng giao diện hiện hữu, chưa có chức năng nghe thử.
+Mã nguồn và danh sách phụ thuộc kèm theo trong source.zip.
