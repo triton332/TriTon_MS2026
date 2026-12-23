@@ -100,6 +100,14 @@ function cameraAt(kind,t) {
   return [[1,.5],[1+.08*phase,.5],[1.08-.08*phase,.5],[1.10,phase]][kind]
 }
 
+// The stock scene is 1440 × 810. Keep the disc at x=1020 visible
+// during portrait pans. With a cover, use the unobstructed left hillside.
+function sceneCrop(H,hasCover) {
+  const width=810*1440/H
+  const left=hasCover?1440*.40-width/2:1020-width*.60
+  return {left,width}
+}
+
 function paintBase(canvas,time,output=false) {
   const k=aspectNo(), H=heightsMV[k], scale=canvas.width/1440
   const a=canvas.getContext('2d'), m=tr().media||{}
@@ -112,7 +120,12 @@ function paintBase(canvas,time,output=false) {
   a.save()
   a.translate(-(zoom-1)*1440*crop,-(zoom-1)*H/2)
   a.scale(zoom,zoom)
-  coverImage(a,base,0,0,1440,H)
+  if(k && !m.background && design().preset) {
+    const cropBox=sceneCrop(H,!!m.cover), ratio=base.width/1440
+    a.drawImage(base,cropBox.left*ratio,0,cropBox.width*ratio,base.height,0,0,1440,H)
+  } else {
+    coverImage(a,base,0,0,1440,H)
+  }
   const shade=a.createLinearGradient(0,0,0,H)
   shade.addColorStop(0,'#07101c16')
   shade.addColorStop(.51,m.background?'#05101c86':'#05101c35')

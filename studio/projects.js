@@ -673,6 +673,19 @@ async function testProjects(good) {
   if(design().cues.length!==2 || labelFor('caption',.3)!=='Kiểm thử có dấu' || labelFor('caption',.7)!=='')
     throw Error('LRC timing mismatch')
   applyPreset(1)
+  for(const H of heightsMV.slice(1)) {
+    const plain=sceneCrop(H,false), covered=sceneCrop(H,true)
+    if(covered.left<0 || covered.left+covered.width>=1020-93)
+      throw Error('Stock scene clipped behind portrait cover')
+    for(const motion of [0,1,2,3]) {
+      for(const t of [0,10]) {
+        const [zoom,pan]=cameraAt(motion,t)
+        const left=plain.left+plain.width*(1-1/zoom)*pan
+        if(left>1020-93 || left+plain.width/zoom<1020+93)
+          throw Error('Stock scene clipped in portrait motion')
+      }
+    }
+  }
   if(parseLRC('[offset:+40]\n[00:00.2][00:00.45] Test',1)[1][0]!==490)
     throw Error('Repeated timestamp or offset failed')
   let refused=false
