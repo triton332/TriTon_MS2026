@@ -1,0 +1,30 @@
+# Lộ trình phát triển
+
+**Mục tiêu hiện hành** · [v13.2](PROJECT_MASTER_SPEC.md) ổn định ứng dụng desktop trên Windows. Các phiên bản sau là đề xuất để xác định thứ tự đầu tư. Chưa ấn định ngày phát hành.
+
+## v13.2
+
+| Chặng | Kết quả có thể kiểm chứng | Trạng thái |
+| --- | --- | --- |
+| 1. Lưu mốc v13.1 | Nhánh khôi phục cùng commit với dev lúc bắt đầu | Đã tạo |
+| 2. Khởi tạo nhánh và tài liệu | Có thể xem phần thay đổi tài liệu tách biệt với mã gốc | Đã tạo |
+| 3. Khôi phục gói chạy | Có test bắt lỗi thiếu package, ZIP chạy ngoài cây nguồn và CI phát hiện 0 test | Chưa làm |
+| 4. Ổn định thao tác dựng | Đọc tệp hợp lệ, xử lý lỗi, lưu cấu hình, xuất bốn độ phân giải không ghi đè | Chưa làm |
+| 5. Nghiệm thu | Bằng chứng Windows T01–T12 ứng với commit ứng viên và ghi chú phát hành | Chưa làm |
+
+## Hướng mở rộng
+
+| Phiên bản dự kiến | Trọng tâm | Kết quả dùng để quyết định bước kế tiếp |
+| --- | --- | --- |
+| v14.0 | Danh mục, tài sản và phục hồi | Tìm lại bài, master, lời và bìa sau khi chuyển máy. MS-05, MS-06, MS-10. |
+| v15.0 | Dựng đa định dạng và duyệt | Một master cho ra video ngang và 4:5. Truy được quyền và bản duyệt. MS-07, MS-08. |
+| v16.0 | Lời và karaoke | Thử nhập LRC, xem trước, đo sai lệch thời gian trước khi mở rộng MS-12. |
+| v17.0 | Hỗ trợ lập kế hoạch MV bằng AI | Thử danh sách cảnh có liên kết tài sản và xác nhận của người dựng. |
+| v18.0 | Phát hành và theo dõi | Quản lý lịch, URL và số liệu theo từng kênh. MS-09, MS-11. |
+| v19.0 | Phối hợp tác vụ AI | Chỉ thử tự động hóa những bước có thể kiểm tra đầu vào, kết quả và lịch sử duyệt. |
+
+## Bài thử xuyên suốt
+
+Dùng một bài thử có hai bản thu. Chọn bản thứ hai làm master, dựng hai định dạng, sửa riêng bản Facebook và giữ nguyên bản YouTube. Thử chặn lịch khi thiếu quyền trên một kênh. Khôi phục dự án ở thư mục khác và truy ngược từ mã bài đăng giả lập đến bản master cùng người duyệt. Không cần đăng nội dung thật cho bài thử này.
+
+Chi tiết công việc trong [backlog](BACKLOG.md).

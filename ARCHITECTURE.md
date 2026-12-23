@@ -1,0 +1,40 @@
+# Kiến trúc ứng dụng | Từ v13.1 đến v13.2
+
+## Đường chạy cần duy trì
+
+Điểm vào là [mainwindow_v13.1.py](app-ui/mainwindow_v13.1.py). Lệnh chạy từ gốc bản sao sau khi thiết lập môi trường là `python app-ui/mainwindow_v13.1.py`. Chưa xác minh khởi động trên Windows ở mốc khởi đầu.
+
+```mermaid
+flowchart TD
+    A["MainWindow · PyQt5"] --> B["WaveformViewer"]
+    A --> C["RenderWorker · QThread"]
+    A --> D["config_manager"]
+    D --> E["ui_config.json và user_config.json"]
+    C --> F["render_core/exporter_v2.py"]
+    F --> G["frame_gen.py"]
+    F --> H["MoviePy và FFmpeg"]
+    H --> I["MP4"]
+    F --> J["logger.py"]
+```
+
+| Thành phần | Hiện trạng v13.1 | Hướng xử lý v13.2 |
+| --- | --- | --- |
+| [Trình xem](app-ui/waveform_viewer_v13_1.py) | Đọc tệp bằng pydub, hiển thị với QPainter. Lỗi đọc có thể chuyển sang sóng mô phỏng. | Dùng trạng thái trống khi chưa chọn tệp. Khi đọc lỗi, báo nguyên nhân và chặn xuất đầu vào lỗi. |
+| [Cấu hình](app-ui/config_manager.py) | Đọc [mặc định](app-ui/ui_config.json) và lưu thiết lập cá nhân. Ô chọn độ phân giải chưa phản ánh giá trị đã lưu. | Nạp mặc định, áp dụng lựa chọn hợp lệ của người dùng, sau đó khởi tạo giao diện. Kiểm tra giá trị trước khi gửi sang luồng dựng. |
+| [Bộ xuất](render_core/exporter_v2.py) | Đọc âm thanh, lấy thời lượng, gọi [hàm vẽ](render_core/frame_gen.py) theo thời điểm và ghép tiếng. | Chụp bộ thông số cố định cho mỗi lượt xuất. Ghi tệp tạm riêng, đóng tài nguyên và chỉ công bố đích sau khi thành công. |
+| [Nhật ký](render_core/logger.py) | Ghi vào logs và gọi hàm hiển thị trên UI. | Chuyển cập nhật widget từ luồng dựng về luồng giao diện qua tín hiệu Qt. Không đưa log cá nhân vào ZIP. |
+| [Đóng gói](tools/build_zip.py) | Sao chép cả thư mục và lấy nhầm `render-core/`. | Chọn rõ tệp chạy, gồm `render_core/` và cấu hình mặc định. Kiểm tra ZIP đã giải nén ở ngoài cây mã nguồn. |
+
+## Ba điểm dễ nhầm
+
+1. `render_core/` có dấu gạch dưới là package đang được nhập. [render-core](render-core/exporter.py) có dấu gạch nối chỉ là khung thử. [audio-core](audio-core/io_utils.py) cũng là mã cũ. Hai tệp cũ có lỗi thụt lề. Kiểm tra tham chiếu và sửa có kiểm thử trước khi cân nhắc loại bỏ.
+2. [Giao diện PyQt6](src/ui/ui_main.py) và [CoreFacade](src/core/core_facade.py) là thử nghiệm tách biệt. Chưa đưa chúng vào gói v13.2. Không cần cài thêm PyQt6 cho đường chạy PyQt5.
+3. [config.json](config.json) ở gốc có thông số 4K. Giao diện chính dùng `app-ui/ui_config.json` với mặc định 1080p. Ô chọn độ phân giải có thể trở về 720p khi khởi động. Xác minh theo T07.
+
+## Nhánh và dữ liệu
+
+`dev` và `main` có hai lịch sử độc lập tại thời điểm khởi động. `stabilize/v13.2` bắt đầu từ `dev`. Kiểm tra thay đổi so với `dev`, xử lý việc tích hợp `main` riêng để tránh mất lịch sử.
+
+Tách tệp do người dùng tạo khỏi gói chương trình. Bản xuất, bản thu, cấu hình cá nhân, chứng từ quyền sử dụng và nhật ký thuộc khu vực dữ liệu riêng. Với kho công khai, kiểm tra cả nội dung ZIP và các đường dẫn Git theo dõi. Thêm quy tắc bỏ qua tệp không làm biến mất tệp đã được Git theo dõi.
+
+Xem [backlog](BACKLOG.md) và [kế hoạch kiểm thử](TEST_PLAN.md) để đối chiếu từng thay đổi.

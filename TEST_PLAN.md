@@ -1,0 +1,56 @@
+# Kế hoạch kiểm thử v13.2
+
+**Trạng thái** · Chưa nghiệm thu. Các bước bên dưới mô tả cách xác minh ứng viên phát hành.
+
+## Mốc đối chiếu v13.1
+
+Trên bản sao 31 tệp văn bản của `eb2f993`, Python 3.12 trên Linux phát hiện hai lỗi thụt lề ở `audio-core/io_utils.py` dòng 5 và `render-core/exporter.py` dòng 6. Lệnh unittest của CI thu thập 0 test. ZIP giải nén ngoài cây nguồn báo `ModuleNotFoundError: No module named 'render_core'`. Chưa có kết quả chạy Windows, đọc WAV mẫu hoặc xuất MP4 thật từ lần kiểm tra này.
+
+## Môi trường và dữ liệu
+
+- Dùng thư mục thử sạch, môi trường Python bên ngoài cây nguồn và Windows với Python 3.10 theo [workflow gốc](.github/workflows/ci_build.yml). Ghi lại mọi thay đổi phiên bản.
+- Kiểm tra `python --version`, `python -m pip freeze`, `ffmpeg -version` và `ffprobe -version`. Không đính kèm đường dẫn cá nhân hoặc thông tin truy cập trong log chia sẻ.
+- Chuẩn bị tệp thử cục bộ đã được phép sử dụng, gồm WAV, MP3, FLAC, một tệp lỗi, một đường dẫn có dấu và khoảng trắng. Dùng bản thử có các mốc âm thanh dễ nhận biết gần đầu và cuối để so đồng bộ. Không lấy nhạc từ bên ngoài.
+- Đặt tệp thử ở thư mục riêng. Script hiện tại xóa `.pack_tmp` ở gốc. Chỉ chạy script trong bản sao dùng riêng cho kiểm thử.
+
+## 12 phép thử
+
+| Mã | Thao tác | Điều kiện đạt |
+| --- | --- | --- |
+| T01 | Biên dịch các thư mục Python theo [lệnh kiểm tra](AGENTS.md). | Không có SyntaxError hoặc IndentationError, kể cả ở hai tệp cũ. |
+| T02 | Chạy unittest, sau đó thử cơ chế CI với thư mục test trống trong bản sao tạm. | Bộ chính chạy ít nhất một test có kiểm tra hành vi, không lỗi. Trường hợp 0 test phải làm bước CI thất bại. |
+| T03 | Chạy script đóng gói, giải nén ZIP mới vào thư mục rỗng ngoài repo. Kiểm tra danh sách tệp và import bằng lệnh bên dưới. | Có đủ 4 tệp Python của `render_core/`, UI, tệp cấu hình mặc định và hướng dẫn cài đặt. Import trỏ vào bản giải nén. |
+| T04 | Từ Windows sạch, làm theo README trong ZIP, mở ứng dụng khi thiếu WAV mẫu và kiểm tra nhật ký. | Mở được UI, không cần truy cập repo nguồn, có thể chọn tệp. Không hiện dữ liệu mô phỏng như một bản thu thật. |
+| T05 | Mở lần lượt WAV, MP3, FLAC, thử tên có dấu, hủy hộp thoại rồi chọn tệp hỏng. | Chỉ còn một khung xem, hủy giữ tệp trước, chọn lỗi có cảnh báo và không thể xuất nhầm nguồn. |
+| T06 | Đổi Waveform sang Spectrum, chọn lại tệp, quay về Waveform và xem nhãn xuất. | Chế độ hiển thị khớp lựa chọn, ghi rõ đầu ra là dạng sóng. |
+| T07 | Lưu 1080p, 30 fps, 6000 kbps, 0,8 giây và một chủ đề. Đóng, mở lại, sau đó thử 4K. | Giá trị trên UI và tham số gửi đến bộ xuất trùng nhau. Không tự về 720p. |
+| T08 | Xuất MP4 từ mẫu ngắn ở 30 fps cho 1280×720, 1920×1080, 2560×1440 và 3840×2160. | Mỗi tệp có hình H.264, tiếng AAC, kích thước và fps khớp. Thử mở và tua gần cuối từng tệp. Ghi thời gian dựng và cấu hình máy. |
+| T09 | So sánh thời lượng nguồn và đầu ra. Đối chiếu thời điểm mốc âm thanh với tâm cửa sổ dạng sóng gần đầu và cuối. | Ngưỡng đề xuất cho đợt thử là sai lệch thời lượng và từng mốc không quá 100 ms. Ghi số đo thực tế cho từng tệp. |
+| T10 | Xuất cùng một nguồn hai lần vào cùng thư mục, đối chiếu tên và checksum bản đầu trước và sau lần hai. | Hai đích riêng biệt, bản đầu giữ nguyên. |
+| T11 | Mô phỏng FFmpeg lỗi hoặc đích không cho ghi trong môi trường thử. Chọn lại đích hợp lệ và thử lại. | Có thông báo và log, nút xuất hoạt động lại, không báo hoàn tất giả, không phá tệp có sẵn. |
+| T12 | Đặt tệp cấu hình cá nhân giả, cache, log và dữ liệu giả trong bản sao thử. Kiểm kê ZIP và xem danh sách thay đổi Git. | Gói không chứa dữ liệu giả, cấu hình cá nhân hoặc mẫu chưa rõ quyền. CI chỉ tải gói đạt kiểm tra. |
+
+## Kiểm tra độc lập sau giải nén
+
+Chạy từ thư mục gốc của ZIP đã giải nén, sau khi cài thư viện trong môi trường sạch. Xóa các thiết lập PYTHONPATH trỏ về repo trong phiên thử.
+
+```sh
+python -c "from pathlib import Path; import render_core.exporter_v2 as e; p=Path(e.__file__).resolve(); print(p); assert p.parent == Path.cwd().resolve() / 'render_core'"
+python app-ui/mainwindow_v13.1.py
+```
+
+Kiểm tra từng MP4 bằng cách thay tên tệp minh họa bên dưới. ffprobe xác minh luồng và thông số. Đồng bộ ở T09 cần kiểm tra riêng.
+
+```sh
+ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,duration:format=duration -of json "video-test.mp4"
+```
+
+## Biên bản nghiệm thu
+
+Mỗi lần chạy ghi commit, hệ điều hành, Python, phiên bản FFmpeg, máy thử và mã tệp thử. Ghi một dòng cho mỗi phép thử, tách theo độ phân giải cho T08 và T09.
+
+| Mã | Cấu hình | Kỳ vọng | Kết quả đo | Trạng thái | Bằng chứng hoặc lỗi |
+| --- | --- | --- | --- | --- | --- |
+| T… | … | … | … | Chưa chạy | … |
+
+Dùng các trạng thái Đạt, Không đạt, Bị chặn và Chưa chạy. Đối chiếu điều kiện phát hành trong [đặc tả](PROJECT_MASTER_SPEC.md).
