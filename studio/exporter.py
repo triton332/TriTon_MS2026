@@ -18,11 +18,20 @@ class Cancelled(Exception):
     pass
 
 
+def size_for(cfg):
+    width, height = SIZES[cfg["res"]]
+    aspect = cfg.get("aspect", 0)
+    if type(aspect) is not int or aspect not in (0, 1, 2):
+        raise ValueError("Tỷ lệ không hợp lệ.")
+    return ((width, height), (height, height * 5 // 4), (height, width))[aspect]
+
+
 def validate(cfg):
     for key, allowed in dict(res=range(4), fps=(24, 30, 60), rate=(4, 6, 12),
                              mode=(0, 1), channels=(1, 2), hz=(44100, 48000)).items():
         if type(cfg.get(key)) is not int or cfg[key] not in allowed:
             raise ValueError(f"Thông số không hợp lệ ({key})")
+    size_for(cfg)
     if type(cfg.get("samples")) is not int or not 1 <= cfg["samples"] <= cfg["hz"] * 1800:
         raise ValueError("Thời lượng hỗ trợ tối đa 30 phút.")
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", cfg.get("color", "")):
@@ -38,7 +47,7 @@ def probe(path, cfg, frames):
     video, audio = streams["video"], streams["audio"]
     expected = cfg["samples"] / cfg["hz"]
     if (video["codec_name"] != "h264" or audio["codec_name"] != "aac"
-            or (video["width"], video["height"]) != SIZES[cfg["res"]]
+            or (video["width"], video["height"]) != size_for(cfg)
             or int(video["nb_frames"]) != frames
             or any(abs(float(s["duration"]) - expected) > .1 for s in (video, audio))):
         raise ValueError("Thông số MP4 sau khi xuất không khớp.")
@@ -47,7 +56,7 @@ def probe(path, cfg, frames):
 def encode(folder, dest, cfg, stop, progress):
     """Each bar height is measured by the same JS function as the live preview."""
     frames = validate(cfg)
-    w, h = SIZES[cfg["res"]]
+    w, h = size_for(cfg)
     if dest.exists():
         raise FileExistsError("Tệp đã có. Hãy chọn tên khác.")
     pcm = folder / "source.pcm"
@@ -55,14 +64,15 @@ def encode(folder, dest, cfg, stop, progress):
         raise ValueError("Thiếu dữ liệu âm thanh.")
     heights = np.fromfile(folder / "heights.bin", dtype=np.uint8).reshape(frames, BARS)
     with Image.open(folder / "poster.jpg", formats=("JPEG",)) as image:
-        if image.size not in ((1440, 810), (w, h)):
+        if image.size != (w, h) and (cfg.get("aspect", 0) or image.size != (1440, 810)):
             raise ValueError("Kích thước nền không hợp lệ.")
         background = image.convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
     ratio = w / 1440
     columns = [round((212 + i * 6.6) * ratio) for i in range(BARS)]
     width = max(2, round(3.5 * ratio))
-    center = round(614 * ratio)
-    bottom = round(678 * ratio)
+    offset = (h - 810 * ratio) / 2
+    center = round(offset + 614 * ratio)
+    bottom = round(offset + 678 * ratio)
     fps = str(cfg["fps"])
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".triton-") as tmp:
         stage = Path(tmp) / "result.mp4"

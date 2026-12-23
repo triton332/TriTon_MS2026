@@ -19,3 +19,5 @@ app-ui/user_config.json
 *.ogg
 *.mp4
 .env
+*.triton
+*.triton.*

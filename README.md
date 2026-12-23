@@ -1,14 +1,30 @@
-## Sprint 02 · Windows preview
+# TriTon Music Studio 2026 · Sprint 03
 
-Nhánh này có hai điểm khởi động. Bản tích hợp mới dùng giao diện tiếng Việt trong [studio](studio), trình phát, sửa tiêu đề và xuất video bằng FFmpeg. Xem [hướng dẫn cho Windows](tools/HUONG_DAN.txt). Giữ FFmpeg và FFprobe trên PATH.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint03/projects`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+
+## Chạy bản thử từ mã nguồn
+
+Cần Python 3.10 x64. Cài FFmpeg và FFprobe trong PATH để xuất MP4.
 
 ```powershell
 py -3.10 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-preview.txt
-.\.venv\Scripts\python.exe tools\windows_preview.py
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements-preview.txt
+& $py tools/run_tests.py
+& $py tools/windows_preview.py
 ```
 
-[Workflow Windows](.github/workflows/windows_preview.yml) tạo gói EXE riêng, thử từ thư mục tạm và chỉ tải gói lên khi xuất thành công. Bản ZIP mã nguồn cũ và các lệnh dưới đây vẫn áp dụng cho giao diện v13.2-dev.
+- **Dự án** mở, đặt tên và khôi phục bản nháp. **Lưu** tạo bản di động. **Lưu cấu hình** ở cột phải chỉ lưu thiết lập mặc định.
+- **Hồ sơ & bản thu** quản lý phiên bản, bản chính và tình trạng quyền, duyệt, đăng trên YouTube và Facebook. Đây là ghi nhận thủ công.
+- **Ảnh & logo** và tỷ lệ 16:9, 4:5, 9:16 áp dụng cho bản đang chọn. **Xuất loạt** dựng tuần tự, có thể hủy và xem kết quả từng bản.
+
+## Kiểm tra và khôi phục
+
+[Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Không đưa dữ liệu thử vào gói tải xuống.
+
+Để quay lại S02, mở bản cũ từ thư mục riêng hoặc dùng [mã nguồn S02](https://github.com/triton332/TriTon_MS2026/tree/b6bb3e72c5707fbe91a7dd69c64f92cda0713d38). Giữ tệp dự án để dùng lại với S03. S02 chưa đọc được định dạng mới.
+
+## Hướng dẫn cũ dành cho v13.2
 
 # TriTon Music Studio 2026 | v13.2-dev
 

@@ -3,16 +3,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TriTon Music Studio · Phòng dựng</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' qrc:; media-src blob:; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' qrc:; media-src blob:; object-src 'none'">
 <link rel="stylesheet" href="studio.css">
 <body>
 <header class="row spread">
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S02 · PREVIEW</b>
+<b id="version">S03</b>
+</div>
+<div class="row" id="projectBar">
+<button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
+<button id="saveProject" data-i="save" title="Lưu bản .triton (Ctrl+S)">Lưu</button>
+<div id="summaryProject"><strong class="name" id="projectName">Dự án mới</strong><small id="draftState">Chưa có bản thu</small></div>
 </div>
 <div id="headActions" class="row">
+<button class="outline" id="batch" disabled data-i="bars">Xuất loạt</button>
 <button id="guide" title="Hướng dẫn" data-i="help">
 <span>Hướng dẫn</span>
 </button>
@@ -31,8 +37,11 @@
 </div>
 <button class="outline import" data-i="plus" id="choose">Nhập âm thanh</button>
 <input type="file" accept=".wav,.mp3,.flac,.ogg" hidden multiple id="files">
+<input type="search" id="filter" placeholder="Tìm bài, nghệ sĩ, bản thu…" aria-label="Tìm trong thư viện" hidden>
 <div id="tracks">
 </div>
+<button class="outline" id="profile" hidden data-i="tune">Hồ sơ &amp; bản thu</button>
+<input id="versionFile" type="file" hidden accept=".wav,.mp3,.flac,.ogg">
 <div id="metadata">
 <label>Tên bài hát<input id="song" maxlength="68" autocomplete="off">
 </label>
@@ -46,7 +55,7 @@
 <span id="infotitle">Bản mẫu im lặng</span>
 </div>
 <span id="hint">Nhập tệp để nghe thử và xuất MP4.</span>
-<button id="remove" hidden>Gỡ tệp khỏi phiên</button>
+<button id="remove" hidden>Gỡ bản thu</button>
 </div>
 </aside>
 <section id="preview">
@@ -56,7 +65,7 @@
 <button data-i="bars">Phổ tần</button>
 </div>
 <div class="row">
-<span class="tiny">16:9</span>
+<select id="aspect" class="tiny" aria-label="Tỷ lệ video"><option>16:9</option><option>4:5</option><option>9:16</option></select>
 <button id="full" title="Toàn màn hình" data-i="full">
 </button>
 </div>
@@ -99,7 +108,7 @@
 <button id="reset" data-i="undo">Đặt lại</button>
 </div>
 <section>
-<div class="label">Hình nền</div>
+<div class="row spread"><div class="label">Hình nền</div><button class="outline compact" id="images" data-i="plus">Ảnh &amp; logo</button></div>
 <div id="themes" class="themes">
 </div>
 <div class="row spread">
@@ -180,5 +189,6 @@
 </script>
 <script src="studio.js">
 </script>
+<script src="projects.js"></script>
 </body>
 </html>

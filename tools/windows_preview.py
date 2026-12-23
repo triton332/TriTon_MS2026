@@ -1,4 +1,4 @@
-"""Offline PyQt preview. The web view can only submit data and request a save dialog."""
+"""Offline desktop preview. File choices stay in native dialogs."""
 import base64
 import json
 import os
@@ -8,11 +8,12 @@ import sys
 import tempfile
 from threading import Event
 import traceback
+from uuid import uuid4
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))
 SMOKE = sys.argv[1:] == ["--self-test"]
-STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioPreview"
+STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS03"
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -34,11 +35,12 @@ if SMOKE:
         # Use the same native display and graphics path as a normal Windows launch.
         os.environ["QT_LOGGING_RULES"] = "qt.webenginecontext.debug=true"
 
-from PyQt5.QtCore import QObject, Qt, QThread, QTimer, QUrl, pyqtSignal, pyqtSlot, qInstallMessageHandler
+from PyQt5.QtCore import QLockFile, QObject, Qt, QThread, QTimer, QUrl, pyqtSignal, pyqtSlot, qInstallMessageHandler
 from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
+from studio.projects import Library
 from studio.exporter import Cancelled, encode, validate
 
 
@@ -60,6 +62,139 @@ class Render(QThread):
             self.error = str(exc) or type(exc).__name__
 
 
+class ProjectIO(QThread):
+    def __init__(self, task):
+        super().__init__()
+        self.task, self.result, self.error = task, None, ""
+
+    def run(self):
+        try:
+            self.result = self.task()
+        except Exception as exc:
+            self.error = str(exc) or "Không thể xử lý dự án."
+
+
+def safe_label(title):
+    label = "".join(c for c in title if c.isalnum() or c in " -_")[:64]
+    return label.strip() or "TriTon"
+
+
+class ProjectBridge(QObject):
+    completed = pyqtSignal(str)
+
+    def __init__(self, window):
+        super().__init__(window)
+        self.window = window
+        self.db = Library(STATE / "Projects")
+        self.job = self.pending = None
+
+    def stage(self, doc, key=None):
+        sizes = self.db.check_files(doc)
+        self.pending = (key or uuid4().hex, set(sizes))
+        self.db.readable = set(sizes)
+        return dict(doc=doc, sizes=sizes)
+
+    @pyqtSlot(str, str, result=str)
+    def request(self, action, payload):
+        try:
+            if self.job:
+                raise ValueError("Đang xử lý dự án.")
+            data = json.loads(payload)
+            return json.dumps({"value": self.run_request(action, data)}, allow_nan=False)
+        except Exception as exc:
+            return json.dumps({"error": str(exc) or "Không thể xử lý dữ liệu."})
+
+    def run_request(self, action, data):
+        if action == "store":
+            if len(data["data"]) > 525000:
+                raise ValueError("Gói dữ liệu quá lớn.")
+            return self.db.put(base64.b64decode(data["data"], validate=True),
+                               data["first"], data["last"])
+        if action == "chunk":
+            return base64.b64encode(self.db.read(data["ref"], data["offset"])).decode()
+        if action == "draft":
+            self.db.autosave(data)
+        elif action == "recent":
+            return self.db.recent()
+        elif action == "forget":
+            if not SMOKE and QMessageBox.question(
+                    self.window, "Xóa bản nháp", "Xóa bản nháp này trên máy? Tệp .triton đã lưu vẫn được giữ.",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
+                self.db.discard(data)
+        elif action == "restore":
+            doc, _ = self.db.snapshot(data)
+            return self.stage(doc, data)
+        elif action == "activate":
+            if not self.pending:
+                raise ValueError("Chưa có dự án để mở.")
+            self.db.active = self.pending[0]
+            self.pending = None
+            self.db.readable.clear()
+        elif action == "new":
+            self.db.active = uuid4().hex
+            self.pending = None
+            self.db.readable.clear()
+        elif action == "batch":
+            path = str(STATE) if SMOKE else QFileDialog.getExistingDirectory(
+                self.window, "Chọn thư mục xuất loạt", str(self.window.bridge.last_dir or Path.home()))
+            self.window.bridge.batch_dir = Path(path) if path else None
+            return bool(path)
+        elif action == "endBatch":
+            self.window.bridge.batch_dir = None
+        else:
+            raise ValueError("Thao tác không hợp lệ.")
+
+    @pyqtSlot(str, str)
+    def archive(self, action, payload):
+        try:
+            if self.job:
+                raise ValueError("Đang xử lý dự án.")
+            target = STATE / "Kiểm thử.triton"
+            if action == "save":
+                doc = json.loads(payload)
+                if not SMOKE:
+                    name, _ = QFileDialog.getSaveFileName(
+                        self.window, "Lưu dự án", str(Path.home() / (safe_label(doc["name"]) + ".triton")),
+                        "TriTon (*.triton)", options=QFileDialog.DontConfirmOverwrite)
+                    if not name:
+                        return self.completed.emit("{}")
+                    target = Path(name if name.lower().endswith(".triton") else name + ".triton")
+                    if target.exists() and QMessageBox.question(
+                            self.window, "Lưu dự án", f"Thay thế dự án {target.name}?",
+                            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                        return self.completed.emit("{}")
+                def operation():
+                    self.db.save(target, doc)
+                    return {"name": target.name}
+            elif action == "open":
+                if not SMOKE:
+                    name, _ = QFileDialog.getOpenFileName(self.window, "Mở dự án", "", "TriTon (*.triton)")
+                    if not name:
+                        return self.completed.emit("{}")
+                    target = Path(name)
+                def operation():
+                    return self.db.load(target)
+            else:
+                raise ValueError("Thao tác không hợp lệ.")
+            self.action = action
+            self.job = ProjectIO(operation)
+            self.job.finished.connect(self.finished)
+            self.job.start()
+        except Exception as exc:
+            self.completed.emit(json.dumps({"error": str(exc)}))
+
+    def finished(self):
+        job, self.job = self.job, None
+        job.deleteLater()
+        try:
+            if job.error:
+                raise ValueError(job.error)
+            result = self.stage(job.result) if self.action == "open" else job.result
+            self.completed.emit(json.dumps({"value": result}))
+        except Exception as exc:
+            self.completed.emit(json.dumps({"error": str(exc)}))
+
+
 class Bridge(QObject):
     progress = pyqtSignal(int)
     done = pyqtSignal(bool, str)
@@ -67,7 +202,7 @@ class Bridge(QObject):
     def __init__(self, window):
         super().__init__(window)
         self.window = window
-        self.worker = self.temp = self.last_dir = None
+        self.worker = self.temp = self.last_dir = self.batch_dir = None
 
     def clear(self):
         if self.temp:
@@ -85,7 +220,16 @@ class Bridge(QObject):
                 return "Cần cài FFmpeg và FFprobe, sau đó mở lại TriTon Studio."
             if len(poster) > 12_000_000:
                 return "Hình nền quá lớn."
-            if SMOKE:
+            if cfg.get("batch"):
+                if not self.batch_dir:
+                    return "Chưa chọn thư mục xuất."
+                stem = "TriTon-" + safe_label(cfg["title"]) + "-" + ("16x9", "4x5", "9x16")[cfg["aspect"]]
+                dest = self.batch_dir / (stem + ".mp4")
+                serial = 1
+                while dest.exists():
+                    serial += 1
+                    dest = self.batch_dir / f"{stem}-{serial}.mp4"
+            elif SMOKE:
                 dest = STATE / "smoke.mp4"
             else:
                 label = "".join(c for c in cfg.get("title", "") if c.isalnum() or c in " -_")[:70]
@@ -156,11 +300,11 @@ class Bridge(QObject):
         if not error:
             self.last_dir = self.output.parent
         self.done.emit(not error, error or str(self.output))
-        if SMOKE:
+        if SMOKE and not self.cfg.get("batch"):
             if error:
                 fail(error)
             else:
-                (STATE / "passed.txt").write_text("Qt UI -> PCM + canvas -> FFmpeg -> ffprobe", encoding="utf-8")
+                (STATE / "passed.txt").write_text("Project archive + recovery -> Qt UI -> FFmpeg -> ffprobe", encoding="utf-8")
                 QTimer.singleShot(150, QApplication.instance().quit)
 
 
@@ -188,13 +332,16 @@ class Studio(QWebEngineView):
     def __init__(self):
         super().__init__()
         self.setPage(LocalPage(self))
-        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 02")
+        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 03")
         self.resize(1366, 768)
         self.setMinimumSize(920, 620)
         self.setContextMenuPolicy(Qt.NoContextMenu)
         self.channel = QWebChannel(self)
         self.bridge = Bridge(self)
+        self.projects = ProjectBridge(self)
+        self.channel.registerObject("projects", self.projects)
         self.channel.registerObject("studio", self.bridge)
+        self.ready_to_exit = self.checking_exit = False
         self.page().setWebChannel(self.channel)
         self.settings().setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, False)
         self.settings().setAttribute(QWebEngineSettings.FullScreenSupportEnabled, True)
@@ -220,11 +367,33 @@ class Studio(QWebEngineView):
             self.page().runJavaScript("testStudio().catch(e=>console.error(String(e)))")
 
     def closeEvent(self, event):
-        if self.bridge.worker or self.bridge.temp:
-            event.ignore()
-            QMessageBox.information(self, "TriTon", "Hãy hủy hoặc chờ xuất xong trước khi đóng.")
-        else:
-            super().closeEvent(event)
+        if self.ready_to_exit or SMOKE:
+            return super().closeEvent(event)
+        event.ignore()
+        if self.projects.job or self.bridge.worker or self.bridge.temp:
+            QMessageBox.information(self, "TriTon", "Hãy hủy hoặc chờ hoàn tất trước khi đóng.")
+        elif not self.checking_exit:
+            self.checking_exit = True
+            self.setEnabled(False)
+            self.page().runJavaScript(
+                "typeof onExit === 'function' ? onExit() : null", self.check_exit)
+
+    def check_exit(self, result):
+        self.checking_exit = False
+        self.setEnabled(True)
+        if result == "busy":
+            QMessageBox.information(self, "TriTon", "Hãy đợi thao tác hiện tại hoàn tất.")
+            return
+        try:
+            if result:
+                self.projects.db.autosave(json.loads(result))
+        except Exception as exc:
+            if QMessageBox.question(self, "Chưa lưu bản nháp",
+                                    f"{exc}\nVẫn đóng và bỏ thay đổi chưa lưu?",
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                return
+        self.ready_to_exit = True
+        self.close()
 
 
 def main():
@@ -235,9 +404,19 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioPreview")
+    app.setApplicationName("TriTonStudioS03")
+    lock = QLockFile(str(STATE / "studio.lock"))
+    lock.setStaleLockTime(0)
+    if not lock.tryLock():
+        if not SMOKE:
+            QMessageBox.information(None, "TriTon", "Dự án đang được mở trong cửa sổ khác.")
+        return 1
     trace("Creating browser")
     window = Studio()
+    try:
+        window.projects.db.collect()
+    except OSError as exc:
+        trace(str(exc))
     trace("Showing window")
     window.show()
     if SMOKE:

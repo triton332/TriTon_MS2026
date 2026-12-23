@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Sprint 03 · Bản thử quản lý dự án, 24/12/2026
+
+- Thêm lưu và mở dự án ngoại tuyến. Tệp .triton là ZIP gồm project.json theo lược đồ TriTon/1 và dữ liệu theo mã SHA-256. Kiểm tra danh mục, dung lượng, cấu trúc và dữ liệu trước khi thay phiên đang mở. Lưu tệp tạm trước khi thay đích. Tách kho nháp khỏi S02.
+- Thêm thư viện có tìm kiếm, mã bài và mã phiên bản bền vững, chọn bản chính, quyền và trạng thái riêng cho YouTube, Facebook. Không có kết nối để tự đăng hoặc tự xác minh quyền.
+- Thêm ảnh nền, bìa, logo, xuất theo lô và ba tỷ lệ. Giữ chế độ dựng cũ của v13.2 tách biệt.
+- Đã thử trên Linux với Qt 5.15.19 và FFmpeg 7.1.6. Đạt 21 kiểm thử. Đã tái mở sau khi buộc tiến trình dừng, đối chiếu dữ liệu nháp, thử đường dẫn tiếng Việt và từ chối gói hỏng. Kiểm tra MP4 1280 × 720, 720 × 900, 720 × 1280 bằng im lặng. Xem kết quả Windows của từng commit trong Actions.
+- Chưa đánh giá chất lượng nghe bằng bản thu âm nhạc hay hiệu năng ở dung lượng tối đa. Xem [hướng dẫn](tools/HUONG_DAN.txt) trước khi chuyển dự án.
+
 ## Sprint 02 · Nhánh thử Windows
 
 ### 24/12/2026 · Kiểm tra khi đổi bài

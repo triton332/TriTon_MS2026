@@ -1,6 +1,17 @@
 # Backlog | TriTon Music Studio 2026
 
-**Việc tiếp theo** · Kiểm tra kết quả CI trên Windows và đo đồng bộ bằng nguồn có mốc âm thanh được phép dùng. Xem [nhật ký](CHANGELOG.md) để biết phạm vi đã thử trên Linux. Các mã MS-01 đến MS-12 giữ nguyên ý nghĩa giữa các đợt. Các mục có hậu tố là việc nhỏ thuộc cùng mã.
+## Nhánh thử Sprint 03
+
+Thử nghiệm riêng trên `sprint03/projects`. Xem [hướng dẫn sử dụng](tools/HUONG_DAN.txt). Các mốc ổn định v13.2 bên dưới giữ phạm vi riêng.
+
+| Nhóm | Đã triển khai trong S03 | Phần cần làm tiếp |
+| --- | --- | --- |
+| MS-05, MS-06 | Tìm kiếm trong dự án, mã ổn định, nhiều phiên bản, bản chính và ảnh | Tìm trên nhiều dự án, nhập hàng loạt có đối chiếu trùng |
+| MS-07, MS-09 | Trạng thái quyền, duyệt và đăng thủ công cho từng bản thu trên hai kênh | Lưu lịch sử từng lần duyệt gắn với MP4 và lịch phát hành |
+| MS-08 | Ba tỷ lệ, cài đặt theo bản thu và xuất loạt | Nhiều cấu hình cho cùng một bản thu, nhật ký truy ngược từng MP4 |
+| MS-10 | Tệp di động có bản sao nguồn, tự lưu và phục hồi cục bộ | Thử chuyển dự án dung lượng lớn giữa hai máy Windows |
+
+**Tiếp theo đối với v13.2** · Đối chiếu CI và kiểm tra đồng bộ riêng cho đường chạy v13.2. Xem [nhật ký](CHANGELOG.md) để biết phạm vi đã thử trên Linux. Các mã MS-01 đến MS-12 giữ nguyên ý nghĩa giữa các đợt. Các mục có hậu tố là việc nhỏ thuộc cùng mã.
 
 ## P0 · v13.2
 

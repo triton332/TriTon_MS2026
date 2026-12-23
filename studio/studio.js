@@ -215,35 +215,75 @@ const thumbs = scenes.map(c => {
   return p.toDataURL('image/jpeg', .91)
 })
 
-function poster(canvas = $('art')) {
-  let a = canvas.getContext('2d')
-  const scale = canvas.width / 1440
-  a.setTransform(scale,0,0,scale,0,0)
-  a.shadowBlur = 0;
-  a.drawImage(scale===1?scenes[theme]:landscape(theme,canvas.width), 0, 0,1440,810)
-  let shadow = a.createLinearGradient(0, 250, 0, 610);
-  shadow.addColorStop(0, '#060f1500');
-  shadow.addColorStop(.4, '#05101c42');
-  shadow.addColorStop(1, '#06101900');
-  a.fillStyle = shadow;
-  a.fillRect(0, 250, 1440, 360)
-  a.fillStyle = '#fffbe9';
-  a.textAlign = 'center';
-  a.shadowColor = '#010d18b0';
-  a.shadowBlur = 20 * scale;
-  a.shadowOffsetY = 3 * scale
-  a.font = '700 19px Inter';
-  a.letterSpacing = '7px';
-  a.fillText((tr().artist === undefined ? 'TRITON STUDIO' : tr().artist).toUpperCase().split('').join(' '), 720, 366, 1190)
-  a.letterSpacing = '-2px';
-  a.font = '400 84px StudioSerif';
-  let name = tr().title === undefined ? tr().n : tr().title;
-  a.fillText(name, 720, 476, 1180);
-  a.letterSpacing = '0px';
-  a.shadowBlur = 0;
-  a.shadowOffsetY = 0
+function dimensions(o = options()) {
+  const w = [1280,1920,2560,3840][o.res], h = w * 9 / 16
+  return [[w,h],[h,h*5/4],[h,w]][o.aspect]
 }
 
+function updateSizes() {
+  const labels = ['720p','1080p','2K','4K']
+  for(let i=0; i<4; i++) {
+    const dims = dimensions({res:i,aspect:$('aspect').selectedIndex})
+    $('res').options[i].textContent = labels[i] + ' · ' + dims.join(' × ')
+  }
+}
+
+function coverImage(a,image,x,y,width,height) {
+  const scale = Math.max(width/image.width,height/image.height)
+  const w = width/scale, h = height/scale
+  a.drawImage(image,(image.width-w)/2,(image.height-h)/2,w,h,x,y,width,height)
+}
+
+function poster(canvas = $('art')) {
+  const aspect = $('aspect').selectedIndex
+  const height = [810,1800,2560][aspect], offset=(height-810)/2
+  if(canvas === $('art')) {
+    $('stage').dataset.aspect = String(aspect)
+    for(const layer of [canvas,$('visual')]) {
+      if(layer.height !== height) layer.height = height
+    }
+    updateSizes()
+  }
+  const a = canvas.getContext('2d'), m = tr().media || {}
+  const scale=canvas.width/1440
+  a.setTransform(scale,0,0,scale,0,0)
+  a.shadowBlur=0
+  const base=m.background ? m.background.img :
+    canvas===$('art') ? scenes[theme] : landscape(theme, Math.max(canvas.width,aspect?2560:0))
+  coverImage(a,base,0,0,1440,height)
+  a.save()
+  a.translate(0,offset)
+  const shade = a.createLinearGradient(0,-offset,0,810+offset)
+  shade.addColorStop(0,'#07101c16')
+  shade.addColorStop(.51,m.background?'#05101c86':'#05101c35')
+  shade.addColorStop(.78,m.background?'#05101c99':'#05101c18')
+  shade.addColorStop(1,'#05101c25')
+  a.fillStyle=shade
+  a.fillRect(0,-offset,1440,height)
+  if(m.cover) {
+    const side = aspect ? Math.min(offset+110,580) : 232
+    a.save()
+    a.beginPath()
+    a.roundRect(720-side/2,290-side,side,side,16)
+    a.clip()
+    coverImage(a,m.cover.img,720-side/2,290-side,side,side)
+    a.restore()
+  }
+  if(m.logo) {
+    const img = m.logo.img, f=Math.min(210/img.width,96/img.height)
+    a.drawImage(img,1376-img.width*f,52-offset,img.width*f,img.height*f)
+  }
+  a.fillStyle = '#fffbe9'
+  a.textAlign = 'center'
+  a.shadowColor = '#010d18b0'
+  a.shadowBlur = 20 * scale
+  a.shadowOffsetY = 3 * scale
+  a.font = '700 19px Inter'
+  a.fillText(Array.from((tr().artist === undefined ? 'TRITON STUDIO' : tr().artist).toUpperCase()).join(' '),720,366,1190)
+  a.font = '400 84px StudioSerif'
+  a.fillText(tr().title === undefined ? tr().n : tr().title,720,476,1180)
+  a.restore()
+}
 function demo(x, k) {
   let t = 2 * Math.PI * x;
   return (.21 + .6 * Math.abs(Math.sin(8.2 * t + k) * Math.cos(4.85 * t)) + .19 * Math.sin(t * 22 + k)) * (.24 + .76 * Math.abs(Math.sin(135 * t + Math.sin(38 * t) * 6))) * Math.min(1, x * 20, (1 - x) * 24)
@@ -348,13 +388,15 @@ function measure(t) {
 
 function visual() {
   let a = $('visual').getContext('2d')
-  a.clearRect(0, 0, 1440, 810);
+  a.clearRect(0, 0, 1440, a.canvas.height);
+  a.save(); a.translate(0,(a.canvas.height-810)/2)
   a.fillStyle = colors[tint]
   measure(pos).forEach((h, i) => {
     a.beginPath();
     a.roundRect(212 + i * 6.6, mode ? 678 - h : 614 - h / 2, 3.5, h, 2);
     a.fill()
   })
+  a.restore()
 }
 
 function ruler() {
@@ -444,7 +486,7 @@ function setGroup(id, idx) {
 function group(id, items, fn) {
   items.forEach((b, i) => b.onclick = () => {
     fn(i, b);
-    settings()
+    settings(); changed()
   })
 }
 
@@ -466,7 +508,7 @@ function settings() {
   setGroup('fps', [24, 30, 60].indexOf(fps));
   setGroup('modes', mode);
   setGroup('swatches', tint);
-  setGroup('themes', theme)
+  setGroup('themes', tr().media && tr().media.background ? -1 : theme)
   $('level').textContent = $('amp').value + '%';
   $('size').textContent = size();
   poster();
@@ -475,20 +517,35 @@ function settings() {
 
 function syncExport() {
   $('export').disabled = importing || needsReselect || !native || !tr().buffer
+  $('batch').disabled = importing || needsReselect || !native || !tracks.some(s=>s.buffer)
+  $('saveProject').disabled = importing || !native || !tracks.some(s=>s.buffer)
+  $('projects').disabled = importing || !native
+  $('profile').disabled = importing
+  $('images').disabled = importing || !tr().buffer
+  $('images').title = tr().buffer ? 'Hình nền, logo, ảnh bìa' : 'Nhập âm thanh để thêm ảnh'
 }
 
 function list() {
   $('tracks').textContent = '';
-  $('count').textContent = tracks.length
+  const count=tracks.filter(s=>s.buffer).length
+  $('count').textContent = count || tracks.length
+  document.querySelector('aside').classList.toggle('hasMedia',!!count)
+  $('filter').hidden = !count
+  $('profile').hidden = !tr().buffer
+  if(!count) $('filter').value=''
   tracks.forEach((song, i) => {
     let b = document.createElement('button');
     b.className = 'track' + (index == i ? ' active' : '');
     b.innerHTML = '<img alt="" class="art"><span class="body"><span class="name"></span><small></small></span>' + icon('waves')
-    b.querySelector('img').src = thumbs[song.t];
-    b.querySelector('.name').textContent = song.n;
-    b.querySelector('small').textContent = (song.type || 'MẪU') + '  ·  ' + clock(song.d)
+    b.querySelector('img').src = song.media && (song.media.cover || song.media.background) ?
+        (song.media.cover || song.media.background).img.src : thumbs[song.t]
+    b.querySelector('.name').textContent = song.title || song.n;
+    b.querySelector('small').textContent = song.buffer ?
+      (song.master?'★ ':'') + song.label + ' · ' + song.type + ' · ' + clock(song.d) : 'MẪU · ' + clock(song.d)
+    b.hidden = !song.buffer && !!count
+    if (song.buffer && $('filter').value) b.hidden = !matches(song)
     b.onclick = () => select(i);
-    b.title = song.n;
+    b.title = song.filename || song.n;
     $('tracks').append(b)
   })
   $('song').value = tr().title === undefined ? tr().n : tr().title
@@ -496,16 +553,34 @@ function list() {
   syncExport()
   $('trackname').textContent = tr().n
   $('infotitle').textContent = tr().buffer ? 'Tệp trên thiết bị' : 'Bản mẫu im lặng'
-  $('hint').textContent = tr().buffer ? tr().type + ' · ' + tr().buffer.sampleRate + ' Hz · ' + tr().buffer.numberOfChannels + ' kênh. Tệp trong phiên hiện tại.' : 'Chọn Nhập âm thanh để nghe thử và xuất MP4.'
+  $('hint').textContent = tr().buffer ? tr().type + ' · ' + tr().buffer.sampleRate + ' Hz · ' + tr().buffer.numberOfChannels + ' kênh.' : 'Nhập tệp để nghe và xuất MP4. Nháp tự lưu trên máy.'
   $('remove').hidden = !tr().buffer
   if (index === 0) { $('tracks').scrollTop = 0; $('tracks').scrollLeft = 0 }
 }
 $('remove').onclick = () => {
-  if (!tr().buffer || busy) return;
-  stop();
-  tracks.splice(index, 1);
-  select(Math.min(index, tracks.length - 1));
-  note('Đã gỡ khỏi phiên. Tệp gốc vẫn ở trên máy.')
+  if (!tr().buffer || busy || importing) return
+  stop()
+  dialog('Gỡ bản thu','<p id="removeWhat"></p><div class="actions"><button class="outline" id="keepTrack">Giữ lại</button><button class="outline remove" id="dropTrack">Gỡ bản thu</button></div>')
+  const last=projectTracks().length===1
+  $('removeWhat').textContent=tr().filename+' · '+tr().label+'. Tệp gốc vẫn được giữ.'+
+    (last?' Bản nháp cuối vẫn có trong Dự án.':' Bản thu sẽ được gỡ khỏi bản nháp.')
+  $('keepTrack').onclick=()=>$('modal').close()
+  $('dropTrack').onclick=removeCurrent
+}
+
+async function removeCurrent() {
+  $('modal').close()
+  if(projectTracks().length===1) {
+    await newProject()
+    return
+  }
+  const removed = tracks.splice(index,1)[0]
+  freePictures(removed.media)
+  const remaining = tracks.find(s=>s.song===removed.song)
+  if(remaining && removed.master) remaining.master=true
+  $('filter').value=''
+  select(Math.max(0,Math.min(index, tracks.filter(s=>s.buffer).length-1)))
+  note('Đã gỡ khỏi dự án. Tệp gốc vẫn ở trên máy.')
 }
 
 function select(i) {
@@ -514,10 +589,11 @@ function select(i) {
   index = i;
   pos = 0;
   theme = tr().t;
+  if(tr().settings) apply(tr().settings)
   $('zoom').value = 1;
   makePeaks();
   list();
-  settings()
+  settings(); changed(false)
 }
 
 function audioContext() {
@@ -537,8 +613,10 @@ function volume() {
   if (gain) gain.gain.value = muted ? 0 : $('vol').value / 100;
   $('mute').innerHTML = icon(muted || !Number($('vol').value) ? 'silent' : 'speaker')
 }
-async function openFiles(files) {
-  if (!files.length || busy || $('modal').open) return
+async function openFiles(files, parent=null) {
+  if (!files.length || busy || importing || $('modal').open || projectBusy) return
+  if(!native) await ready
+  let issue=''
   let id = ++token,
     ok = 0,
     err = 0;
@@ -561,7 +639,20 @@ async function openFiles(files) {
           err++;
           continue
         };
+        if (tracks.length-3 >= 64 || projectLength()+buf.duration > 1800) {
+          note('Dự án hỗ trợ tối đa 64 bản thu và tổng cộng 30 phút.')
+          return
+        }
+        const audio = await storeFile(f)
+        if (id !== token || busy) return
+        if(!fitsProject(audio,f.size)) throw Error('Dự án quá lớn.')
+        $('filter').value=''
+        if(!projectTracks().length && projectName==='Dự án mới') {
+          const title=f.name.replace(/\.[^.]+$/,'').trim()
+          if(title) projectName=Array.from(title).slice(0,80).join('')
+        }
         tracks.unshift({
+          ...newRecord(parent,audio,f.size),
           filename: f.name,
           n: f.name.replace(/\.[^.]+$/, '') || f.name,
           d: buf.duration,
@@ -571,11 +662,13 @@ async function openFiles(files) {
         });
         ok++;
         select(0)
+        await flushDraft()
       } catch (e) {
+        if(e.name!=='EncodingError') issue=e.message
         err++
       }
     }
-    note((ok ? 'Đã nhập ' + ok + ' tệp. ' : '') + (err ? 'Không đọc được ' + err + ' tệp. Hỗ trợ mono/stereo, tối đa 120 MB và 30 phút mỗi tệp.' : ''))
+    note((ok ? 'Đã nhập ' + ok + ' tệp. ' : '') + (err ? 'Không đọc được ' + err + ' tệp. '+(issue||'Hỗ trợ mono/stereo, tối đa 120 MB mỗi tệp và tổng cộng 30 phút.') : ''))
   } catch (e) {
     note('Không thể đọc âm thanh. Hãy kiểm tra thiết bị phát.')
   } finally {
@@ -648,12 +741,14 @@ function seek(v) {
   stop();
   pos = lim(v, 0, dur());
   draw();
+  if(tr().buffer) changed(false)
   if (is && pos < dur()) startPlay()
 }
 $('play').onclick = () => {
   if (playing) {
     stop();
     draw()
+    if(tr().buffer) changed(false)
   } else startPlay()
 }
 $('loop').onclick = () => {
@@ -697,6 +792,7 @@ $('ruler').onpointermove = e => {
 $('ruler').onpointerup = $('ruler').onpointercancel = () => {
   drag = false;
   ruler();
+  if(tr().buffer) changed(false)
   if (resume && pos < dur()) startPlay()
 }
 $('zoom').oninput = () => { paintControls(); ruler() };
@@ -739,15 +835,25 @@ function setTheme(i) {
   if (tr().buffer) {
     tr().t = i
     const art = $('tracks').querySelector('.active img')
-    if (art) art.src = thumbs[i]
+    if (art && !tr().media.cover && !tr().media.background) art.src = thumbs[i]
   }
 }
-group('themes', all('.theme'), setTheme);
+group('themes', all('.theme'), i=>{
+  if(tr().buffer) {
+    const old=tr().media.background
+    delete tr().media.background
+    if(old) freePictures({old})
+  }
+  setTheme(i)
+  list()
+});
 group('swatches', all('.swatch'), i => tint = i);
 group('modes', all('#modes button'), i => mode = i);
 group('fps', all('#fps button'), i => fps = [24, 30, 60][i])
-$('amp').oninput = settings;
-$('rate').onchange = settings
+$('amp').oninput = $('rate').onchange = $('res').onchange = $('aspect').onchange = () => {
+  settings()
+  changed()
+}
 
 function options() {
   return {
@@ -757,12 +863,14 @@ function options() {
     fps,
     amp: +$('amp').value,
     res: $('res').selectedIndex,
+    aspect: $('aspect').selectedIndex,
     rate: +$('rate').value
   }
 }
 
 function apply(o) {
   if (!o || ![0, 1, 2].includes(o.theme) || !colors[o.tint] || ![0, 1].includes(o.mode) || ![24, 30, 60].includes(o.fps) || ![4, 6, 12].includes(o.rate) || ![0, 1, 2, 3].includes(o.res)) return
+  $('aspect').selectedIndex = [0,1,2].includes(o.aspect)?o.aspect:0
   setTheme(o.theme);
   tint = o.tint;
   mode = o.mode;
@@ -781,12 +889,12 @@ $('reset').onclick = () => {
     rate: 6,
     fps: 30
   });
-  settings();
+  settings(); changed()
   note('Đã khôi phục mặc định. Bấm Lưu để ghi nhớ.')
 }
 $('save').onclick = () => {
   try {
-    localStorage.setItem('triton_s02', JSON.stringify(options()));
+    localStorage.setItem('triton_s03', JSON.stringify(options()));
     note('Đã lưu cấu hình trên máy này.')
   } catch {
     note('Trình duyệt đang chặn lưu cục bộ. Vui lòng kiểm tra quyền ghi.')
@@ -796,26 +904,36 @@ $('save').onclick = () => {
 function modal(title, html) {
   $('dialogtitle').textContent = title;
   $('dialogbody').innerHTML = html;
-  $('modal').showModal()
+  if (!$('modal').open) $('modal').showModal()
 }
 $('close').onclick = () => $('modal').close()
+$('modal').addEventListener('close',()=>$('modal').classList.remove('wide'))
 $('song').oninput = () => {
   tr().title = $('song').value;
+  $('tracks').children[index].querySelector('.name').textContent=tr().title||tr().n
+  changed()
   poster()
 }
 $('artist').oninput = () => {
-  tr().artist = $('artist').value;
+  tr().artist = $('artist').value; changed()
   poster()
 }
-$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Hỗ trợ mono và stereo, tối đa 120 MB và 30 phút mỗi tệp. Ba mẫu chỉ dùng để xem bố cục.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
+$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
 $('modal').oncancel = e => {
-  if (busy) e.preventDefault()
+  if (busy || projectBusy || batchActive) e.preventDefault()
 }
 const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, channel => {
   native = channel.objects.studio
+  window.projectApi=channel.objects.projects
   native.progress.connect(p => updateProgress(p, 'Đang dựng video'))
   native.done.connect((ok, message) => {
     busy = false;
+    if (batchComplete) {
+      const next=batchComplete
+      batchComplete=null
+      next({ok,message})
+      return
+    }
     $('close').hidden = false;
     $('dialogtitle').textContent = ok ? 'Đã xuất MP4' : 'Chưa xuất video'
     $('dialogbody').textContent = ''
@@ -841,7 +959,7 @@ function call(method, ...args) {
 function updateProgress(p, label) {
   if (!$('meter')) return;
   $('meter').value = p;
-  $('status').textContent = label + ' · ' + p + '%'
+  $('status').textContent = batchPrefix + label + ' · ' + p + '%'
 }
 async function writeChunk(key, bytes) {
   if (cancelled) throw Error('Đã hủy.')
@@ -850,7 +968,7 @@ async function writeChunk(key, bytes) {
   if (!await call('appendData', key, btoa(pieces.join('')))) throw Error(cancelled ? 'Đã hủy.' : 'Không thể ghi dữ liệu tạm.')
 }
 async function exportVideo() {
-  if (busy || $('export').disabled) return
+  if (busy || $('export').disabled) throw Error('Chưa sẵn sàng xuất.')
   stop();
   busy = true;
   token++;
@@ -862,6 +980,7 @@ async function exportVideo() {
     channels = buf.numberOfChannels
   const cfg = {
     ...options(),
+    batch: batchActive,
     samples,
     hz,
     channels,
@@ -870,6 +989,7 @@ async function exportVideo() {
   }
   $('dialogbody').innerHTML = '<p id="status">Đang chuẩn bị…</p><progress id="meter" max="100" value="0"></progress><button class="outline" id="cancel">Hủy xuất</button>'
   $('cancel').onclick = () => {
+    if (batchActive) batchStop = true
     cancelled = true;
     $('cancel').disabled = true;
     $('status').textContent = 'Đang hủy…';
@@ -878,8 +998,8 @@ async function exportVideo() {
   try {
     await fontsReady
     const canvas = document.createElement('canvas')
-    canvas.width = [1280, 1920, 2560, 3840][cfg.res]
-    canvas.height = canvas.width * 9 / 16
+    const [width,height]=dimensions(cfg)
+    canvas.width=width; canvas.height=height
     poster(canvas)
     const error = await call('begin', JSON.stringify(cfg), canvas.toDataURL('image/jpeg', .96).split(',')[1])
     canvas.width = 0
@@ -922,7 +1042,8 @@ $('export').onclick = () => {
   const params = {
     'Tệp nguồn': tr().filename,
     'Hiển thị': mode ? 'Phổ tần' : 'Dạng sóng',
-    'Nền': titles[theme],
+    'Nền': tr().media.background?'Ảnh riêng':titles[theme],
+    'Tỷ lệ': $('aspect').value,
     'Độ phân giải': $('res').value,
     'Tốc độ khung hình': fps + ' fps',
     'Bitrate': $('rate').value + ' Mbps',
@@ -980,6 +1101,7 @@ async function testStudio() {
   $('tracks').children[0].click()
   if ($('export').disabled || tr() !== original) failures.push('Reselect failed')
   if (failures.length) throw Error(failures.join(', '))
+  await testProjects(good)
   seek(.5)
   if (pos !== .5) throw Error('Seek failed')
   mode = 1;
@@ -992,7 +1114,13 @@ async function testStudio() {
   await exportVideo()
 }
 document.onkeydown = e => {
-  if (busy || $('modal').open || ['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) return;
+  if (busy || $('modal').open || projectBusy) return
+  if (e.ctrlKey && ['KeyO','KeyS'].includes(e.code)) {
+    e.preventDefault()
+    $(e.code==='KeyS'?'saveProject':'projects').click()
+    return
+  }
+  if (['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)) return;
   if (e.code == 'Space') {
     e.preventDefault();
     $('play').click()
@@ -1003,7 +1131,7 @@ document.onkeydown = e => {
   }
 }
 try {
-  apply(JSON.parse(localStorage.getItem('triton_s02')))
+  apply(JSON.parse(localStorage.getItem('triton_s03')))
 } catch {}
 makePeaks();
 list();

@@ -1,26 +1,62 @@
-TriTon Music Studio 2026 | S02 Preview | Windows x64
+TriTon Music Studio 2026 | S03 Preview | Windows x64
 
-1. Đặt FFmpeg và FFprobe trong PATH. Kiểm tra bằng ffmpeg -version và
-   ffprobe -version trong PowerShell. Cần bộ mã hóa libx264 và AAC.
-2. Giải nén toàn bộ ZIP. Giữ TriTonStudio.exe và thư mục _internal cạnh nhau.
-   Mở TriTonStudio.exe. Bản thử chưa ký số, không yêu cầu cài Python.
-3. Nhập tệp được phép sử dụng. Có thể chọn nhiều WAV, MP3, FLAC, OGG.
-   Tối đa 120 MB và 30 phút mỗi tệp mono/stereo. Nếu định dạng không được
-   bộ giải mã hỗ trợ, dùng WAV PCM. Tệp chỉ có trong phiên làm việc.
-   Nếu không có tệp mới nào đọc được, hãy chọn lại bài trong Thư viện
-   trước khi xuất. Kiểm tra dòng Tệp nguồn trong hộp thoại Xuất video.
-4. Chọn bài, đổi tên hiển thị, nghệ sĩ, màu, hình nền, độ cao và kiểu sóng.
-   Bài mới nhận hình nền đang dùng. Mỗi bài giữ hình nền riêng trong phiên.
-   Xóa chữ trong ô nếu muốn ẩn. Ba mẫu minh họa im lặng không thể xuất.
-   Dùng phím cách để phát/dừng, phím mũi tên trái/phải để tua 5 giây
-   khi đang ở ngoài ô nhập liệu. Có thể bấm hoặc kéo trên dòng thời gian.
-5. Chọn độ phân giải, fps và bitrate. Lưu cấu hình ghi nhớ cài đặt hình
-   và thông số video trên máy này. Tên bài và đường dẫn tệp không được lưu.
-6. Xuất video > Chọn nơi lưu và xuất. Chọn tên MP4 mới, ổ đĩa có đủ chỗ.
-   Video xuất toàn bộ bài. Âm lượng nghe thử và trạng thái tắt tiếng chỉ
-   tác động đến phát thử. Âm thanh giải mã chuyển qua PCM 44,1 kHz 16 bit
-   trước khi mã hóa AAC 128 kbps. Tệp gốc được giữ nguyên.
-7. Có thể bấm Hủy xuất. Đợi kết quả rồi đóng cửa sổ. Chọn Mở thư mục
-   khi đã hoàn tất. Nếu xuất lỗi, kiểm tra FFmpeg và dung lượng trống.
+BẮT ĐẦU
 
-source.zip chứa mã nguồn giao diện, bộ xuất và danh sách thư viện.
+1. Giải nén toàn bộ ZIP vào thư mục mới, giữ TriTonStudio.exe cạnh
+   _internal. Mở TriTonStudio.exe. Bản thử chưa ký số, không cần Python.
+2. Để xuất video, cần có FFmpeg và FFprobe trong PATH, với libx264 và AAC.
+   Thử ffmpeg -version và ffprobe -version trong PowerShell. Sau khi cài,
+   đóng và mở lại ứng dụng.
+3. Nhập âm thanh hoặc thả tệp vào cửa sổ. Chỉ nhập tệp được phép dùng.
+   Hỗ trợ WAV, MP3, FLAC, OGG mono hoặc stereo tùy bộ giải mã.
+   Giới hạn cho bản thử
+   - Mỗi bản thu tối đa 120 MB.
+   - Mỗi dự án tối đa 64 bản thu, tổng 30 phút và 512 MB dữ liệu riêng.
+   - Ảnh tĩnh JPG, PNG, WebP tối đa 10 MB và 36 triệu điểm ảnh mỗi tệp.
+   Ba mẫu minh họa im lặng không được lưu vào dự án hoặc xuất thành MP4.
+
+LƯU VÀ KHÔI PHỤC
+
+4. Mở Dự án (Ctrl+O) để đổi tên, tạo mới, mở .triton hoặc khôi phục nháp.
+   Lưu (Ctrl+S) cho chọn nơi ghi một tệp .triton chứa toàn bộ bản thu,
+   hình ảnh, thiết lập, ghi chú và thông tin kênh. Có thể mang sang máy
+   khác. Giữ bản sao bên ngoài máy và chỉ chia sẻ nếu có quyền với toàn
+   bộ nội dung. Tệp dự án không mã hóa. Không ghi mật khẩu vào ghi chú.
+5. Sau khi nhập, bản nháp tự lưu cục bộ. Sau khi sửa, đợi dòng Đã lưu nháp
+   trước khi thoát. Vào Dự án > Khôi phục nếu máy dừng đột ngột. Nếu tệp
+   mô tả mới nhất hỏng, ứng dụng thử dùng phiên bản trước. Lưu cấu hình
+   ở cột phải chỉ ghi thông số mặc định. Các chỉnh sửa không tự ghi đè
+   tệp .triton đã xuất.
+6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS03\Projects.
+   Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
+   Dữ liệu không còn được tham chiếu được dọn khi mở lại ứng dụng.
+   Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
+   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S03 mỗi lần.
+
+THƯ VIỆN VÀ QUYỀN THEO KÊNH
+
+7. Nhập âm thanh tạo bài mới. Dùng Hồ sơ & bản thu > Thêm bản thu cùng bài
+   để thêm phiên bản. Mỗi bản có thông số riêng. Chọn Dùng làm master ở
+   bản muốn đặt làm bản chính. Dấu sao chỉ bản chính. Ô tìm kiếm hỗ trợ
+   tên bài, nghệ sĩ, mã, phiên bản hoặc trạng thái, có hoặc không có dấu.
+8. Trong Hồ sơ & bản thu, nhập quyết định về quyền, trạng thái, URL và
+   ghi chú. Chọn Lưu hồ sơ. Cần đánh dấu Được phép trước khi chọn Đã duyệt
+   hoặc Đã đăng trên kênh đó. Đổi chữ, hình hoặc thông số video sẽ đưa
+   trạng thái đã duyệt hoặc đã đăng về Chờ duyệt, giữ lại URL cũ.
+   Chức năng này không tự kiểm tra bản quyền và không đăng lên mạng.
+
+DỰNG VÀ XUẤT
+
+9. Chọn tiêu đề, nghệ sĩ, nền và màu. Ảnh & logo cho phép dùng nền riêng,
+   bìa vuông ở giữa và logo góc trên bên phải. Nền được cắt để phủ kín.
+   Chọn nền mặc định để bỏ nền riêng. Phím cách phát hoặc dừng, phím
+   trái/phải tua 5 giây khi không ở ô nhập. Có thể kéo dòng thời gian.
+10. Chọn 16:9, 4:5 hoặc 9:16 và kiểm tra kích thước điểm ảnh. Xuất video
+    dựng toàn bộ bài. Điều chỉnh âm lượng nghe thử không đổi tiếng xuất.
+    Âm thanh qua PCM 44,1 kHz, 16 bit rồi mã hóa AAC 128 kbps.
+11. Xuất loạt mặc định chọn các bản chính. Có thể chọn lại từng phiên bản.
+    Chọn thư mục và đợi bảng kết quả. Bản trùng tên được đánh số, các video
+    đã hoàn tất vẫn còn nếu hủy. Nếu gặp lỗi, kiểm tra dung lượng ổ đĩa
+    và FFmpeg, sau đó thử lại. Tệp nguồn không bị sửa.
+
+source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.
