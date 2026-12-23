@@ -19,6 +19,7 @@ const $ = s => document.getElementById(s),
     plus: 'M5 12h14M12 5v14',
     minus: 'M5 12h14',
     x: 'M6 6l12 12M18 6L6 18',
+    calendar: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5',
     undo: 'M3 10a9 9 0 1 1 2 8M3 4v6h6',
     repeat: 'M18 2l4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m3 10-4-4 4-4m-4 4h15a4 4 0 0 0 4-4v-2',
     speaker: 'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 4q8 8 0 16',
@@ -578,7 +579,7 @@ function volume() {
   $('mute').innerHTML = icon(muted || !Number($('vol').value) ? 'silent' : 'speaker')
 }
 async function openFiles(files, parent=null) {
-  if (!files.length || busy || importing || $('modal').open || projectBusy) return
+  if (!files.length || busy || importing || $('planModal').open || $('modal').open || projectBusy) return
   if(!native) await ready
   let issue=''
   let id = ++token,
@@ -858,7 +859,7 @@ $('reset').onclick = () => {
 }
 $('save').onclick = () => {
   try {
-    localStorage.setItem('triton_s05', JSON.stringify(options()));
+    localStorage.setItem('triton_s06', JSON.stringify(options()));
     note('Đã lưu cấu hình trên máy này.')
   } catch {
     note('Trình duyệt đang chặn lưu cục bộ. Vui lòng kiểm tra quyền ghi.')
@@ -910,6 +911,11 @@ const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, cha
       b.className = 'primary';
       b.textContent = 'Mở thư mục';
       b.onclick = () => native.showOutput();
+      const plan=button($('dialogbody'),'Phát hành',()=>{
+        $('modal').close()
+        showReleases()
+      })
+      plan.style.marginRight='8px'
       $('dialogbody').append(b)
     }
   })
@@ -1086,7 +1092,7 @@ async function testStudio() {
   await exportVideo()
 }
 document.onkeydown = e => {
-  if (busy || $('modal').open || projectBusy) return
+  if (busy || $('modal').open || $('planModal').open || projectBusy) return
   if (e.ctrlKey && ['KeyO','KeyS'].includes(e.code)) {
     e.preventDefault()
     $(e.code==='KeyS'?'saveProject':'projects').click()
@@ -1103,7 +1109,7 @@ document.onkeydown = e => {
   }
 }
 try {
-  apply(JSON.parse(localStorage.getItem('triton_s05')))
+  apply(JSON.parse(localStorage.getItem('triton_s06')))
 } catch {}
 makePeaks();
 list();

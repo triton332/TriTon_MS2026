@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S05</b>
+<b id="version">S06</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -18,6 +18,7 @@
 <div id="summaryProject"><strong class="name" id="projectName">Dự án mới</strong><small id="draftState">Chưa có bản thu</small></div>
 </div>
 <div id="headActions" class="row">
+<button id="releases" title="Lịch phát hành" data-i="calendar">Phát hành</button>
 <button id="history" title="Lịch sử xuất" data-i="undo">Lịch sử</button>
 <button class="outline" id="batch" disabled data-i="bars">Xuất loạt</button>
 <button id="guide" title="Hướng dẫn" data-i="help">
@@ -207,6 +208,84 @@
 <div id="dialogbody">
 </div>
 </dialog>
+<dialog id="planModal" aria-labelledby="planHeading">
+  <div class="planTop row spread">
+    <div class="row"><h2 id="planHeading">Phát hành</h2><span class="planMode">Lịch trên máy · GMT+7</span></div>
+    <div class="row">
+      <button class="outline" id="planImport" data-i="plus">Thêm MP4</button>
+      <button id="planClose" data-i="x" title="Đóng lịch phát hành"></button>
+    </div>
+  </div>
+  <div class="planBody">
+    <section class="planLibrary">
+      <div class="planTabs" aria-label="Kênh phát hành">
+        <button id="planYoutube">YouTube</button><button id="planFacebook">Facebook</button>
+      </div>
+      <input id="planSearch" type="search" placeholder="Tìm tiêu đề, tên tệp, nghệ sĩ" aria-label="Tìm video">
+      <div class="row">
+        <select id="planFilter" aria-label="Lọc theo lịch và trạng thái">
+          <option value="">Tất cả video</option><option value="scheduled">Đã đặt lịch</option>
+          <option value="due">Đến hạn</option><option value="draft">Bản nháp</option>
+          <option value="review">Chờ duyệt</option><option value="approved">Đã duyệt</option>
+          <option value="posted">Đã đăng</option>
+        </select>
+        <small id="planCount"></small>
+      </div>
+      <div id="planList"></div>
+    </section>
+    <div class="planEditor">
+      <div id="planEmpty"><div><h2>Chuẩn bị bài đăng đầu tiên</h2>
+      <p>Xuất video từ Studio hoặc chọn <strong>Thêm MP4</strong> để dùng video đã có trên máy.</p></div></div>
+      <div id="planScroll" hidden>
+        <div class="row spread"><div id="planVideo" class="name"></div><span id="planState"></span></div>
+        <div class="row spread"><small id="planInfo"></small><button id="planLink">Chọn lại tệp</button></div>
+        <div id="planFields">
+          <div class="planSplit">
+            <label>Định dạng<select id="rel-kind">
+              <option value="video">Video</option><option value="mv">Official Music Video</option>
+              <option value="short">Shorts / Reels</option><option value="story">Music Stories</option>
+            </select></label>
+            <label>Thể loại<input id="rel-genre" placeholder="Ballad / Soft Pop" maxlength="100"></label>
+          </div>
+          <label><span class="row spread"><span id="planTitleLabel">Tiêu đề</span><button type="button" id="planSuggest">Gợi ý tiêu đề</button></span>
+            <input id="rel-title" maxlength="250" autocomplete="off"></label>
+          <label><span id="planDescriptionLabel">Mô tả</span><textarea id="rel-description" rows="3" maxlength="10000" placeholder="Nhập nội dung bài đăng…"></textarea></label>
+          <label>Hashtag<input id="rel-hashtags" placeholder="#TenBaiHat #Ballad" maxlength="1000"></label>
+          <div class="planSplit">
+            <label>Quyền nhạc và hình ảnh<select id="rel-rights">
+              <option>Chưa xác nhận</option><option>Được phép</option><option>Không được phép</option>
+            </select></label>
+            <label>Khai báo AI<select id="rel-disclosure">
+              <option>Chưa đánh giá</option><option>Cần khai báo</option><option>Đã xem xét, không cần</option>
+            </select></label>
+          </div>
+          <label>Căn cứ sử dụng · nội bộ<textarea id="rel-evidence" maxlength="1000" rows="1" placeholder="Giấy phép, chủ sở hữu hoặc nơi lưu minh chứng"></textarea></label>
+          <div class="planSplit">
+            <label>Lịch dự kiến · giờ Việt Nam<input type="datetime-local" step="60" min="0001-01-01T00:00" max="9999-12-31T23:59" id="rel-schedule"><small id="planLocalTime"></small></label>
+            <label>Liên kết bài đã đăng<input id="rel-url" type="url" maxlength="1000" placeholder="https://…"></label>
+          </div>
+        </div>
+        <details id="planPreview"><summary>Nội dung sao chép</summary><pre id="planText"></pre></details>
+        <details id="planAudit"><summary id="planAuditTitle">Lịch sử chỉnh sửa và duyệt</summary>
+          <div id="planLog"></div><div id="planPages" class="actions"></div>
+        </details>
+        <details id="planSource"><summary>Đường dẫn và mã đối chiếu</summary><pre id="planIdentity"></pre></details>
+      </div>
+      <div class="planFooter">
+        <div id="planMessage" role="status">Lịch chỉ để theo dõi. Ứng dụng không tự đăng bài.</div>
+        <div class="row spread" id="planActions" hidden>
+          <button id="planCopy" class="outline">Sao chép</button>
+          <div class="row">
+            <button id="planUndo">Hoàn tác</button>
+            <button id="planSave" class="outline">Lưu</button>
+            <button id="planAction" class="primary">Chờ duyệt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <div id="toast" role="status"></div>
 <script src="qrc:///qtwebchannel/qwebchannel.js">
 </script>
@@ -214,5 +293,6 @@
 <script src="studio.js">
 </script>
 <script src="projects.js"></script>
+<script src="releases.js"></script>
 </body>
 </html>

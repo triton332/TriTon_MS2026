@@ -154,6 +154,7 @@ function flushDraft() {
 
 function onExit() {
   if(projectBusy || busy || importing || batchActive) return 'busy'
+  if($('planModal').open && releaseDirty()) return 'release'
   clearTimeout(autosaveTimer)
   const doc=manifest()
   return doc?JSON.stringify(doc):null
@@ -403,7 +404,7 @@ function showProfile() {
     '<div class="sub" id="trackId"></div><div class="cols">'+field('Phiên bản','labelVersion')+
     '<label class="field">Bản chính<span><input type="checkbox" id="master"> Dùng làm master</span></label></div>'+
     '<div class="actions"><button id="addVersion" class="outline">Thêm bản thu cùng bài</button></div>'+
-    '<div class="sectionTitle lined">Quyền và phát hành</div><div class="sub">Xác nhận quyền trước khi duyệt. Trạng thái được ghi trên máy, không tự đăng lên mạng.</div>'+
+    '<div class="sectionTitle lined">Quyền và phát hành</div><div class="sub">Đây là hồ sơ chung của bản thu. Dùng Phát hành để quản lý riêng từng MP4 đã xuất.</div>'+
     '<div id="channels" class="stack"></div>'+
     '<label class="field">Ghi chú / bằng chứng quyền sử dụng<textarea id="notes" maxlength="1000"></textarea></label>'+
     '<div id="profileError" class="warning"></div><div class="actions"><button id="applyProfile" class="primary">Lưu hồ sơ</button></div>')
@@ -623,7 +624,10 @@ async function runBatch(sources,ratios=[]) {
     const count=results.filter(x=>x.ok).length
     $('countDone').textContent='Đã xuất '+count+' / '+queue.length+' video.'+(historyWarning?' Không ghi đủ lịch sử. '+historyWarning:'')
     results.forEach(r=>line($('reportJobs'),(r.ok?'Đã lưu · ':'Chưa xuất · ')+r.name,r.message))
-    if(count) button($('batchActions'),'Mở thư mục',()=>native.showOutput(),'primary')
+    if(count) {
+      button($('batchActions'),'Phát hành',()=>{$('modal').close();showReleases()})
+      button($('batchActions'),'Mở thư mục',()=>native.showOutput(),'primary')
+    }
     return results
   } catch(e) {
     dialog('Chưa xuất loạt','<p id="batchError"></p>')
@@ -744,6 +748,7 @@ async function testProjects(good) {
   const drafts=await rpc('recent')
   if(drafts.length<2 || !drafts.some(d=>!d.current && d.count===2))
     throw Error('Previous draft missing after restoration')
+  await testPlans(saved.key)
   $('aspect').selectedIndex=0
   settings()
   changed()

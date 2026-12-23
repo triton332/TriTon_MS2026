@@ -177,7 +177,8 @@ function movieConfig(cfg) {
     cues:d.cues.map(c=>[c[0],!!c[1]])
   }
   cfg.record={id:tr().id,song:tr().song,audio:tr().audio,source:tr().filename,
-    version:tr().label,project:projectName,preset:presets[d.preset].name}
+    version:tr().label,project:projectName,preset:presets[d.preset].name,
+    artist:tr().artist===undefined?'TriTon Studio':tr().artist}
 }
 
 // Rasterize text in the same Qt font environment used for preview. Only one
@@ -418,6 +419,10 @@ async function showHistory(offset=0,keptOnly=false) {
         '\nSHA-256 · '+r.audio+'\nMẫu · '+r.preset+' · '+formats[r.aspect]+' · '+r.bitrate+' Mbps · '+r.captions+' mốc'
       details.append(summary,text)
       row.firstChild.append(details)
+      button(details,'Phát hành',()=>{
+        $('modal').close()
+        showReleases(r.key)
+      },'outline')
       if(r.kept) {
         button(row,'Mở bản sao',()=>openBuild(r.key),'outline reopen')
         const remove=button(details,'Bỏ bản dựng…',async()=>{

@@ -40,6 +40,25 @@ def verify(folder):
                 source = folder / "Projects" / "media" / ref
                 check(hashlib.sha256(source.read_bytes()).hexdigest() == ref, "Missing retained source")
             rows.append(row)
+        assets = db.execute("SELECT v.id,v.digest,e.record FROM release_videos v "
+                            "JOIN exports e ON e.id=v.export_id").fetchall()
+        check(len(assets) == 3, "Wrong publication asset count")
+        for key, digest, record in assets:
+            movie = json.loads(record)
+            check(hashlib.sha256((folder/movie["file"]).read_bytes()).hexdigest() == digest,
+                  "Release file fingerprint mismatch")
+            events = db.execute("SELECT channel,state,payload FROM release_log WHERE video=? "
+                                "ORDER BY channel,revision", (key,)).fetchall()
+            if movie["aspect"] != 1:
+                check(not events, "Approval leaked to another ratio")
+                continue
+            check([(c,s) for c,s,_ in events] == [("facebook","draft"), ("youtube","review"),
+                  ("youtube","review"), ("youtube","approved"), ("youtube","review")],
+                  "Incorrect channel or review history")
+            check(json.loads(events[0][2])["schedule"] == "2030-11-10T08:00" and
+                  json.loads(events[-1][2])["schedule"] == "2030-11-09T19:30",
+                  "Schedule collision")
+        print("Three MP4 fingerprints, two channels, independent schedules and re-review OK")
     finally:
         db.close()
     check(len(rows) == 3 and {r["aspect"] for r in rows} == {0, 1, 2}, "History count")

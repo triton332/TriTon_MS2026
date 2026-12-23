@@ -9,6 +9,8 @@ import sqlite3
 
 from PIL import Image
 
+from . import releases
+
 
 def require(flag):
     if not flag:
@@ -141,7 +143,7 @@ class History:
                    "data BLOB NOT NULL, digest TEXT NOT NULL)")
         return db
 
-    def add(self, config, output, size, snapshot=None):
+    def add(self, config, output, size, snapshot=None, digest=None):
         data = config["record"]
         row = {k: data[k] for k in ("id", "song", "audio", "project", "source", "version", "preset")}
         row.update(path=str(output), file=output.name, size=size, aspect=config["aspect"],
@@ -153,6 +155,11 @@ class History:
         try:
             with db:
                 cur = db.execute("INSERT INTO exports(record) VALUES (?)", (json.dumps(row),))
+                if digest is not None:
+                    releases.attach(db, cur.lastrowid, digest, dict(
+                        path=str(output), file=output.name, size=size, title=row["title"],
+                        project=row["project"], song=row["song"], sourceId=row["id"],
+                        version=row["version"], artist=data.get("artist", "")))
                 if snapshot is not None:
                     db.execute("INSERT INTO snapshots(export_id, data, digest) VALUES (?, ?, ?)",
                                (cur.lastrowid, snapshot, hashlib.sha256(snapshot).hexdigest()))

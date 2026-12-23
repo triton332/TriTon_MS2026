@@ -1357,3 +1357,72 @@ dialog .keepOption input,dialog .onlyKept input {margin:0; flex:none}
 #pastExports details .remove {padding:7px 0}
 #pastExports details[open] summary {margin-bottom:5px}
 #pastExports .entry {align-items:flex-start}
+
+/* Release calendar and per-channel editor */
+#planModal {width:min(1050px,96vw);height:min(840px,94vh);padding:0;overflow:hidden;color:var(--txt)}
+#planModal[open] {display:grid;grid-template-rows:auto 1fr;max-height:94vh}
+#planModal [hidden] {display:none!important}
+#planModal .planTop {padding:13px 18px 13px 22px;border-bottom:1px solid var(--edge)}
+#planModal button {font-size:13px;white-space:nowrap}
+#planModal h2 {font-size:19px}
+.planMode {font-size:12px;color:var(--dim)}
+.planBody {display:grid;grid-template-columns:32% minmax(0,1fr);min-height:0}
+.planLibrary {display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:11px;padding:16px;background:#16191d;border-right:1px solid var(--edge);min-height:0;min-width:0}
+.planTabs {display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#0e1013;border-radius:9px}
+.planTabs button {font-weight:700;color:var(--dim)}
+.planTabs button[aria-pressed=true] {color:var(--hi);background:#293229}
+#planList,#planScroll {overflow:auto;min-width:0;min-height:0}
+#planList {padding-right:4px}
+#planList button {width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;text-align:left;padding:13px 11px;border:1px solid transparent;margin-bottom:4px}
+#planList .name {font-weight:700;color:var(--txt)}
+#planList button[aria-current=true] {background:#252e26;border-color:#526a43}
+#planList small {font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#planList .planItemFoot {display:flex;align-items:center;justify-content:space-between;font-size:11px;line-height:1.45}
+#planList .planItemFoot .due {color:#ffbf88}
+#planCount {font-size:12px;white-space:nowrap}
+[data-phase] {color:#b6bcc6;font-weight:700}
+[data-phase=review] {color:#ffcf88}
+[data-phase=approved] {color:var(--hi)}
+[data-phase=posted] {color:#9cdcff}
+#planState {font-size:12px;white-space:nowrap;flex:none}
+.planEditor {min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#planEmpty {display:grid;place-items:center;text-align:center;padding:22px}
+#planEmpty p {max-width:380px}
+#planScroll {padding:18px 24px}
+#planVideo {font-size:16px;font-weight:700}
+#planInfo {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:26px}
+#planLink,#planSuggest {color:var(--hi);font-size:12px!important;padding:3px 5px}
+#planFields {display:grid;gap:10px;margin:8px 0 14px}
+#planFields label {display:grid;align-content:start;min-width:0;gap:5px;font-size:12px;color:#c4c9d1}
+.planSplit {display:grid;grid-template-columns:1fr 1.3fr;gap:12px}
+#planFields input,#planFields select,#planFields textarea {padding:8px 10px;line-height:1.4}
+#planFields textarea {min-height:38px}
+#planScroll summary {padding:10px 0;color:#bdc9da;font-size:12px;cursor:pointer}
+#planScroll details {border-top:1px solid var(--edge)}
+#planScroll pre {padding:10px;background:#15181b;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 Inter, sans-serif;user-select:text;margin:2px 0 12px}
+#planLog summary {color:#d2d6dd;padding:8px 6px}
+.planFooter {border-top:1px solid var(--edge);padding:12px 22px 14px;background:#1b1e22}
+#planMessage {line-height:1.4;font-size:12px;color:var(--dim)}
+#planMessage.warn {color:#ffb589}
+#planMessage.ok {color:var(--hi)}
+#planActions {margin-top:8px}
+#planModal.pending .planBody,#planModal.pending .planTop {pointer-events:none}
+#planModal.pending {cursor:progress}
+#planList::-webkit-scrollbar,#planScroll::-webkit-scrollbar {width:7px}
+#planList::-webkit-scrollbar-thumb,#planScroll::-webkit-scrollbar-thumb {background:#45484f;border-radius:6px}
+@media(max-width:1320px){#summaryProject{max-width:115px}#brand span{display:none}}
+@media(max-width:1130px){#summaryProject{display:none}#headActions button:not(#guide) svg{display:none}#releases svg{display:none}}
+@media(max-width:1020px){#projectBar,#headActions{gap:3px}#projectBar button,#headActions button{padding:7px}#planScroll{padding:14px}#planModal .planLibrary{padding:12px}}
+
+#planLocalTime {color:#bfc9d7;font-size:11px}
+#planList {color:var(--dim);font-size:13px}
+#planList button > * {margin-left:0}
+@media(max-height:800px) {
+  #planModal .planTop {padding:10px 18px}
+  #planScroll {padding:12px 20px}
+  #planFields {gap:7px;margin:6px 0 11px}
+  #planFields input,#planFields select,#planFields textarea {padding:6px 9px}
+  #planFields textarea {min-height:32px}
+  #planActions {margin-top:5px}
+  .planFooter {padding:9px 20px}
+}

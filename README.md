@@ -1,6 +1,6 @@
-# TriTon Music Studio 2026 · Sprint 05
+# TriTon Music Studio 2026 · Sprint 06
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint05/export-snapshots`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint06/release-planner`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
 
 ## Chạy bản thử từ mã nguồn
 
@@ -18,12 +18,19 @@ $py = ".\.venv\Scripts\python.exe"
 - **Hồ sơ & bản thu** quản lý phiên bản, bản chính và tình trạng quyền, duyệt, đăng trên YouTube và Facebook. Đây là ghi nhận thủ công.
 - **Ảnh & logo** và tỷ lệ 16:9, 4:5, 9:16 áp dụng cho bản đang chọn. **Xuất loạt** dựng tuần tự, có thể hủy và xem kết quả từng bản.
 
+## Phát hành theo từng MP4
+
+1. Vào **Phát hành**. Chọn video đã xuất hoặc **Thêm MP4** từ máy. Mỗi MP4 có hai hồ sơ độc lập cho YouTube và Facebook, tách khỏi hồ sơ bản thu.
+2. Chọn định dạng và thể loại để gợi ý tiêu đề. Soạn mô tả hoặc caption và hashtag. Lịch hiển thị theo giờ Việt Nam. **Sao chép** chỉ đưa phần công khai vào clipboard.
+3. **Chuyển chờ duyệt** rồi kiểm tra quyền, căn cứ và khai báo AI trước khi **Duyệt**. Lưu nội dung đã thay đổi để duyệt lại. Sau khi tự đăng, nhập URL đúng kênh để xác nhận. Lịch trên máy không gọi API hay đăng bài.
+4. **Chọn lại tệp** liên kết lại MP4 đã di chuyển khi SHA-256 trùng. Nếu tệp đã đổi, dùng **Thêm MP4** để tạo hồ sơ mới. Lịch sử duyệt và nội dung lưu trong SQLite riêng trên máy, không đi theo .triton. Xem [hướng dẫn mục 22–29](tools/HUONG_DAN.txt).
+
 ## Biên tập MV
 
 - **Thiết kế** có bốn mẫu theo thể loại và mẫu nguyên bản. Chọn mẫu trước, rồi kéo chữ và chỉnh phông, cỡ hoặc màu theo từng tỷ lệ. Nền và logo có tùy chọn chuyển động.
 - **Lời & phụ đề** nhập LRC theo dòng hoặc chia đều thời gian cho văn bản TXT. Kiểm tra mốc trước khi xuất. Phụ đề được ghi vào hình.
 - **Xuất loạt** cho phép chọn một bản thu và nhiều tỷ lệ cùng lượt. **Lịch sử** lưu trên máy sau khi FFprobe kiểm tra đầu ra. Không đưa tệp dự án, lời, bản thu hay cơ sở dữ liệu lịch sử vào Git.
-- S05 dùng TriTon/2 và đọc được tệp .triton của S03, S04. Hãy lưu thành tệp mới để giữ khả năng quay lại S03. Kho nháp tự lưu tách theo phiên bản.
+- S06 dùng TriTon/2 và đọc được tệp .triton của S03, S04, S05. Hãy lưu thành tệp mới để giữ khả năng quay lại S03. Kho nháp tự lưu tách theo phiên bản.
 
 ## Dựng lại từ lịch sử
 
@@ -31,13 +38,13 @@ $py = ".\.venv\Scripts\python.exe"
 2. Trong **Lịch sử**, bật **Chỉ hiện bản dựng đã giữ**, chọn **Mở bản sao**. Dự án hiện tại được lưu nháp trước. Dự án mới chứa một bản thu với đúng tỷ lệ, hình, chữ, hiệu ứng, lời và thiết lập đã xuất. Quyền, trạng thái duyệt và URL cần xác nhận lại.
 3. **Ctrl+S** lưu dự án di động. **Chi tiết → Bỏ bản dựng** yêu cầu xác nhận. Video, dòng lịch sử và dự án đã mở vẫn còn.
 
-Dữ liệu S05 nằm tại `%LOCALAPPDATA%\TriTonStudioS05`. Bản dựng đã giữ bao gồm cả lời trong SQLite và tham chiếu đến tệp nguồn dùng chung trên máy. Dữ liệu không mã hóa. Xem [chi tiết lưu trữ](tools/HUONG_DAN.txt) trước khi dọn máy.
+Dữ liệu S06 nằm tại `%LOCALAPPDATA%\TriTonStudioS06`. Bản dựng đã giữ bao gồm cả lời trong SQLite và tham chiếu đến tệp nguồn dùng chung trên máy. Dữ liệu không mã hóa. Xem [chi tiết lưu trữ](tools/HUONG_DAN.txt) trước khi dọn máy.
 
 ## Kiểm tra và khôi phục
 
 [Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Không đưa dữ liệu thử vào gói tải xuống.
 
-[Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S04](https://github.com/triton332/TriTon_MS2026/tree/41395efaeb137e81fb2264c9e756da1d95d1e5e1), mở thư mục bản cũ và dùng tệp gốc. Nháp và lịch sử S05 ở kho riêng.
+[Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S05](https://github.com/triton332/TriTon_MS2026/tree/79d61c8adba45cce175c698fd318bc5649be131d), mở thư mục bản cũ và dùng tệp gốc. Nháp và lịch sử S06 ở kho riêng.
 
 ## Hướng dẫn cũ dành cho v13.2
 

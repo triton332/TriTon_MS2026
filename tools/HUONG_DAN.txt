@@ -1,11 +1,12 @@
-TriTon Music Studio 2026 | S05 Preview | Windows x64
+TriTon Music Studio 2026 | S06 Preview | Windows x64
 
-CHUYỂN TỪ S03 HOẶC S04
+CHUYỂN TỪ S03, S04 HOẶC S05
 
-Mở được tệp .triton của S03 và S04. Nháp và lịch sử nằm riêng trên từng bản.
-Nếu chỉ có nháp, mở bản cũ rồi nhấn Ctrl+S. Trong S05, mở tệp này và lưu
-sang tên mới để có thể quay lại bản gốc. S05 vẫn dùng TriTon/2 như S04.
-S03 không đọc được TriTon/2. Lịch sử S04 không có bản dựng để phục hồi.
+Mở được tệp .triton của cả ba bản. Kho nháp, lịch sử và lịch phát hành nằm
+riêng trên từng máy và từng phiên bản. Nếu chỉ có nháp, mở bản cũ rồi nhấn
+Ctrl+S. Trong S06, lưu sang tên mới để giữ tệp gốc. S06 dùng TriTon/2 như
+S04 và S05. S03 không đọc được TriTon/2. Muốn lập lịch cho MP4 đã xuất
+trước đây, vào Phát hành > Thêm MP4. Thao tác này không nhập nháp cũ.
 
 BẮT ĐẦU
 
@@ -34,11 +35,11 @@ LƯU VÀ KHÔI PHỤC
    mô tả mới nhất hỏng, ứng dụng thử dùng phiên bản trước. Lưu cấu hình
    ở cột phải chỉ ghi thông số mặc định. Các chỉnh sửa không tự ghi đè
    tệp .triton đã xuất.
-6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS05\Projects.
+6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS06\Projects.
    Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
    Dữ liệu không còn được tham chiếu được dọn khi mở lại ứng dụng.
    Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
-   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S05 mỗi lần.
+   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S06 mỗi lần.
 
 THƯ VIỆN VÀ QUYỀN THEO KÊNH
 
@@ -97,7 +98,7 @@ THIẾT KẾ MV
     từng tỷ lệ giữ riêng. Tốc độ khung hình và mức phân giải dùng chung.
 17. Lịch sử liệt kê các lần xuất thành công trên máy. Mở Chi tiết để xem
     đường dẫn khi xuất và mã SHA-256 của bản thu. Nhật ký nằm ở
-    %LOCALAPPDATA%\TriTonStudioS05\exports.sqlite3 và không đi theo
+    %LOCALAPPDATA%\TriTonStudioS06\exports.sqlite3 và không đi theo
     tệp .triton. Di chuyển video sẽ không cập nhật đường dẫn cũ.
 
 MỞ LẠI THIẾT KẾ TỪ VIDEO ĐÃ XUẤT
@@ -120,5 +121,44 @@ MỞ LẠI THIẾT KẾ TỪ VIDEO ĐÃ XUẤT
     hoặc bản dựng tham chiếu khi khởi động lại. Nguồn ban đầu của người
     dùng không bị xóa. Nếu dữ liệu lưu trên máy bị mất hoặc sai, hãy dùng
     bản sao .triton đã lưu ngoài ứng dụng.
+
+PHÁT HÀNH TRÊN YOUTUBE VÀ FACEBOOK
+
+22. Mở Phát hành trên thanh công cụ hoặc Lịch sử > Chi tiết > Phát hành.
+    MP4 do S06 xuất có hồ sơ riêng ngay cả khi không chọn giữ bản dựng.
+    Thêm MP4 cho phép dùng video đã có trên máy. Ứng dụng chỉ đọc thông tin
+    tệp và ghi đường dẫn, không tải video lên mạng hay tạo thêm bản MP4.
+23. Chọn YouTube hoặc Facebook rồi chọn video. Có thể tìm theo tên tệp,
+    tiêu đề hoặc nghệ sĩ không dấu. Đặt định dạng, thể loại và nhập tiêu đề
+    hoặc bấm Gợi ý tiêu đề. Với YouTube và Official Music Video, gợi ý có
+    dạng Tên bài | Official Music Video | Ballad / Soft Pop. Có thể sửa
+    trực tiếp. Kiểm tra tiêu đề trong trang đăng của kênh trước khi dùng.
+24. Nhập mô tả hoặc nội dung, các hashtag cách nhau bằng dấu phẩy hoặc
+    dấu cách. Ứng dụng thêm dấu # và bỏ thẻ trùng. Mở Nội dung sao chép
+    để xem trước. Sao chép chỉ lấy tiêu đề, nội dung và hashtag. Không
+    đưa căn cứ quyền, ghi chú riêng, lịch hoặc URL bài đăng vào khối này.
+25. Chọn ngày giờ theo giờ Việt Nam (GMT+7). Kiểm tra dòng Giờ VN ở dưới
+    ô lịch, nhất là khi Windows hiển thị tháng trước ngày. Lọc Đã đặt lịch
+    hoặc Đến hạn. Hạn đã qua không tự chuyển bài thành Đã đăng. Ứng dụng
+    không tự đăng, không hẹn giờ trên nền tảng và không gửi nhắc việc.
+26. Lưu nháp hoặc Ctrl+S trong bảng Phát hành để lưu hồ sơ kênh đang mở.
+    Hoàn tác bỏ sửa đổi chưa lưu. Chuyển chờ duyệt có thể lưu cả khi
+    thiếu căn cứ. Trước khi Duyệt, cần nhập tiêu đề, nội dung, xác nhận
+    quyền, ghi căn cứ và đánh giá khai báo AI. Chọn Cần khai báo nếu phù
+    hợp và tự thực hiện khi đăng. Người dùng quyết định và tự kiểm tra
+    các thông tin này. Hồ sơ chung của bản thu không cấp duyệt cho MP4.
+27. Sau khi đăng thủ công, dán URL HTTPS đúng kênh và bấm Xác nhận đã
+    đăng. Ứng dụng kiểm tra dạng liên kết, không truy cập để xác minh.
+    Sửa nội dung, lịch hoặc quyền của bản đã duyệt rồi lưu sẽ đưa hồ sơ
+    về Chờ duyệt. Có thể mở lại để sửa bài đã đăng. Lịch sử chỉnh sửa và
+    duyệt giữ nội dung, trạng thái, thời điểm từng lần lưu theo từng kênh.
+28. Trước khi duyệt và xác nhận đã đăng, ứng dụng đối chiếu SHA-256 của
+    MP4 với dữ liệu lúc tạo hồ sơ. Nếu đã di chuyển tệp, dùng Chọn lại tệp.
+    Nếu đã dựng lại và có nội dung khác, dùng Thêm MP4 cho phiên bản mới.
+    Không dùng tên tệp làm bằng chứng hai video có nội dung giống nhau.
+29. Lịch, đường dẫn, URL, căn cứ và các phiên bản nội dung lưu cục bộ,
+    không mã hóa trong %LOCALAPPDATA%\TriTonStudioS06\exports.sqlite3.
+    Không ghi mật khẩu hoặc mã truy cập. Lịch không đi theo tệp .triton.
+    Đóng ứng dụng rồi sao lưu cả thư mục TriTonStudioS06 và MP4 riêng.
 
 source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.

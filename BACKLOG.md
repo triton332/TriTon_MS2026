@@ -1,5 +1,11 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 06
+
+- MS-07 và MS-09 đã có lịch cục bộ theo MP4 và kênh, nội dung bài đăng, kiểm tra tệp theo SHA-256, trạng thái duyệt, lịch sử thay đổi và URL do người dùng nhập. Chưa có đồng bộ hay đăng tự động.
+- MS-10 còn thiếu chuyển kho lịch và toàn bộ lịch sử sang máy mới bằng giao diện. Tệp .triton hiện chỉ mang dự án dựng.
+- MS-11 tiếp theo có thể ghi số liệu thật theo bài đã đăng vào ngày 7 và 28. Cần phân biệt số 0 và ô chưa có dữ liệu.
+
 ## Nhánh thử Sprint 05
 
 - MS-08 đã có tùy chọn giữ bản dựng cục bộ, truy ngược phiên bản nguồn và mở lại đúng thiết kế từng tỷ lệ thành dự án riêng. Các lần xuất S04 chỉ có thông tin lịch sử.

@@ -13,7 +13,7 @@ from uuid import uuid4
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))
 SMOKE = sys.argv[1:] == ["--self-test"]
-STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS05"
+STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS06"
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -45,6 +45,7 @@ from studio.snapshots import capture, reopen, retained_media
 from sqlite3 import Error as SQLiteError
 from studio.exporter import Cancelled, encode, validate, size_for
 from studio.mv import History, layer_names
+from studio.releases import Planner, fingerprint
 
 
 class Render(QThread):
@@ -54,11 +55,15 @@ class Render(QThread):
         super().__init__()
         self.args = (folder, output, config)
         self.stop = Event()
-        self.error = ""
+        self.error = self.digest = ""
 
     def run(self):
         try:
             encode(*self.args, self.stop, self.progress.emit)
+            try:
+                self.digest = fingerprint(self.args[1])
+            except ValueError:
+                pass  # Report missing history separately from the completed MP4.
         except Cancelled:
             self.error = "Đã hủy xuất video."
         except Exception as exc:
@@ -108,6 +113,15 @@ class ProjectBridge(QObject):
             return json.dumps({"error": str(exc) or "Không thể xử lý dữ liệu."})
 
     def run_request(self, action, data):
+        if action == "releaseBoard":
+            return Planner(STATE).board()
+        if action == "releaseInfo":
+            return Planner(STATE).details(data["key"], data["channel"], data.get("offset", 0))
+        if action == "releaseCopy":
+            if not isinstance(data, str) or not data or len(data) > 14000:
+                raise ValueError("Chưa có nội dung phù hợp để sao chép.")
+            QApplication.clipboard().setText(data)
+            return True
         if action in ("history", "keptHistory"):
             return History(STATE).page(data, action == "keptHistory")
         if action == "forgetSnapshot":
@@ -178,6 +192,20 @@ class ProjectBridge(QObject):
                 def operation():
                     self.db.save(target, doc)
                     return {"name": target.name}
+            elif action == "releaseSave":
+                data = json.loads(payload)
+                def operation():
+                    return Planner(STATE).save(data["key"], data["channel"], data["revision"],
+                                               data["data"], data["action"])
+            elif action in ("releaseAdd", "releaseRelink"):
+                data = json.loads(payload)
+                name, _ = QFileDialog.getOpenFileName(
+                    self.window, "Chọn video MP4 trên máy", "", "Video MP4 (*.mp4)")
+                if not name:
+                    return self.completed.emit("{}")
+                def operation():
+                    planner = Planner(STATE)
+                    return planner.add_file(name) if action == "releaseAdd" else planner.relink(data["key"], name)
             elif action == "snapshot":
                 key = json.loads(payload)
                 def operation():
@@ -329,7 +357,7 @@ class Bridge(QObject):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.last_dir)))
 
     def complete(self):
-        error = self.worker.error
+        error, digest = self.worker.error, self.worker.digest
         self.worker.deleteLater()
         self.worker = None
         self.clear()
@@ -337,7 +365,9 @@ class Bridge(QObject):
             self.last_dir = self.output.parent
             if "record" in self.cfg:
                 try:
-                    History(STATE).add(self.cfg, self.output, size_for(self.cfg), self.snapshot)
+                    if not digest:
+                        raise ValueError("Không đối chiếu được tệp MP4 sau khi xuất.")
+                    History(STATE).add(self.cfg, self.output, size_for(self.cfg), self.snapshot, digest)
                 except Exception as exc:
                     self.historyError.emit(str(exc))
                     if SMOKE:
@@ -377,7 +407,7 @@ class Studio(QWebEngineView):
     def __init__(self):
         super().__init__()
         self.setPage(LocalPage(self))
-        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 05")
+        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 06")
         self.resize(1366, 768)
         self.setMinimumSize(920, 620)
         self.setContextMenuPolicy(Qt.NoContextMenu)
@@ -426,6 +456,9 @@ class Studio(QWebEngineView):
     def check_exit(self, result):
         self.checking_exit = False
         self.setEnabled(True)
+        if result == "release":
+            QMessageBox.information(self, "Phát hành", "Hãy lưu hoặc đóng nội dung phát hành đang sửa trước khi thoát.")
+            return
         if result == "busy":
             QMessageBox.information(self, "TriTon", "Hãy đợi thao tác hiện tại hoàn tất.")
             return
@@ -449,7 +482,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS05")
+    app.setApplicationName("TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():

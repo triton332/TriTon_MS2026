@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 06 · Lịch phát hành, 24/12/2026
+
+- Thêm bảng Phát hành riêng cho YouTube và Facebook. Hỗ trợ video xuất trong S06 và MP4 đã có. Lưu lịch theo giờ Việt Nam, gợi ý tiêu đề, chuẩn hóa hashtag và sao chép nội dung công khai.
+- Lưu quyết định duyệt cùng phiên bản nội dung và mã đối chiếu của MP4. Chặn duyệt khi thiếu thông tin, tệp không đọc được hoặc đã thay đổi. Sửa sau duyệt sẽ yêu cầu duyệt lại. Giữ riêng hồ sơ từng kênh, không tự đăng lên mạng.
+- Linux đạt 49 kiểm thử. Đã thử nhập video, sửa nội dung, tắt và mở lại, liên kết lại tệp và đối chiếu lịch từng kênh với MP4 im lặng. Xem kết quả đóng gói Windows theo commit trong Actions. Chưa thử trên máy cá nhân hay kho video lớn.
+
 ## Sprint 05 · Mở lại bản dựng từ lịch sử, 24/12/2026
 
 - Thêm tùy chọn giữ bản dựng trên máy khi xuất lẻ và xuất nhiều tỷ lệ. Mỗi bản dựng dùng chung nguồn và ảnh theo mã SHA-256. Lời và thông số chỉ được lưu thêm vào lịch sử nếu chọn giữ. Bản dựng được ghi cùng dòng lịch sử sau khi xuất video thành công.
