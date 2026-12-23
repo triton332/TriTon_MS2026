@@ -55,6 +55,7 @@ const tracks = [{
   }],
   colors = ['#fff6d6', '#c1f57c', '#6fe4df', '#ffad77', '#e5b2ff'],
   titles = ['Đồi thông', 'Trăng tím', 'Hoàng hôn']
+let importing = false, needsReselect = false
 let native = null,
   busy = false,
   cancelled = false;
@@ -472,6 +473,10 @@ function settings() {
   draw()
 }
 
+function syncExport() {
+  $('export').disabled = importing || needsReselect || !native || !tr().buffer
+}
+
 function list() {
   $('tracks').textContent = '';
   $('count').textContent = tracks.length
@@ -488,7 +493,7 @@ function list() {
   })
   $('song').value = tr().title === undefined ? tr().n : tr().title
   $('artist').value = tr().artist === undefined ? 'TriTon Studio' : tr().artist
-  $('export').disabled = !tr().buffer || !native
+  syncExport()
   $('trackname').textContent = tr().n
   $('infotitle').textContent = tr().buffer ? 'Tệp trên thiết bị' : 'Bản mẫu im lặng'
   $('hint').textContent = tr().buffer ? tr().type + ' · ' + tr().buffer.sampleRate + ' Hz · ' + tr().buffer.numberOfChannels + ' kênh. Tệp trong phiên hiện tại.' : 'Chọn Nhập âm thanh để nghe thử và xuất MP4.'
@@ -505,6 +510,7 @@ $('remove').onclick = () => {
 
 function select(i) {
   stop();
+  needsReselect = false
   index = i;
   pos = 0;
   theme = tr().t;
@@ -537,6 +543,8 @@ async function openFiles(files) {
     ok = 0,
     err = 0;
   stop();
+  importing = true
+  syncExport()
   note('Đang đọc âm thanh trên thiết bị…')
   try {
     const engine = audioContext()
@@ -554,11 +562,12 @@ async function openFiles(files) {
           continue
         };
         tracks.unshift({
+          filename: f.name,
           n: f.name.replace(/\.[^.]+$/, '') || f.name,
           d: buf.duration,
           buffer: buf,
           type: f.name.split('.').pop().toUpperCase().slice(0, 8),
-          t: ok % 3
+          t: theme
         });
         ok++;
         select(0)
@@ -568,7 +577,17 @@ async function openFiles(files) {
     }
     note((ok ? 'Đã nhập ' + ok + ' tệp. ' : '') + (err ? 'Không đọc được ' + err + ' tệp. Hỗ trợ mono/stereo, tối đa 120 MB và 30 phút mỗi tệp.' : ''))
   } catch (e) {
-    note('Trình duyệt chưa hỗ trợ đọc âm thanh. Hãy kiểm tra thiết bị phát.')
+    note('Không thể đọc âm thanh. Hãy kiểm tra thiết bị phát.')
+  } finally {
+    // An older decoder must never unlock the controls for a newer import.
+    if (id === token) {
+      importing = false
+      needsReselect = !ok && !!tr().buffer
+      if (needsReselect) {
+        $('hint').textContent = 'Không đọc được tệp mới. Chọn lại bài trong Thư viện để xuất.'
+      }
+      syncExport()
+    }
   }
 }
 
@@ -715,7 +734,15 @@ $('full').onclick = async () => {
 $('stage').onclick = () => $('play').click()
 $('themes').innerHTML = titles.map((s, i) => '<button class="theme"><img alt="" src="' + thumbs[i] + '">' + s + '</button>').join('')
 $('swatches').innerHTML = colors.map((s, i) => '<button aria-label="' + ['Kem', 'Xanh lá', 'Xanh ngọc', 'Cam', 'Tím'][i] + '" class="swatch" style="--color:' + s + '"></button>').join('')
-group('themes', all('.theme'), i => theme = i);
+function setTheme(i) {
+  theme = i
+  if (tr().buffer) {
+    tr().t = i
+    const art = $('tracks').querySelector('.active img')
+    if (art) art.src = thumbs[i]
+  }
+}
+group('themes', all('.theme'), setTheme);
 group('swatches', all('.swatch'), i => tint = i);
 group('modes', all('#modes button'), i => mode = i);
 group('fps', all('#fps button'), i => fps = [24, 30, 60][i])
@@ -736,7 +763,7 @@ function options() {
 
 function apply(o) {
   if (!o || ![0, 1, 2].includes(o.theme) || !colors[o.tint] || ![0, 1].includes(o.mode) || ![24, 30, 60].includes(o.fps) || ![4, 6, 12].includes(o.rate) || ![0, 1, 2, 3].includes(o.res)) return
-  theme = o.theme;
+  setTheme(o.theme);
   tint = o.tint;
   mode = o.mode;
   fps = o.fps;
@@ -803,7 +830,7 @@ const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, cha
       $('dialogbody').append(b)
     }
   })
-  $('export').disabled = !tr().buffer
+  syncExport()
   resolve()
 }))
 
@@ -823,7 +850,7 @@ async function writeChunk(key, bytes) {
   if (!await call('appendData', key, btoa(pieces.join('')))) throw Error(cancelled ? 'Đã hủy.' : 'Không thể ghi dữ liệu tạm.')
 }
 async function exportVideo() {
-  if (!native || busy || !tr().buffer) return
+  if (busy || $('export').disabled) return
   stop();
   busy = true;
   token++;
@@ -889,10 +916,11 @@ async function exportVideo() {
   }
 }
 $('export').onclick = () => {
-  if (!tr().buffer || busy) return
+  if (busy || $('export').disabled) return
   token++
   modal('Xuất video', '<p>Xuất toàn bộ bài, không thay đổi âm lượng theo nút nghe thử.</p><div class="summary"></div><button class="primary" id="render">Chọn nơi lưu và xuất</button>')
   const params = {
+    'Tệp nguồn': tr().filename,
     'Hiển thị': mode ? 'Phổ tần' : 'Dạng sóng',
     'Nền': titles[theme],
     'Độ phân giải': $('res').value,
@@ -933,10 +961,25 @@ async function testStudio() {
   d.setUint16(34, 16, true);
   tag(36, 'data');
   d.setUint32(40, 88200, true)
-  await openFiles([new File([wav], 'Thử im lặng.wav', {
-    type: 'audio/wav'
-  })])
+  const good = new File([wav], 'Thử im lặng.wav', {type: 'audio/wav'})
+  const bad = new File(['invalid'], 'Hỏng.wav', {type: 'audio/wav'})
+  const failures = []
+  $('themes').children[1].click()
+  await openFiles([good])
   if (!tr().buffer || $('export').disabled) throw Error('WAV decoding failed')
+  if (theme !== 1) failures.push('Import reset theme')
+  const original = tr()
+  $('themes').children[2].click()
+  select(1)
+  select(0)
+  if (theme !== 2) failures.push('Reselect reset theme')
+  const reading = openFiles([bad])
+  if (!$('export').disabled) failures.push('Stale export during import')
+  await reading
+  if (!$('export').disabled || tr() !== original) failures.push('Invalid input not isolated')
+  $('tracks').children[0].click()
+  if ($('export').disabled || tr() !== original) failures.push('Reselect failed')
+  if (failures.length) throw Error(failures.join(', '))
   seek(.5)
   if (pos !== .5) throw Error('Seek failed')
   mode = 1;
@@ -945,6 +988,7 @@ async function testStudio() {
   settings()
   if (!measure(.5).every(v => v === 4)) throw Error('Unexpected spectrum')
   $('export').click()
+  if (!$('dialogbody').textContent.includes(good.name)) throw Error('Missing source filename')
   await exportVideo()
 }
 document.onkeydown = e => {

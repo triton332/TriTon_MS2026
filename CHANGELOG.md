@@ -2,11 +2,21 @@
 
 ## Sprint 02 · Nhánh thử Windows
 
+### 24/12/2026 · Kiểm tra khi đổi bài
+
+- Trên `17ac848`, chọn nền Trăng tím rồi nhập WAV làm mất nền đã chọn. Đổi nền, chọn bài khác rồi quay lại cũng mất nền. Bản sửa giữ nền riêng cho từng tệp trong phiên.
+- Nhập WAV hợp lệ rồi mở tệp hỏng từng cho phép xuất nhầm bài trước. Nút xuất nay bị khóa khi đọc và khi cả lượt nhập thất bại. Chọn lại bài để mở khóa. Hộp thoại xác nhận ghi tên tệp nguồn. Đã đưa các tình huống này vào phép kiểm tra EXE.
+- [Lần chạy Windows đầu tiên của giao diện tích hợp](https://github.com/triton332/TriTon_MS2026/actions/runs/51388270266) dừng khi khởi động EXE. Sau khi dùng nền tảng Windows gốc và đặt đường dẫn Qt WebEngine, [lần chạy kế tiếp](https://github.com/triton332/TriTon_MS2026/actions/runs/51407688277) qua 11 kiểm thử, mở EXE ở ngoài cây mã nguồn và xuất 720p30. Phép thử mới sử dụng cùng cấu hình đồ họa với chế độ mở thông thường trên Windows.
+- Đo ở `17ac848` trên Linux với Qt 5, FFmpeg và tín hiệu kiểm thử phi âm nhạc có sẵn trong SciPy 1.17.0. Dùng hai đoạn 100 ms ở tâm 0,5 và 2,5 giây. Với 720p, 1080p, 1440p và 2160p ở 30 fps, so tâm vệt sáng giữa khung dạng sóng với tâm đoạn AAC đã giải mã. Cả 8 mốc lệch dưới một khung hình. Dữ liệu thử ở ngoài kho.
+- Lượt riêng trên Linux dùng 4 phút im lặng stereo ở 720p30, phổ tần. FFprobe xác nhận 7.200 khung hình, cả H.264 và AAC dài 240,000 giây. Chưa đo chất lượng nghe bằng một bản thu nhạc hoặc tốc độ trên máy người dùng.
+
+### Tích hợp giao diện
+
 - Tích hợp giao diện tiếng Việt qua PyQt5, Qt WebEngine và QWebChannel. Giữ đường chạy ZIP v13.2 riêng.
 - Nhập nhiều tệp, nghe thử, tua, lặp, chỉnh âm lượng và hiển thị dạng sóng hoặc phổ tần theo thời gian. Ba mẫu chỉ dùng xem bố cục.
 - Tùy chỉnh tên bài, nghệ sĩ, hình nền, màu sóng và chiều cao. Xuất toàn bộ bài sang MP4 bằng FFmpeg và kiểm tra lại với FFprobe. Cho phép hủy và chặn ghi đè.
 - Chạy từ gốc nhánh thử sau khi cài FFmpeg, FFprobe và các gói trong `requirements-preview.txt` bằng lệnh `python tools/windows_preview.py`. Xem [hướng dẫn](tools/HUONG_DAN.txt).
-- Bộ kiểm thử EXE nạp một giây im lặng vào chính giao diện, chuyển phổ tần, xuất và kiểm tra 720p30. Vẫn cần xác nhận chất lượng nghe và đồng bộ bằng nguồn có tín hiệu.
+- Bộ kiểm thử EXE nạp một giây im lặng vào chính giao diện, chuyển phổ tần, xuất và kiểm tra 720p30. Kiểm tra bằng bản thu thực tế là bước riêng.
 
 ## v13.2 · Chưa phát hành
 

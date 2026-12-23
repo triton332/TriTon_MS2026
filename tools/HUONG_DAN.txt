@@ -7,7 +7,10 @@ TriTon Music Studio 2026 | S02 Preview | Windows x64
 3. Nhập tệp được phép sử dụng. Có thể chọn nhiều WAV, MP3, FLAC, OGG.
    Tối đa 120 MB và 30 phút mỗi tệp mono/stereo. Nếu định dạng không được
    bộ giải mã hỗ trợ, dùng WAV PCM. Tệp chỉ có trong phiên làm việc.
+   Nếu không có tệp mới nào đọc được, hãy chọn lại bài trong Thư viện
+   trước khi xuất. Kiểm tra dòng Tệp nguồn trong hộp thoại Xuất video.
 4. Chọn bài, đổi tên hiển thị, nghệ sĩ, màu, hình nền, độ cao và kiểu sóng.
+   Bài mới nhận hình nền đang dùng. Mỗi bài giữ hình nền riêng trong phiên.
    Xóa chữ trong ô nếu muốn ẩn. Ba mẫu minh họa im lặng không thể xuất.
    Dùng phím cách để phát/dừng, phím mũi tên trái/phải để tua 5 giây
    khi đang ở ngoài ô nhập liệu. Có thể bấm hoặc kéo trên dòng thời gian.

@@ -28,12 +28,11 @@ if os.name == "nt" and getattr(sys, "frozen", False):
 if SMOKE:
     if os.name != "nt":
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu")
+        os.environ.setdefault("QT_QUICK_BACKEND", "software")
     else:
-        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-gpu --enable-logging --log-level=0"
-        os.environ["CHROME_LOG_FILE"] = str(STATE.parent / "engine.log")
+        # Use the same native display and graphics path as a normal Windows launch.
         os.environ["QT_LOGGING_RULES"] = "qt.webenginecontext.debug=true"
-    os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu")
-    os.environ.setdefault("QT_QUICK_BACKEND", "software")
 
 from PyQt5.QtCore import QObject, Qt, QThread, QTimer, QUrl, pyqtSignal, pyqtSlot, qInstallMessageHandler
 from PyQt5.QtGui import QDesktopServices
