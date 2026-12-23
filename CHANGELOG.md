@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 07 · Hiệu quả nội dung, 24/12/2026
+
+- Bổ sung Thống kê. Nhập giờ đăng thực tế và lượt xem ba mốc, ưu tiên mốc còn thiếu lâu nhất. So sánh YouTube và Facebook theo cùng định dạng và mốc. Xếp hạng riêng theo bài đăng và mã bài hát, lưu mục tiêu tăng trưởng theo kênh.
+- Xuất báo cáo Excel bốn trang từ cùng dữ liệu, giữ riêng số 0 và ô trống, không ghi đè. S07 dùng chung kho và khóa với S06. Thống kê thêm hai bảng SQLite, không thay đổi lịch sử duyệt. Chế độ kiểm thử dùng thư mục riêng.
+- Đã chạy 62 kiểm thử cục bộ với dữ liệu mô phỏng. Xem kết quả Windows theo commit trong Actions. Chưa xác minh trên máy người dùng hay với số liệu thật.
+
 ## Sprint 06 · Lịch phát hành, 24/12/2026
 
 - Thêm bảng Phát hành riêng cho YouTube và Facebook. Hỗ trợ video xuất trong S06 và MP4 đã có. Lưu lịch theo giờ Việt Nam, gợi ý tiêu đề, chuẩn hóa hashtag và sao chép nội dung công khai.

@@ -53,11 +53,27 @@ def verify(folder):
                 check(not events, "Approval leaked to another ratio")
                 continue
             check([(c,s) for c,s,_ in events] == [("facebook","draft"), ("youtube","review"),
-                  ("youtube","review"), ("youtube","approved"), ("youtube","review")],
+                  ("youtube","review"), ("youtube","approved"), ("youtube","review"),
+                  ("youtube","approved"), ("youtube","posted")],
                   "Incorrect channel or review history")
             check(json.loads(events[0][2])["schedule"] == "2030-11-10T08:00" and
                   json.loads(events[-1][2])["schedule"] == "2030-11-09T19:30",
                   "Schedule collision")
+        check(db.execute("SELECT channel,posted,h48,d7,d28 FROM view_counts").fetchall()
+              == [("youtube", "2020-01-02T09:30", 0, 125, None)], "Wrong checkpoint totals")
+        check(db.execute("SELECT channel,baseline,current,target FROM audience_goals").fetchall()
+              == [("youtube", 100, 125, 200)], "Wrong growth target")
+        with ZipFile(folder / "Thống kê.xlsx") as report:
+            from xml.etree import ElementTree as ET
+            check(report.testzip() is None, "Broken Excel archive")
+            for index in range(1, 5):
+                sheet = ET.fromstring(report.read(f"xl/worksheets/sheet{index}.xml"))
+                check(sheet.find(".//{*}autoFilter") is not None, "Missing report filters")
+                if index == 2:
+                    cells = {c.get("r"): c.findtext("{*}v") for c in sheet.findall(".//{*}c")}
+                    check(cells["G5"] == "0" and cells["H5"] == "125" and not cells["I5"],
+                          "Excel did not preserve zero or blank")
+        print("Analytics checkpoints, channel goal and XLSX OK")
         print("Three MP4 fingerprints, two channels, independent schedules and re-review OK")
     finally:
         db.close()

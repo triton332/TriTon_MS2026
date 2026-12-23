@@ -1426,3 +1426,97 @@ dialog .keepOption input,dialog .onlyKept input {margin:0; flex:none}
   #planActions {margin-top:5px}
   .planFooter {padding:9px 20px}
 }
+
+/* S07 • per-channel performance */
+#statsModal {width:min(1090px,96vw);height:min(810px,94vh);max-height:94vh;overflow:hidden;padding:0;background:#17191d}
+#statsModal[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#statsModal [hidden] {display:none!important}
+#statsModal[aria-busy=true] {pointer-events:none;cursor:progress}
+#statsModal button {font-size:13px;white-space:nowrap}
+#statsModal .statHead {padding:13px 19px 13px 23px;border-bottom:1px solid var(--edge)}
+#statsModal h2 {font-size:20px;letter-spacing:-.55px}
+#statsModal h3 {font-size:15px;margin:0;letter-spacing:-.25px}
+#statsRefresh {color:#c5cbd4}
+#statsExcel {color:var(--hi)}
+#statsViewport {display:grid;grid-template-rows:auto auto minmax(315px,1fr);gap:15px;padding:16px 22px;overflow:auto}
+#statsModal select {width:173px;height:39px;padding:7px 10px}
+#statWindows {grid-template-columns:repeat(3,1fr)}
+#statWindows button,#rankModes button {font-size:12px;padding:8px 14px}
+#statCards,.statBody {display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}
+.statBody {grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);min-height:0}
+.statCard,.statPanel {border:1px solid #383c43;border-radius:12px;background:#1d2025;min-width:0;overflow:hidden}
+.statCard {--tone:#afc3e1;display:grid;grid-template-columns:minmax(0,1fr)}
+.statCard[data-selected=true] {border-color:#78995d;background:#212b24;--tone:var(--hi)}
+#statsModal .statChoose,#statsModal .statGoal {width:100%;border-radius:0;padding:16px 20px 14px}
+#statsModal .statChoose {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;color:var(--tone);font-size:15px}
+#statsModal .statScore {color:var(--txt);align-items:baseline}
+#statsModal .statScore strong {letter-spacing:-1px;font-size:27px}
+#statsModal small {color:#b0b7c1;font-size:12px}
+.statMeter {height:5px;border-radius:5px;background:#ffffff16;overflow:hidden}
+.statMeter>div {height:100%;background:var(--tone);border-radius:5px}
+#statsModal .statGoal {justify-content:space-between;padding:11px 20px;color:#cdd2dc;border-top:1px solid #ffffff12;font-size:12px;flex-wrap:wrap}
+.statGoal span:last-child {color:var(--tone)}
+#statsModal .statGoal:hover {text-decoration:underline}
+.statPanel,#statRanking {display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
+#statRight {grid-template-rows:minmax(0,1fr)}
+.statTitle {padding:12px 16px;height:60px}
+#statsModal #statDue {padding:6px 10px;font-size:12px}
+#statDue[aria-pressed=true] {border-color:#f6bc78;color:#f6bc78}
+#statsModal .statTable {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(77px,18%));gap:5px;padding:11px 16px;width:100%;text-align:right;font-size:12px;color:#c6cbd3}
+#statsModal .statTable>:first-child {text-align:left;min-width:0}
+#statsModal .statLabels,#statRankInfo {padding:9px 16px;font-size:12px;line-height:18px;background:#181b1f;color:var(--dim)}
+#statsModal .statRecord {border-radius:0;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}
+.statRecord .name {color:var(--txt)}
+#statsModal .statRecord small,#statsModal .statRank small {font-size:11px}
+.statRecord small {display:block;overflow:hidden;text-overflow:ellipsis}
+#statsModal .chosenAge,#statRanks .statRank:first-child>span {color:var(--hi)}
+#statsModal .dueView {color:#ffbd86}
+#statList,#statRanks,#statEditor {min-height:0;overflow:auto}
+#statsModal ::-webkit-scrollbar {width:6px}
+#statsModal ::-webkit-scrollbar-thumb {border-radius:5px;background:#484c56}
+#statsModal .statEmpty {padding:30px 28px;text-align:center;color:#b6bcc6;font-size:13px;line-height:1.65;white-space:normal}
+.statEmpty button {margin-top:13px;color:var(--hi)}
+.statRank {display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:9px;padding:14px 16px;align-items:center;font-size:13px;border-bottom:1px solid var(--edge)}
+.statRank>span {color:#a1a9b7;font-size:12px}
+.statRank .name {font-weight:400}
+#statEditor {padding:10px 18px 16px}
+#statEditInfo {font-size:12px;color:#bdc6d0;line-height:1.6}
+#statEditInfo .name {color:var(--hi)}
+.statUrl {display:block;user-select:text;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#statInputs {display:grid;gap:9px;margin:14px 0}
+#statInputs label {grid-template-columns:105px minmax(0,1fr);align-items:center;line-height:1.5}
+#statInputs input {padding:8px;color:var(--txt)}
+#statsMessage {padding:13px 22px;line-height:1.5;border-top:1px solid var(--edge);color:#b8c0cc;font-size:12px;overflow-wrap:anywhere}
+#statsMessage.warn {color:#ffb589}
+#statsMessage.ok {color:var(--hi)}
+@media(max-width:1450px) {#headActions #guide span {display:none}#headActions{gap:4px}}
+@media(max-width:1360px) {#brand span{display:none}#summaryProject{max-width:105px}}
+@media(max-width:1210px) {#summaryProject{display:none}#headActions button:not(#guide) svg{display:none}}
+@media(max-width:1050px) {
+  #statsViewport {padding:12px;gap:10px}
+  #statCards,.statBody {gap:10px}
+  #statsModal .statTable {padding-left:12px;padding-right:10px;grid-template-columns:minmax(0,1fr) repeat(3,20%);font-size:11px}
+  #statInputs label {grid-template-columns:83px minmax(0,1fr)}
+  #statWindows button,#rankModes button {padding:7px 10px}
+  #statsModal .statScore strong {font-size:21px}
+  #statsModal .statScore {flex-wrap:wrap}
+}
+@media(max-height:760px) {
+  #statsModal .statHead,#statsMessage {padding:8px 18px}
+  #statsViewport {padding:10px 14px;gap:10px;grid-template-rows:auto auto minmax(275px,1fr)}
+  #statsModal .statChoose {gap:5px;padding:10px 16px}
+  #statsModal .statGoal {padding:8px 16px}
+  #statsModal .statScore strong {font-size:21px}
+  #statEditor {padding:5px 13px}
+  #statInputs {margin:6px 0;gap:5px}
+  #statInputs input {padding:6px}
+  .statTitle {height:49px}
+}
+
+#statsModal #statNext {font-size:12px;color:#ffcd96;border-color:#5b4a36;background:#29251f;padding:8px 11px}
+#statsModal #statNext:hover {background:#3b3126}
+.statScore strong+small {margin-left:6px}
+#statsModal .statScore {flex-wrap:wrap}
+#statsModal .statRecord>span:not(:first-child) {overflow:hidden;text-overflow:ellipsis}
+#statsModal .statRecord>span[title]:hover {color:var(--hi)}
+@media(max-width:1000px) {#statUnit {display:none}}

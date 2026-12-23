@@ -11,6 +11,7 @@ const $ = s => document.getElementById(s),
     logo: 'M2 11v3M6 6v12M10 2v20M14 7v10M18 4v15M22 10v4',
     wave: 'M2 12h3l2-6 4 13 3-16 3 13 2-4h3',
     waves: 'M2 9v6M6 5v14M10 8v8M14 3v18M18 7v10M22 10v4',
+    trend: 'M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5',
     bars: 'M4 19V9m5 10V3m5 16V7m5 12v-6',
     folder: 'M3 20h17a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-9L9 4H4a2 2 0 0 0-2 2v12q0 2 1 2M2 10h20',
     play: 'M6 3L21 12 6 21Z',
@@ -579,7 +580,7 @@ function volume() {
   $('mute').innerHTML = icon(muted || !Number($('vol').value) ? 'silent' : 'speaker')
 }
 async function openFiles(files, parent=null) {
-  if (!files.length || busy || importing || $('planModal').open || $('modal').open || projectBusy) return
+  if (!files.length || busy || importing || $('planModal').open || $('statsModal').open || $('modal').open || projectBusy) return
   if(!native) await ready
   let issue=''
   let id = ++token,
@@ -883,7 +884,7 @@ $('artist').oninput = () => {
   tr().artist = $('artist').value; changed()
   poster(); visual()
 }
-$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Thiết kế cho phép kéo chữ, đặt phông, hiệu ứng nền và logo. Nhập lời từ LRC hoặc TXT. Mỗi tỷ lệ có bố cục chữ riêng. Lịch sử ghi lại các MP4 đã xuất trên máy. Chọn Giữ bản dựng trên máy khi xuất để mở lại thiết kế trong dự án riêng.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
+$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Thiết kế cho phép kéo chữ, đặt phông, hiệu ứng nền và logo. Nhập lời từ LRC hoặc TXT. Mỗi tỷ lệ có bố cục chữ riêng. Lịch sử ghi lại các MP4 đã xuất trên máy. Chọn Giữ bản dựng trên máy khi xuất để mở lại thiết kế trong dự án riêng.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phát hành lưu lịch và URL của từng MP4. Thống kê cho phép ghi lượt xem thủ công sau 48 giờ, 7 ngày và 28 ngày với bài đã xác nhận đăng. Chọn kênh và bấm vào bài để nhập số.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
 $('modal').oncancel = e => {
   if (busy || projectBusy || batchActive) e.preventDefault()
 }
@@ -1092,7 +1093,7 @@ async function testStudio() {
   await exportVideo()
 }
 document.onkeydown = e => {
-  if (busy || $('modal').open || $('planModal').open || projectBusy) return
+  if (busy || $('modal').open || $('planModal').open || $('statsModal').open || projectBusy) return
   if (e.ctrlKey && ['KeyO','KeyS'].includes(e.code)) {
     e.preventDefault()
     $(e.code==='KeyS'?'saveProject':'projects').click()

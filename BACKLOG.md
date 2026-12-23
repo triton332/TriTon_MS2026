@@ -1,5 +1,10 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 07
+
+- MS-11 đã có ghi nhận thủ công lượt xem 48 giờ, 7 ngày, 28 ngày cho liên kết đã đăng, danh sách đến hạn, so sánh cùng định dạng, xếp hạng bài đăng và bài hát, mục tiêu từng kênh và Excel. Chưa đồng bộ nền tảng. Cần thử dữ liệu kênh thực, xử lý URL rút gọn và lưu lịch sử điều chỉnh số liệu.
+- Ưu tiên tiếp theo là MS-10. Sao lưu và khôi phục toàn bộ nháp, lịch sử, lịch đăng, số liệu và mục tiêu từ cùng một thời điểm. Cần kiểm tra toàn vẹn trước khi khôi phục vào kho riêng và thử trên máy thứ hai. Hiện .triton chỉ mang từng dự án.
+
 ## Nhánh thử Sprint 06
 
 - MS-07 và MS-09 đã có lịch cục bộ theo MP4 và kênh, nội dung bài đăng, kiểm tra tệp theo SHA-256, trạng thái duyệt, lịch sử thay đổi và URL do người dùng nhập. Chưa có đồng bộ hay đăng tự động.

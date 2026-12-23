@@ -1,10 +1,19 @@
-TriTon Music Studio 2026 | S06 Preview | Windows x64
+TriTon Music Studio 2026 | S07 Preview | Windows x64
+
+CHUYỂN TỪ S06
+
+Đóng S06 rồi sao lưu %LOCALAPPDATA%\TriTonStudioS06 cùng các MP4 ở ngoài
+thư mục này. Giải nén S07 sang thư mục chương trình riêng. S07 đọc lại
+nháp, lịch sử và lịch phát hành S06 trên cùng máy và tài khoản Windows.
+Kho dùng chung nên chỉ mở một trong hai bản. S06 bỏ qua hai bảng thống kê
+mới. Để quay lại, đóng S07 rồi mở S06. Những chỉnh sửa dự án hay lịch
+phát hành đã lưu vẫn còn. Dữ liệu thống kê không nằm trong tệp .triton.
 
 CHUYỂN TỪ S03, S04 HOẶC S05
 
-Mở được tệp .triton của cả ba bản. Kho nháp, lịch sử và lịch phát hành nằm
-riêng trên từng máy và từng phiên bản. Nếu chỉ có nháp, mở bản cũ rồi nhấn
-Ctrl+S. Trong S06, lưu sang tên mới để giữ tệp gốc. S06 dùng TriTon/2 như
+Mở được tệp .triton của cả ba bản. Kho nháp và lịch sử S03–S05 nằm
+riêng trên từng máy và từng bản. Nếu chỉ có nháp, mở bản cũ rồi nhấn
+Ctrl+S. Trong S07, lưu sang tên mới để giữ tệp gốc. S07 dùng TriTon/2 như
 S04 và S05. S03 không đọc được TriTon/2. Muốn lập lịch cho MP4 đã xuất
 trước đây, vào Phát hành > Thêm MP4. Thao tác này không nhập nháp cũ.
 
@@ -39,7 +48,7 @@ LƯU VÀ KHÔI PHỤC
    Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
    Dữ liệu không còn được tham chiếu được dọn khi mở lại ứng dụng.
    Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
-   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S06 mỗi lần.
+   vẫn có thể khôi phục trong Dự án. Mỗi lần chỉ mở S06 hoặc S07.
 
 THƯ VIỆN VÀ QUYỀN THEO KÊNH
 
@@ -125,7 +134,7 @@ MỞ LẠI THIẾT KẾ TỪ VIDEO ĐÃ XUẤT
 PHÁT HÀNH TRÊN YOUTUBE VÀ FACEBOOK
 
 22. Mở Phát hành trên thanh công cụ hoặc Lịch sử > Chi tiết > Phát hành.
-    MP4 do S06 xuất có hồ sơ riêng ngay cả khi không chọn giữ bản dựng.
+    MP4 do S06 hoặc S07 xuất có hồ sơ riêng ngay cả khi không chọn giữ bản dựng.
     Thêm MP4 cho phép dùng video đã có trên máy. Ứng dụng chỉ đọc thông tin
     tệp và ghi đường dẫn, không tải video lên mạng hay tạo thêm bản MP4.
 23. Chọn YouTube hoặc Facebook rồi chọn video. Có thể tìm theo tên tệp,
@@ -160,5 +169,43 @@ PHÁT HÀNH TRÊN YOUTUBE VÀ FACEBOOK
     không mã hóa trong %LOCALAPPDATA%\TriTonStudioS06\exports.sqlite3.
     Không ghi mật khẩu hoặc mã truy cập. Lịch không đi theo tệp .triton.
     Đóng ứng dụng rồi sao lưu cả thư mục TriTonStudioS06 và MP4 riêng.
+
+THỐNG KÊ HIỆU QUẢ NỘI DUNG
+
+30. Vào Thống kê để theo dõi các liên kết đã từng được xác nhận Đã đăng
+    trong Phát hành. Lịch dự kiến và trạng thái ở Hồ sơ & bản thu không
+    tạo bài đăng. Khi sửa hoặc duyệt lại, số liệu của liên kết đã xác nhận
+    vẫn còn. Cùng kênh và cùng URL chỉ tính một lần, dùng nội dung đã đăng
+    mới nhất. Hai dạng URL khác nhau có thể trỏ đến cùng bài. Dùng một
+    liên kết nhất quán để tránh đếm trùng.
+31. Chọn Ghi tiếp để mở mốc chưa đo đến hạn lâu nhất của cả hai kênh.
+    Khi hết việc đến hạn, Mốc tới hiển thị thời gian cần kiểm tra tiếp.
+    Làm mới tính lại thời hạn. Có thể chọn một bài cụ thể trong danh sách.
+    Giờ đăng ban đầu tạm lấy từ lần xác nhận đầu tiên theo giờ Việt Nam.
+    Kiểm tra giờ thực tế trước khi ghi. Ô lịch dùng định dạng của hệ thống.
+32. Nhập số lượt xem lũy kế đúng ở mốc 48 giờ, 7 ngày và 28 ngày. Nếu bỏ
+    lỡ một mốc và không có số chính xác, để trống. Số 0 là đã đo. Không
+    nhập mốc tương lai. Mỗi ô nhận tối đa 12 chữ số, không có dấu phân
+    cách. Giá trị mốc sau phải bằng hoặc lớn hơn giá trị trước. Chọn
+    Lưu số liệu hoặc Ctrl+S. Muốn xóa số đã nhập, để trống ô đó rồi lưu.
+    Hoàn tác bỏ bản sửa chưa lưu. Chỉ số mới nhất được giữ.
+33. Chọn cùng định dạng và mốc. Tổng lượt xem và trung bình chỉ tính các
+    bài đã đo. Thanh ngang so sánh trung bình mỗi bài đã đo giữa hai
+    kênh. Đối chiếu số bài đã đo trước khi kết luận. Lượt xem có thể lặp
+    lại và mỗi nền tảng có cách đo riêng. Không cộng các mốc lũy kế.
+    Bấm thẻ kênh để xem danh sách. Đến hạn lọc riêng mốc và kênh đang xem.
+    Xếp hạng bài hát gộp tổng các bài đã đo cùng mã bài trong phạm vi
+    đó. Các bản trùng tên vẫn tách nếu mã khác. MP4 thêm từ máy thiếu
+    mã bài nên chỉ xuất hiện trong bảng xếp hạng bài đăng.
+34. Bấm dòng cuối của thẻ YouTube hoặc Facebook để lưu số ban đầu, hiện
+    tại, đích và ngày kết thúc. Tiến độ bằng số tăng thực tế chia cho số
+    cần tăng từ ban đầu. Tiến độ có thể âm hoặc trên 100%. Đích phải cao
+    hơn ban đầu. Mỗi kênh lưu một mục tiêu hiện tại, cập nhật thủ công.
+35. Xuất Excel ghi cả hai kênh và mọi định dạng, kể cả khi đang lọc.
+    Bốn trang gồm Tổng quan, Bài đăng, Xếp hạng và Mục tiêu. Báo cáo
+    không kèm URL, ghi chú quyền hay đường dẫn MP4. Mã dòng chỉ dùng
+    để đối chiếu trong cùng tệp. Chọn tên mới vì ứng dụng không ghi đè.
+    Đây là bản chụp số liệu. Sửa Excel không cập nhật ứng dụng. Thống kê
+    lưu cùng lịch phát hành cục bộ. Không kết nối tài khoản mạng xã hội.
 
 source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.

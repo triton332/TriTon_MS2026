@@ -154,6 +154,8 @@ function flushDraft() {
 
 function onExit() {
   if(projectBusy || busy || importing || batchActive) return 'busy'
+  if($('statsModal').open && statsBusy) return 'busy'
+  if($('statsModal').open && statsDirty()) return 'stats'
   if($('planModal').open && releaseDirty()) return 'release'
   clearTimeout(autosaveTimer)
   const doc=manifest()
@@ -749,6 +751,7 @@ async function testProjects(good) {
   if(drafts.length<2 || !drafts.some(d=>!d.current && d.count===2))
     throw Error('Previous draft missing after restoration')
   await testPlans(saved.key)
+  await testAnalytics(saved.key)
   $('aspect').selectedIndex=0
   settings()
   changed()

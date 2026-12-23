@@ -1,6 +1,6 @@
-# TriTon Music Studio 2026 · Sprint 06
+# TriTon Music Studio 2026 · Sprint 07
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint06/release-planner`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint07/analytics`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
 
 ## Chạy bản thử từ mã nguồn
 
@@ -18,6 +18,13 @@ $py = ".\.venv\Scripts\python.exe"
 - **Hồ sơ & bản thu** quản lý phiên bản, bản chính và tình trạng quyền, duyệt, đăng trên YouTube và Facebook. Đây là ghi nhận thủ công.
 - **Ảnh & logo** và tỷ lệ 16:9, 4:5, 9:16 áp dụng cho bản đang chọn. **Xuất loạt** dựng tuần tự, có thể hủy và xem kết quả từng bản.
 
+## Theo dõi hiệu quả sau phát hành
+
+1. Đóng S06 trước khi chạy S07. Hai bản dùng chung kho cục bộ, bao gồm bản nháp và lịch sử. Nên sao lưu cả thư mục dữ liệu và giữ riêng các MP4 trước khi thử.
+2. Vào **Thống kê**. Bài có lần xác nhận **Đã đăng** trong Phát hành sẽ xuất hiện tự động. Chọn **Ghi tiếp** để đến mốc còn thiếu lâu nhất trên cả hai kênh. Kiểm tra giờ đăng thực tế theo giờ Việt Nam và nhập lượt xem lũy kế sau 48 giờ, 7 ngày, 28 ngày. Chưa biết thì để trống. Ứng dụng không tự lấy số từ mạng.
+3. Chọn định dạng và mốc để so sánh trung bình mỗi bài đã đo giữa hai kênh. Chọn thẻ kênh để xem bài đăng, hạn ghi số hoặc xếp hạng theo mã bài hát. Video thêm từ máy chỉ tham gia xếp hạng bài đăng. Mỗi URL giống hệt nhau trên một kênh được tính một lần, kể cả khi đã duyệt lại. Tránh dùng nhiều URL chia sẻ cho cùng một bài.
+4. Dòng dưới mỗi thẻ kênh cho phép đặt và cập nhật mục tiêu người đăng ký hoặc người theo dõi. **Xuất Excel** ghi toàn bộ kênh, định dạng và mốc thành bốn trang tính. Báo cáo là bản chụp tại lúc xuất. Chọn tên mới để bảo toàn tệp cũ. Xem [hướng dẫn mục 30–35](tools/HUONG_DAN.txt).
+
 ## Phát hành theo từng MP4
 
 1. Vào **Phát hành**. Chọn video đã xuất hoặc **Thêm MP4** từ máy. Mỗi MP4 có hai hồ sơ độc lập cho YouTube và Facebook, tách khỏi hồ sơ bản thu.
@@ -30,7 +37,7 @@ $py = ".\.venv\Scripts\python.exe"
 - **Thiết kế** có bốn mẫu theo thể loại và mẫu nguyên bản. Chọn mẫu trước, rồi kéo chữ và chỉnh phông, cỡ hoặc màu theo từng tỷ lệ. Nền và logo có tùy chọn chuyển động.
 - **Lời & phụ đề** nhập LRC theo dòng hoặc chia đều thời gian cho văn bản TXT. Kiểm tra mốc trước khi xuất. Phụ đề được ghi vào hình.
 - **Xuất loạt** cho phép chọn một bản thu và nhiều tỷ lệ cùng lượt. **Lịch sử** lưu trên máy sau khi FFprobe kiểm tra đầu ra. Không đưa tệp dự án, lời, bản thu hay cơ sở dữ liệu lịch sử vào Git.
-- S06 dùng TriTon/2 và đọc được tệp .triton của S03, S04, S05. Hãy lưu thành tệp mới để giữ khả năng quay lại S03. Kho nháp tự lưu tách theo phiên bản.
+- S07 dùng TriTon/2 và đọc được tệp .triton của S03 đến S06. Hãy lưu thành tệp mới để giữ khả năng quay lại S03.
 
 ## Dựng lại từ lịch sử
 
@@ -38,13 +45,13 @@ $py = ".\.venv\Scripts\python.exe"
 2. Trong **Lịch sử**, bật **Chỉ hiện bản dựng đã giữ**, chọn **Mở bản sao**. Dự án hiện tại được lưu nháp trước. Dự án mới chứa một bản thu với đúng tỷ lệ, hình, chữ, hiệu ứng, lời và thiết lập đã xuất. Quyền, trạng thái duyệt và URL cần xác nhận lại.
 3. **Ctrl+S** lưu dự án di động. **Chi tiết → Bỏ bản dựng** yêu cầu xác nhận. Video, dòng lịch sử và dự án đã mở vẫn còn.
 
-Dữ liệu S06 nằm tại `%LOCALAPPDATA%\TriTonStudioS06`. Bản dựng đã giữ bao gồm cả lời trong SQLite và tham chiếu đến tệp nguồn dùng chung trên máy. Dữ liệu không mã hóa. Xem [chi tiết lưu trữ](tools/HUONG_DAN.txt) trước khi dọn máy.
+Dữ liệu chung của S06 và S07 nằm tại `%LOCALAPPDATA%\TriTonStudioS06`. Bản dựng đã giữ bao gồm cả lời trong SQLite và tham chiếu đến tệp nguồn dùng chung trên máy. Dữ liệu không mã hóa. Xem [chi tiết lưu trữ](tools/HUONG_DAN.txt) trước khi dọn máy.
 
 ## Kiểm tra và khôi phục
 
-[Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Không đưa dữ liệu thử vào gói tải xuống.
+[Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Hồ sơ riêng TriTonStudioS07-test kiểm tra cả việc ghi số liệu và tạo Excel. Không đưa dữ liệu thử vào gói tải xuống.
 
-[Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S05](https://github.com/triton332/TriTon_MS2026/tree/79d61c8adba45cce175c698fd318bc5649be131d), mở thư mục bản cũ và dùng tệp gốc. Nháp và lịch sử S06 ở kho riêng.
+[Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S06](https://github.com/triton332/TriTon_MS2026/tree/c53c474c1681520a3e15925a6547c5367ea22454), đóng S07 rồi mở ứng dụng S06. S06 bỏ qua hai bảng thống kê bổ sung. Các thay đổi dự án và lịch phát hành vẫn dùng chung.
 
 ## Hướng dẫn cũ dành cho v13.2
 

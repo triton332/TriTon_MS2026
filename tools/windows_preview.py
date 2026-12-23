@@ -13,7 +13,9 @@ from uuid import uuid4
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))
 SMOKE = sys.argv[1:] == ["--self-test"]
-STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS06"
+# Share the S06 library and single-instance lock. Never run fixtures in that profile.
+STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
+    "TriTonStudioS07-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -46,6 +48,8 @@ from sqlite3 import Error as SQLiteError
 from studio.exporter import Cancelled, encode, validate, size_for
 from studio.mv import History, layer_names
 from studio.releases import Planner, fingerprint
+from studio.analytics import Analytics, dashboard
+from studio.report import write_report
 
 
 class Render(QThread):
@@ -192,6 +196,26 @@ class ProjectBridge(QObject):
                 def operation():
                     self.db.save(target, doc)
                     return {"name": target.name}
+            elif action in ("stats", "saveViews", "saveGoal"):
+                data = json.loads(payload)
+                def operation():
+                    analytics = Analytics(STATE)
+                    if action == "saveViews":
+                        analytics.save_views(data["entry"])
+                    elif action == "saveGoal":
+                        analytics.save_goal(data["entry"])
+                    return dashboard(analytics.read(), **data.get("filters", {}))
+            elif action == "exportStats":
+                target = STATE / "Thống kê.xlsx"
+                if not SMOKE:
+                    name, _ = QFileDialog.getSaveFileName(
+                        self.window, "Xuất toàn bộ thống kê", str(Path.home() / "TriTon.xlsx"),
+                        "Excel (*.xlsx)", options=QFileDialog.DontConfirmOverwrite)
+                    if not name:
+                        return self.completed.emit("{}")
+                    target = Path(name if name.lower().endswith(".xlsx") else name + ".xlsx")
+                def operation():
+                    return write_report(target, Analytics(STATE).read())
             elif action == "releaseSave":
                 data = json.loads(payload)
                 def operation():
@@ -407,7 +431,7 @@ class Studio(QWebEngineView):
     def __init__(self):
         super().__init__()
         self.setPage(LocalPage(self))
-        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 06")
+        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 07")
         self.resize(1366, 768)
         self.setMinimumSize(920, 620)
         self.setContextMenuPolicy(Qt.NoContextMenu)
@@ -456,6 +480,9 @@ class Studio(QWebEngineView):
     def check_exit(self, result):
         self.checking_exit = False
         self.setEnabled(True)
+        if result == "stats":
+            QMessageBox.information(self, "Thống kê", "Hãy lưu hoặc hoàn tác số liệu đang sửa trước khi thoát.")
+            return
         if result == "release":
             QMessageBox.information(self, "Phát hành", "Hãy lưu hoặc đóng nội dung phát hành đang sửa trước khi thoát.")
             return
@@ -475,14 +502,14 @@ class Studio(QWebEngineView):
 
 
 def main():
-    STATE.mkdir(parents=True, exist_ok=True)
+    STATE.mkdir(parents=True, exist_ok=not SMOKE)
     if SMOKE:
         qInstallMessageHandler(lambda typ, context, text: trace(text))
     trace("Initializing Qt")
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS07-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():

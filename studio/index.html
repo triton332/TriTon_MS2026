@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S06</b>
+<b id="version">S07</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -19,6 +19,7 @@
 </div>
 <div id="headActions" class="row">
 <button id="releases" title="Lịch phát hành" data-i="calendar">Phát hành</button>
+<button id="stats" title="Thống kê hiệu quả nội dung" data-i="trend">Thống kê</button>
 <button id="history" title="Lịch sử xuất" data-i="undo">Lịch sử</button>
 <button class="outline" id="batch" disabled data-i="bars">Xuất loạt</button>
 <button id="guide" title="Hướng dẫn" data-i="help">
@@ -208,6 +209,55 @@
 <div id="dialogbody">
 </div>
 </dialog>
+<dialog id="statsModal" aria-labelledby="statsHeading">
+<div class="statHead row spread">
+  <h2 id="statsHeading">Hiệu quả nội dung</h2>
+  <div class="row">
+    <button id="statsRefresh" data-i="repeat" title="Tính lại các mốc đến hạn">Làm mới</button>
+    <button id="statsExcel" data-i="out" class="outline" title="Xuất toàn bộ định dạng, kênh và mốc đo">Xuất Excel</button>
+    <button id="statsClose" data-i="x" title="Đóng thống kê"></button>
+  </div>
+</div>
+<div id="statsViewport">
+  <div class="row spread statTools">
+    <div class="row"><select id="statsKind" aria-label="Định dạng"></select>
+      <div id="statWindows" class="planTabs">
+        <button data-window="48h">48 giờ</button><button data-window="7d">7 ngày</button><button data-window="28d">28 ngày</button>
+      </div>
+    </div>
+    <div class="row"><small id="statUnit">Lượt xem lũy kế · Giờ VN</small>
+      <button id="statNext" class="outline" hidden></button></div>
+  </div>
+  <div id="statCards"></div>
+  <div class="statBody">
+    <div class="statPanel">
+      <div class="row spread statTitle">
+        <h3 id="statScope"></h3>
+        <button id="statDue" class="outline" aria-pressed="false">Đến hạn</button>
+      </div>
+      <div class="statTable statLabels"><span>Chọn bài để ghi số</span><span>48 giờ</span><span>7 ngày</span><span>28 ngày</span></div>
+      <div id="statList"></div>
+    </div>
+    <div class="statPanel" id="statRight">
+      <div id="statRanking">
+        <div class="row spread statTitle">
+          <h3>Xếp hạng</h3>
+          <div id="rankModes" class="planTabs"><button data-rank="posts">Bài đăng</button><button data-rank="songs">Bài hát</button></div>
+        </div>
+        <div id="statRankInfo"></div>
+        <div id="statRanks"></div>
+      </div>
+      <div id="statEditor" hidden>
+        <div class="row spread"><h3 id="statEditHeading"></h3><button id="statBack" data-i="x" title="Đóng khung nhập"></button></div>
+        <div id="statEditInfo"></div>
+        <div id="statInputs"></div>
+        <div class="row spread"><button id="statReset">Hoàn tác</button><button id="statSave" class="primary">Lưu số liệu</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="statsMessage" role="status"></div>
+</dialog>
 <dialog id="planModal" aria-labelledby="planHeading">
   <div class="planTop row spread">
     <div class="row"><h2 id="planHeading">Phát hành</h2><span class="planMode">Lịch trên máy · GMT+7</span></div>
@@ -294,5 +344,6 @@
 </script>
 <script src="projects.js"></script>
 <script src="releases.js"></script>
+<script src="analytics.js"></script>
 </body>
 </html>

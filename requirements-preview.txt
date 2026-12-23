@@ -2,3 +2,4 @@ PyQt5==5.15.11
 PyQtWebEngine==5.15.7
 numpy==1.26.4
 pillow==11.3.0
+XlsxWriter==3.3.5
