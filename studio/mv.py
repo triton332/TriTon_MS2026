@@ -1,6 +1,7 @@
 """Motion, caption timing, and local output records for the desktop editor."""
 from bisect import bisect_right
 from datetime import datetime, timezone
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -135,9 +136,12 @@ class History:
     def connect(self):
         db = sqlite3.connect(self.file, timeout=2)
         db.execute("CREATE TABLE IF NOT EXISTS exports (id INTEGER PRIMARY KEY, record TEXT NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS snapshots ("
+                   "export_id INTEGER PRIMARY KEY REFERENCES exports(id), "
+                   "data BLOB NOT NULL, digest TEXT NOT NULL)")
         return db
 
-    def add(self, config, output, size):
+    def add(self, config, output, size, snapshot=None):
         data = config["record"]
         row = {k: data[k] for k in ("id", "song", "audio", "project", "source", "version", "preset")}
         row.update(path=str(output), file=output.name, size=size, aspect=config["aspect"],
@@ -148,15 +152,55 @@ class History:
         db = self.connect()
         try:
             with db:
-                db.execute("INSERT INTO exports(record) VALUES (?)", (json.dumps(row),))
+                cur = db.execute("INSERT INTO exports(record) VALUES (?)", (json.dumps(row),))
+                if snapshot is not None:
+                    db.execute("INSERT INTO snapshots(export_id, data, digest) VALUES (?, ?, ?)",
+                               (cur.lastrowid, snapshot, hashlib.sha256(snapshot).hexdigest()))
         finally:
             db.close()
 
-    def page(self, offset):
+    def page(self, offset, kept_only=False):
         require(integer(offset, 0, 10000000))
         db = self.connect()
         try:
-            rows = db.execute("SELECT record FROM exports ORDER BY id DESC LIMIT 21 OFFSET ?", (offset,)).fetchall()
-            return dict(rows=[json.loads(r[0]) for r in rows[:20]], more=len(rows) > 20)
+            rows = [dict(json.loads(record), key=key, kept=bool(kept))
+                    for key, record, kept in db.execute(
+                        "SELECT e.id, e.record, s.export_id IS NOT NULL FROM exports e "
+                        "LEFT JOIN snapshots s ON e.id=s.export_id "
+                        "WHERE ?=0 OR s.export_id IS NOT NULL ORDER BY e.id DESC LIMIT 21 OFFSET ?",
+                        (int(kept_only), offset))]
+            return dict(rows=rows[:20], more=len(rows) > 20)
+        finally:
+            db.close()
+
+    @staticmethod
+    def checked(row):
+        require(row is not None and type(row[0]) is bytes)
+        require(hashlib.sha256(row[0]).hexdigest() == row[1])
+        return row[0]
+
+    def snapshot(self, key):
+        require(integer(key, 1, 2**53-1))
+        db = self.connect()
+        try:
+            return self.checked(db.execute(
+                "SELECT data,digest FROM snapshots WHERE export_id=?", (key,)).fetchone())
+        finally:
+            db.close()
+
+    def snapshots(self):
+        db = self.connect()
+        try:
+            for row in db.execute("SELECT data,digest FROM snapshots"):
+                yield self.checked(row)
+        finally:
+            db.close()
+
+    def forget_snapshot(self, key):
+        require(integer(key, 1, 2**53-1))
+        db = self.connect()
+        try:
+            with db:
+                return db.execute("DELETE FROM snapshots WHERE export_id=?", (key,)).rowcount == 1
         finally:
             db.close()

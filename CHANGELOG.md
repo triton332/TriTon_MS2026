@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 05 · Mở lại bản dựng từ lịch sử, 24/12/2026
+
+- Thêm tùy chọn giữ bản dựng trên máy khi xuất lẻ và xuất nhiều tỷ lệ. Mỗi bản dựng dùng chung nguồn và ảnh theo mã SHA-256. Lời và thông số chỉ được lưu thêm vào lịch sử nếu chọn giữ. Bản dựng được ghi cùng dòng lịch sử sau khi xuất video thành công.
+- Thêm bộ lọc, mở bản sao riêng và bỏ bản dựng có xác nhận. Khi mở, kiểm tra dữ liệu và tệp đính kèm. Bản sao không kế thừa quyền, quyết định duyệt, URL hoặc ghi chú riêng. Tệp .triton tiếp tục dùng TriTon/2.
+- Linux đạt 37 kiểm thử. Sau khi đóng và mở phiên mới, xuất lại 9:16 từ lịch sử cho kết quả trùng 30/30 khung hình của video im lặng một giây. Chưa kiểm tra trên máy cá nhân hoặc với thư viện lớn. Xem lần chạy Windows của từng commit.
+
 ## Sprint 04 · Thiết kế MV, 24/12/2026
 
 - Sửa thao tác **Gắn mốc** ở dòng trống có thời gian từng làm mất mốc của dòng kế tiếp. Chỉ thay mốc đầu trên dòng đang chọn. Giữ mốc lặp và ký tự xuống dòng. Kiểm tra hai trường hợp trong bản đóng gói.

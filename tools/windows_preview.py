@@ -13,7 +13,7 @@ from uuid import uuid4
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))
 SMOKE = sys.argv[1:] == ["--self-test"]
-STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS04"
+STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "TriTonStudioS05"
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -41,6 +41,8 @@ from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
 from studio.projects import Library
+from studio.snapshots import capture, reopen, retained_media
+from sqlite3 import Error as SQLiteError
 from studio.exporter import Cancelled, encode, validate, size_for
 from studio.mv import History, layer_names
 
@@ -106,8 +108,15 @@ class ProjectBridge(QObject):
             return json.dumps({"error": str(exc) or "Không thể xử lý dữ liệu."})
 
     def run_request(self, action, data):
-        if action == "history":
-            return History(STATE).page(data)
+        if action in ("history", "keptHistory"):
+            return History(STATE).page(data, action == "keptHistory")
+        if action == "forgetSnapshot":
+            if not SMOKE and QMessageBox.question(
+                    self.window, "Bỏ bản dựng", "Bỏ bản dựng đã lưu trên máy? Video MP4, lịch sử và "
+                    "các dự án đã mở vẫn được giữ. Không thể hoàn tác.",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
+                return History(STATE).forget_snapshot(data)
+            return False
         if action == "store":
             if len(data["data"]) > 525000:
                 raise ValueError("Gói dữ liệu quá lớn.")
@@ -169,6 +178,10 @@ class ProjectBridge(QObject):
                 def operation():
                     self.db.save(target, doc)
                     return {"name": target.name}
+            elif action == "snapshot":
+                key = json.loads(payload)
+                def operation():
+                    return reopen(History(STATE), key, self.db)
             elif action == "open":
                 if not SMOKE:
                     name, _ = QFileDialog.getOpenFileName(self.window, "Mở dự án", "", "TriTon (*.triton)")
@@ -192,7 +205,7 @@ class ProjectBridge(QObject):
         try:
             if job.error:
                 raise ValueError(job.error)
-            result = self.stage(job.result) if self.action == "open" else job.result
+            result = self.stage(job.result) if self.action in ("open", "snapshot") else job.result
             self.completed.emit(json.dumps({"value": result}))
         except Exception as exc:
             self.completed.emit(json.dumps({"error": str(exc)}))
@@ -248,6 +261,8 @@ class Bridge(QObject):
                     dest = Path(name + ".mp4")
             if dest.exists():
                 return "Tên tệp đã tồn tại. Vui lòng chọn tên mới."
+            self.snapshot = capture(cfg, self.window.projects.db)
+            cfg.pop("keep", None)
             self.temp = tempfile.TemporaryDirectory(prefix="triton-")
             self.folder = Path(self.temp.name)
             self.output, self.cfg = dest, cfg
@@ -322,12 +337,13 @@ class Bridge(QObject):
             self.last_dir = self.output.parent
             if "record" in self.cfg:
                 try:
-                    History(STATE).add(self.cfg, self.output, size_for(self.cfg))
+                    History(STATE).add(self.cfg, self.output, size_for(self.cfg), self.snapshot)
                 except Exception as exc:
                     self.historyError.emit(str(exc))
                     if SMOKE:
                         fail(str(exc))
                         return
+        self.snapshot = None
         self.done.emit(not error, error or str(self.output))
         if SMOKE and not self.cfg.get("batch"):
             if error:
@@ -361,7 +377,7 @@ class Studio(QWebEngineView):
     def __init__(self):
         super().__init__()
         self.setPage(LocalPage(self))
-        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 04")
+        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 05")
         self.resize(1366, 768)
         self.setMinimumSize(920, 620)
         self.setContextMenuPolicy(Qt.NoContextMenu)
@@ -433,7 +449,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS04")
+    app.setApplicationName("TriTonStudioS05")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():
@@ -443,8 +459,8 @@ def main():
     trace("Creating browser")
     window = Studio()
     try:
-        window.projects.db.collect()
-    except OSError as exc:
+        window.projects.db.collect(retained_media(History(STATE)))
+    except (OSError, SQLiteError, ValueError, TypeError, RecursionError) as exc:
         trace(str(exc))
     trace("Showing window")
     window.show()

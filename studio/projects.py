@@ -198,9 +198,9 @@ class Library:
         for ext in (".json", ".bak"):
             (self.drafts / (key + ext)).unlink(missing_ok=True)
 
-    def collect(self):
+    def collect(self, retained=()):
         """Run only at startup with the instance lock, before importing anything."""
-        used = set()
+        used = set(retained)
         for file in self.drafts.iterdir():
             if file.suffix in (".json", ".bak"):
                 try:

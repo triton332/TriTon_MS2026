@@ -373,14 +373,39 @@ function showLyrics() {
   }
 }
 
-async function showHistory(offset=0) {
+function keepControl() {
+  return '<label class="keepOption"><input type="checkbox" id="keepBuild">'+
+    '<span><b>Giữ bản dựng trên máy</b><small>Giữ nguồn, ảnh, lời và thiết kế để mở lại từ Lịch sử.</small></span></label>'
+}
+
+function keepBuild() {
+  const t=tr(), media=t.media
+  return {artist:t.artist===undefined?'TriTon Studio':t.artist,design:copyData(design()),
+    background:media.background?media.background.ref:null,
+    cover:media.cover?media.cover.ref:null,logo:media.logo?media.logo.ref:null}
+}
+
+async function openBuild(key) {
+  return withProgress('Mở bản sao từ lịch sử',async()=>{
+    await beforeSwitch()
+    const packet=await archive('snapshot',key)
+    await restoreProject(packet)
+    if(lastDraftOK) note('Đã mở bản sao riêng. Quyền và trạng thái duyệt được đặt lại.')
+  })
+}
+
+async function showHistory(offset=0,keptOnly=false) {
   stop()
   dialog('Lịch sử xuất trên máy',
-    '<p class="sub">Chỉ hiển thị các MP4 đã xuất thành công. Đường dẫn được ghi tại thời điểm lưu.</p>'+
+    '<p class="sub">Mở bản sao sẽ lưu nháp dự án hiện tại và tạo dự án riêng với một bản thu. Cần xác nhận lại quyền và duyệt trước khi đăng.</p>'+
+    '<label class="onlyKept"><input type="checkbox" id="keptFilter">Chỉ hiện bản dựng đã giữ</label>'+
     '<div class="scroller" id="pastExports"></div><div class="actions" id="historyPages"></div>')
   const container=$('pastExports'), actions=$('historyPages')
   try {
-    const page=await rpc('history',offset)
+    $('keptFilter').checked=keptOnly
+    $('keptFilter').onchange=()=>showHistory(0,!keptOnly)
+    const page=await rpc(keptOnly?'keptHistory':'history',offset)
+    if(!page.rows.length && offset>0) return showHistory(offset-20,keptOnly)
     for(const r of page.rows) {
       const row=line(container,r.file,new Date(r.created).toLocaleString('vi-VN')+' · '+r.project+' · '+r.version+
         ' · '+r.size.join(' × ')+' · '+r.fps+' fps')
@@ -393,10 +418,21 @@ async function showHistory(offset=0) {
         '\nSHA-256 · '+r.audio+'\nMẫu · '+r.preset+' · '+formats[r.aspect]+' · '+r.bitrate+' Mbps · '+r.captions+' mốc'
       details.append(summary,text)
       row.firstChild.append(details)
+      if(r.kept) {
+        button(row,'Mở bản sao',()=>openBuild(r.key),'outline reopen')
+        const remove=button(details,'Bỏ bản dựng…',async()=>{
+          remove.disabled=true
+          try {
+            if(await rpc('forgetSnapshot',r.key)) await showHistory(offset,keptOnly)
+          } catch(e) {text.textContent=e.message}
+          finally {remove.disabled=false}
+        },'remove')
+      }
     }
-    if(!page.rows.length) container.textContent='Chưa có video đã xuất.'
-    if(offset>0) button(actions,'Trang trước',()=>showHistory(offset-20))
-    if(page.more) button(actions,'Trang tiếp',()=>showHistory(offset+20))
+    if(!page.rows.length) container.textContent=keptOnly?
+      'Chưa giữ bản dựng nào. Chọn “Giữ bản dựng trên máy” khi xuất video.':'Chưa có video đã xuất.'
+    if(offset>0) button(actions,'Trang trước',()=>showHistory(offset-20,keptOnly))
+    if(page.more) button(actions,'Trang tiếp',()=>showHistory(offset+20,keptOnly))
   } catch(e) {container.textContent='Không đọc được lịch sử. '+e.message}
 }
 

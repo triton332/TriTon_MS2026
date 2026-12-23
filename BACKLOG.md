@@ -1,5 +1,11 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 05
+
+- MS-08 đã có tùy chọn giữ bản dựng cục bộ, truy ngược phiên bản nguồn và mở lại đúng thiết kế từng tỷ lệ thành dự án riêng. Các lần xuất S04 chỉ có thông tin lịch sử.
+- MS-07 và MS-09 còn thiếu việc liên kết quyết định duyệt cụ thể với từng MP4 và kênh phát hành. Bản sao xuất phát từ trạng thái nháp, quyền chưa xác nhận.
+- MS-10 cần thêm kiểm tra thư viện lớn, thời gian mở ứng dụng và chuyển máy. Có thể lưu bản sao đang mở thành tệp .triton.
+
 ## Nhánh thử Sprint 04
 
 - MS-08 đã có xuất nhiều tỷ lệ từ một nguồn, bố cục chữ độc lập và lịch sử MP4 cục bộ. Còn thiếu lưu ảnh chụp cấu hình bất biến để dựng lại từng lần xuất.

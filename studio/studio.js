@@ -858,7 +858,7 @@ $('reset').onclick = () => {
 }
 $('save').onclick = () => {
   try {
-    localStorage.setItem('triton_s04', JSON.stringify(options()));
+    localStorage.setItem('triton_s05', JSON.stringify(options()));
     note('Đã lưu cấu hình trên máy này.')
   } catch {
     note('Trình duyệt đang chặn lưu cục bộ. Vui lòng kiểm tra quyền ghi.')
@@ -882,7 +882,7 @@ $('artist').oninput = () => {
   tr().artist = $('artist').value; changed()
   poster(); visual()
 }
-$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Thiết kế cho phép kéo chữ, đặt phông, hiệu ứng nền và logo. Nhập lời từ LRC hoặc TXT. Mỗi tỷ lệ có bố cục chữ riêng. Lịch sử ghi lại các MP4 đã xuất trên máy.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
+$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Thiết kế cho phép kéo chữ, đặt phông, hiệu ứng nền và logo. Nhập lời từ LRC hoặc TXT. Mỗi tỷ lệ có bố cục chữ riêng. Lịch sử ghi lại các MP4 đã xuất trên máy. Chọn Giữ bản dựng trên máy khi xuất để mở lại thiết kế trong dự án riêng.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
 $('modal').oncancel = e => {
   if (busy || projectBusy || batchActive) e.preventDefault()
 }
@@ -932,7 +932,7 @@ async function writeChunk(key, bytes) {
   for (let i = 0; i < bytes.length; i += 8192) pieces.push(String.fromCharCode(...bytes.subarray(i, i + 8192)))
   if (!await call('appendData', key, btoa(pieces.join('')))) throw Error(cancelled ? 'Đã hủy.' : 'Không thể ghi dữ liệu tạm.')
 }
-async function exportVideo() {
+async function exportVideo(keep=!!($('keepBuild') && $('keepBuild').checked)) {
   if (busy || $('export').disabled) throw Error('Chưa sẵn sàng xuất.')
   stop();
   busy = true;
@@ -953,6 +953,7 @@ async function exportVideo() {
     title: tr().title === undefined ? tr().n : tr().title,
     color: colors[tint]
   }
+  if(keep) cfg.keep=keepBuild()
   $('dialogbody').innerHTML = '<p id="status">Đang chuẩn bị…</p><progress id="meter" max="100" value="0"></progress><button class="outline" id="cancel">Hủy xuất</button>'
   $('cancel').onclick = () => {
     if (batchActive) batchStop = true
@@ -1006,7 +1007,7 @@ async function exportVideo() {
 $('export').onclick = () => {
   if (busy || $('export').disabled) return
   token++
-  modal('Xuất video', '<p>Xuất toàn bộ bài, không thay đổi âm lượng theo nút nghe thử.</p><div class="summary"></div><button class="primary" id="render">Chọn nơi lưu và xuất</button>')
+  modal('Xuất video', '<p>Xuất toàn bộ bài, không thay đổi âm lượng theo nút nghe thử.</p><div class="summary"></div>'+keepControl()+'<button class="primary" id="render">Chọn nơi lưu và xuất</button>')
   const params = {
     'Tệp nguồn': tr().filename,
     'Phụ đề': design().cues.length+' mốc',
@@ -1080,6 +1081,8 @@ async function testStudio() {
   if (!measure(.5).every(v => v === 4)) throw Error('Unexpected spectrum')
   $('export').click()
   if (!$('dialogbody').textContent.includes(good.name)) throw Error('Missing source filename')
+  if($('keepBuild').checked) throw Error('Retention must be opt-in')
+  $('keepBuild').click()
   await exportVideo()
 }
 document.onkeydown = e => {
@@ -1100,7 +1103,7 @@ document.onkeydown = e => {
   }
 }
 try {
-  apply(JSON.parse(localStorage.getItem('triton_s04')))
+  apply(JSON.parse(localStorage.getItem('triton_s05')))
 } catch {}
 makePeaks();
 list();

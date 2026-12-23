@@ -1344,3 +1344,16 @@ dialog .stack:not(.scroller) {gap:10px}
 }
 
 @media(min-width:981px) and (max-height:740px){aside.hasMedia {padding-bottom:8px} #mvPane{gap:6px}}
+
+/* Retention is an explicit choice for each export. */
+dialog .keepOption, dialog .onlyKept {
+  display:flex; align-items:center; gap:10px; text-align:left;
+  color:var(--txt); font-size:13px; cursor:pointer;
+}
+dialog .keepOption {padding:11px 12px; background:#25282d; border-radius:9px}
+dialog .keepOption small {display:block; color:#c6c9cf; margin-top:4px; font-size:12px; line-height:1.4}
+dialog .keepOption input,dialog .onlyKept input {margin:0; flex:none}
+#pastExports .reopen {flex:none; color:var(--hi); white-space:nowrap}
+#pastExports details .remove {padding:7px 0}
+#pastExports details[open] summary {margin-bottom:5px}
+#pastExports .entry {align-items:flex-start}

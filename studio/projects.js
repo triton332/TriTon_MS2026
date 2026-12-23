@@ -548,7 +548,7 @@ function showBatch() {
   dialog('Xuất loạt',
     '<p>Mặc định chọn bản chính của mỗi bài. Chọn nhiều tỷ lệ để xuất cùng một bản thu. Để trống nếu muốn giữ tỷ lệ riêng từng bản.</p>'+
     '<div class="row spread" id="ratios">'+formats.map((f,i)=>'<label><input type="checkbox" value="'+i+'">'+f+'</label>').join('')+'</div>'+
-    '<div id="jobs" class="scroller"></div><div class="actions"><button class="outline" id="allJobs">Chọn tất cả</button><button class="primary" id="startJobs">Chọn thư mục và xuất</button></div>')
+    '<div id="jobs" class="scroller"></div>'+keepControl()+'<div class="actions"><button class="outline" id="allJobs">Chọn tất cả</button><button class="primary" id="startJobs">Chọn thư mục và xuất</button></div>')
   const boxes=projectTracks().map(t=>{
     const row=document.createElement('label')
     row.className='entry'
@@ -591,6 +591,7 @@ async function runBatch(sources,ratios=[]) {
   }
   if(batchActive || busy || !queue.length) return
   const original=tr(), when=pos, results=[]
+  const keep=!!($('keepBuild') && $('keepBuild').checked)
   batchActive=true
   historyWarning=''
   $('dialogbody').querySelectorAll('button,input').forEach(b=>b.disabled=true)
@@ -610,7 +611,7 @@ async function runBatch(sources,ratios=[]) {
       $('dialogtitle').textContent=batchPrefix+t.filename
       const result=await new Promise(resolve=>{
         batchComplete=resolve
-        exportVideo().catch(e=>{
+        exportVideo(keep).catch(e=>{
           batchComplete=null
           resolve({ok:false,message:e.message})
         })
@@ -718,6 +719,8 @@ async function testProjects(good) {
   if(JSON.stringify(manifest())!==JSON.stringify(savedDoc) || !tr().media.cover) throw Error('Archive mismatch')
   showBatch()
   const source=tr(), originalAspect=source.settings.aspect
+  if($('keepBuild').checked) throw Error('Unexpected default retention')
+  $('keepBuild').click()
   const report=await runBatch([source],[1,2])
   if(!report || report.length!==2 || !report.every(r=>r.ok)) throw Error('Batch failed '+JSON.stringify(report))
   if(aspectNo()!==originalAspect || source.settings.aspect!==originalAspect) throw Error('Batch mutated layout')
@@ -725,6 +728,22 @@ async function testProjects(good) {
   if(history.rows.length<2 || !history.rows.slice(0,2).every(x=>x.id===source.id && x.captions===2))
     throw Error('Missing export history')
   $('modal').close()
+  const expected=copyData(design()), sourceID=source.id
+  tr().title='Tên mới'
+  tr().notes='Ghi chú riêng'
+  design().cues=[]
+  changed()
+  await showHistory(0,true)
+  if(all('#pastExports .reopen').length!==2) throw Error('Missing saved builds')
+  const saved=history.rows.find(r=>r.aspect===1)
+  await openBuild(saved.key)
+  if(projectTracks().length!==1 || tr().id!==sourceID || aspectNo()!==1 ||
+     tr().title==='Tên mới' || tr().notes || !tr().media.cover || !tr().media.logo ||
+     tr().channels.some(c=>c.rights || c.state || c.url) ||
+     JSON.stringify(design())!==JSON.stringify(expected)) throw Error('History restoration failed')
+  const drafts=await rpc('recent')
+  if(drafts.length<2 || !drafts.some(d=>!d.current && d.count===2))
+    throw Error('Previous draft missing after restoration')
   $('aspect').selectedIndex=0
   settings()
   changed()

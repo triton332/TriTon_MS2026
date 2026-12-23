@@ -1,4 +1,5 @@
 """Check the three one-second videos made by the packaged self-test."""
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -19,7 +20,26 @@ def verify(folder):
     check(len(files) == 3, "Unexpected output count")
     db = sqlite3.connect((folder / "exports.sqlite3").as_uri() + "?mode=ro", uri=True)
     try:
-        rows = [json.loads(row[0]) for row in db.execute("SELECT record FROM exports")]
+        rows = []
+        for record, data, digest in db.execute(
+                "SELECT e.record, s.data, s.digest FROM exports e "
+                "LEFT JOIN snapshots s ON s.export_id=e.id"):
+            row = json.loads(record)
+            check(data and hashlib.sha256(data).hexdigest() == digest, "Missing or damaged build")
+            saved = json.loads(data)
+            check(len(saved["tracks"]) == 1, "Build includes unrelated versions")
+            track = saved["tracks"][0]
+            check(saved["selected"] == track["id"] == row["id"], "Version mismatch")
+            check(track["audio"] == row["audio"] and track["title"] == row["title"], "Wrong source")
+            check(track["settings"]["aspect"] == row["aspect"], "Saved wrong batch aspect")
+            check(not track["notes"] and track["channels"] == [
+                dict(rights=0, state=0, url="") for _ in range(2)], "Old approval or notes retained")
+            check(track["design"]["cues"] == [[200, "Kiểm thử có dấu"], [700, ""]], "Bad subtitle data")
+            for ref in (track["audio"], track["cover"], track["logo"]):
+                check(len(ref) == 64 and set(ref) <= set("0123456789abcdef"), "Bad reference")
+                source = folder / "Projects" / "media" / ref
+                check(hashlib.sha256(source.read_bytes()).hexdigest() == ref, "Missing retained source")
+            rows.append(row)
     finally:
         db.close()
     check(len(rows) == 3 and {r["aspect"] for r in rows} == {0, 1, 2}, "History count")
@@ -47,6 +67,7 @@ def verify(folder):
         check(lit == list(range(6, 21)), f"Unexpected caption frames {lit}")
         print(f"Caption timing OK {width}x{height}, frames 6-20")
     print("One source, three history records, portable archive OK")
+    print("Three retained builds verified with media, timing and fresh review states")
 
 
 if __name__ == "__main__":

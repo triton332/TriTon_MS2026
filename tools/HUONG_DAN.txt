@@ -1,11 +1,11 @@
-TriTon Music Studio 2026 | S04 Preview | Windows x64
+TriTon Music Studio 2026 | S05 Preview | Windows x64
 
-CHUYỂN TỪ S03
+CHUYỂN TỪ S03 HOẶC S04
 
-Mở được .triton đã lưu trong S03. Nháp S03 nằm riêng. Nếu chỉ có nháp,
-mở S03 để lưu thành .triton trước. Khi dùng S04, lưu sang tên mới vì
-S03 không đọc được dự án có định dạng mới. Giữ thư mục bản cũ để quay lại.
-Tệp .triton của S04 gồm cả lời và mốc thời gian đã nhập.
+Mở được tệp .triton của S03 và S04. Nháp và lịch sử nằm riêng trên từng bản.
+Nếu chỉ có nháp, mở bản cũ rồi nhấn Ctrl+S. Trong S05, mở tệp này và lưu
+sang tên mới để có thể quay lại bản gốc. S05 vẫn dùng TriTon/2 như S04.
+S03 không đọc được TriTon/2. Lịch sử S04 không có bản dựng để phục hồi.
 
 BẮT ĐẦU
 
@@ -34,11 +34,11 @@ LƯU VÀ KHÔI PHỤC
    mô tả mới nhất hỏng, ứng dụng thử dùng phiên bản trước. Lưu cấu hình
    ở cột phải chỉ ghi thông số mặc định. Các chỉnh sửa không tự ghi đè
    tệp .triton đã xuất.
-6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS04\Projects.
+6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS05\Projects.
    Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
    Dữ liệu không còn được tham chiếu được dọn khi mở lại ứng dụng.
    Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
-   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S04 mỗi lần.
+   vẫn có thể khôi phục trong Dự án. Chỉ mở một cửa sổ S05 mỗi lần.
 
 THƯ VIỆN VÀ QUYỀN THEO KÊNH
 
@@ -96,8 +96,29 @@ THIẾT KẾ MV
     để tạo ba video. Nếu để trống, mỗi bản dùng tỷ lệ đã lưu. Bố cục
     từng tỷ lệ giữ riêng. Tốc độ khung hình và mức phân giải dùng chung.
 17. Lịch sử liệt kê các lần xuất thành công trên máy. Mở Chi tiết để xem
-    đường dẫn khi xuất và mã nguồn bản thu. Nhật ký nằm ở
-    %LOCALAPPDATA%\TriTonStudioS04\exports.sqlite3 và không đi theo
+    đường dẫn khi xuất và mã SHA-256 của bản thu. Nhật ký nằm ở
+    %LOCALAPPDATA%\TriTonStudioS05\exports.sqlite3 và không đi theo
     tệp .triton. Di chuyển video sẽ không cập nhật đường dẫn cũ.
+
+MỞ LẠI THIẾT KẾ TỪ VIDEO ĐÃ XUẤT
+
+18. Trong Xuất video hoặc Xuất loạt, đánh dấu Giữ bản dựng trên máy.
+    Tùy chọn mặc định tắt và chỉ áp dụng cho lượt xuất đang chọn. Khi xuất
+    loạt, mỗi MP4 thành công có bản dựng riêng theo đúng tỷ lệ đã chọn.
+    Không đánh dấu thì lịch sử chỉ ghi thông tin của lượt xuất.
+19. Chọn Lịch sử > Chỉ hiện bản dựng đã giữ > Mở bản sao. Ứng dụng lưu
+    nháp phiên hiện tại trước khi mở một dự án mới chỉ có một bản thu.
+    Có thể sửa, xuất lại hoặc lưu thành .triton bằng Ctrl+S. Nguồn, ảnh,
+    thiết kế và mốc phụ đề được dùng lại. Thông tin duyệt, quyền, ghi chú
+    và URL không chuyển sang bản sao. Xác nhận lại trước khi đăng.
+20. Bản dựng chỉ lưu trên máy. Cấu hình và lời trong exports.sqlite3 dùng
+    chung tệp nguồn, ảnh ở Projects với các nháp có liên quan. Dữ liệu
+    không mã hóa. Không cần giữ MP4 cũ để mở bản sao. Dùng .triton để sao
+    lưu hoặc mang một bản dựng sang máy khác. Tệp này không kèm lịch sử.
+21. Lịch sử > Chi tiết > Bỏ bản dựng cần xác nhận. MP4, dòng lịch sử và các
+    dự án đã mở vẫn còn. Chỉ dọn tệp cục bộ không còn nháp, bản dự phòng
+    hoặc bản dựng tham chiếu khi khởi động lại. Nguồn ban đầu của người
+    dùng không bị xóa. Nếu dữ liệu lưu trên máy bị mất hoặc sai, hãy dùng
+    bản sao .triton đã lưu ngoài ứng dụng.
 
 source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.
