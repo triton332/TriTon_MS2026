@@ -1,0 +1,958 @@
+// Some Qt 5.15 distributions ship Chromium without flex gap support.
+const gapTest = document.createElement('div')
+gapTest.style.cssText = 'display:flex;flex-direction:column;row-gap:1px'
+gapTest.append(document.createElement('div'),document.createElement('div'))
+document.body.append(gapTest)
+if (gapTest.scrollHeight !== 1) document.body.classList.add('legacy-flex')
+gapTest.remove()
+const $ = s => document.getElementById(s),
+  all = s => [...document.querySelectorAll(s)],
+  paths = {
+    logo: 'M2 11v3M6 6v12M10 2v20M14 7v10M18 4v15M22 10v4',
+    wave: 'M2 12h3l2-6 4 13 3-16 3 13 2-4h3',
+    waves: 'M2 9v6M6 5v14M10 8v8M14 3v18M18 7v10M22 10v4',
+    bars: 'M4 19V9m5 10V3m5 16V7m5 12v-6',
+    folder: 'M3 20h17a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-9L9 4H4a2 2 0 0 0-2 2v12q0 2 1 2M2 10h20',
+    play: 'M6 3L21 12 6 21Z',
+    pause: 'M5 4h5v16H5zM14 4h5v16h-5z',
+    start: 'M5 5v14M19 5L8 12l11 7z',
+    plus: 'M5 12h14M12 5v14',
+    minus: 'M5 12h14',
+    x: 'M6 6l12 12M18 6L6 18',
+    undo: 'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+    repeat: 'M18 2l4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m3 10-4-4 4-4m-4 4h15a4 4 0 0 0 4-4v-2',
+    speaker: 'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 4q8 8 0 16',
+    silent: 'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+    tune: 'M3 6h6m4 0h8M3 18h11m4 0h3M9 3h4v6H9zM14 15h4v6h-4z',
+    out: 'M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6',
+    save: 'M4 3h12l5 5v13H3V3zM7 3v6h9V3M7 21v-7h10v7',
+    help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 1-1 2m0 3h.01',
+    info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.2',
+    full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+    back: 'M3 10a9 9 0 1 1 1 8M3 4v6h6',
+    forward: 'M21 10a9 9 0 1 0-1 8M21 4v6h-6'
+  }
+
+function icon(k) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[k] + '" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + (k == 'logo' ? 2.65 : 1.75) + '" fill="' + (['play', 'pause'].includes(k) ? 'currentColor' : 'none') + '"/>' + (['back', 'forward'].includes(k) ? '<text x="12" y="16.1" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">10</text>' : '') + '</svg>'
+}
+all('[data-i]').forEach(x => {
+  x.insertAdjacentHTML('afterbegin', icon(x.dataset.i));
+  if (x.title) x.setAttribute('aria-label', x.title)
+})
+const tracks = [{
+    n: 'Đồi thông lúc bình minh',
+    d: 228,
+    t: 0
+  }, {
+    n: 'Đêm tím',
+    d: 254,
+    t: 1
+  }, {
+    n: 'Chiều cuối hạ',
+    d: 216,
+    t: 2
+  }],
+  colors = ['#fff6d6', '#c1f57c', '#6fe4df', '#ffad77', '#e5b2ff'],
+  titles = ['Đồi thông', 'Trăng tím', 'Hoàng hôn']
+let native = null,
+  busy = false,
+  cancelled = false;
+let index = 0,
+  pos = 72,
+  theme = 0,
+  tint = 0,
+  mode = 0,
+  fps = 30,
+  loop = false,
+  playing = false,
+  stamp = 0,
+  muted = false,
+  source = null,
+  ctx = null,
+  gain, token = 0,
+  timer, peaks = [],
+  zoomStart = 0,
+  zoomSpan = 1,
+  drag = false
+const tr = () => tracks[index],
+  dur = () => tr().d,
+  clock = s => Math.floor(s / 60).toString().padStart(2, '0') + ':' + Math.floor(s % 60).toString().padStart(2, '0'),
+  lim = (a, b, c) => Math.max(b, Math.min(c, a))
+
+function note(t) {
+  clearTimeout(timer);
+  $('toast').textContent = t;
+  timer = setTimeout(() => $('toast').textContent = '', 3800)
+}
+
+function rng(seed) {
+  return () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296)
+}
+
+function landscape(k, width = 1440) {
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = width * 9 / 16;
+  let a = c.getContext('2d'),
+    r = rng(700 + k * 333),
+    P = [
+      ['#648386', '#ffe1a3', '#fff4be', '#e3c07d', '#b8a878', '#708674', '#46675c', '#264b46', '#122e2d', '#071819'],
+      ['#161739', '#b997d1', '#e6dafa', '#bd9bb9', '#917da9', '#5c5c96', '#41396b', '#322d50', '#251d3b', '#100f20'],
+      ['#a75250', '#ffbc88', '#ffe1a2', '#efa16e', '#cb7e5c', '#a45c4b', '#804043', '#552c3b', '#341d30', '#1e1626']
+    ][k]
+  a.scale(width / 1440, width / 1440)
+  let sky = a.createLinearGradient(0, 0, 0, 490);
+  sky.addColorStop(0, P[0]);
+  sky.addColorStop(.78, P[1]);
+  sky.addColorStop(1, P[3]);
+  a.fillStyle = sky;
+  a.fillRect(0, 0, 1440, 810)
+  let sunX = 1020,
+    sunY = 239;
+  let halo = a.createRadialGradient(sunX, sunY, 15, sunX, sunY, 500);
+  halo.addColorStop(0, P[2]);
+  halo.addColorStop(.29, P[1] + 'aa');
+  halo.addColorStop(1, P[1] + '00');
+  a.fillStyle = halo;
+  a.fillRect(0, 0, 1440, 650)
+  a.fillStyle = P[2];
+  a.beginPath();
+  a.arc(sunX, sunY, 93, 0, 7);
+  a.fill()
+  for (let i = 0; i < 450; i++) {
+    a.fillStyle = P[2] + '0b';
+    a.beginPath();
+    a.ellipse(1440 * r(), 100 + 250 * r(), r() * 230, r() * 6, 0, 0, 7);
+    a.fill()
+  }
+  if (k == 1)
+    for (let i = 0; i < 400; i++) {
+      a.fillStyle = '#ffffff80';
+      a.fillRect(1440 * r(), 280 * r(), r() * 3, 2)
+    }
+
+  function pine(x, y, h) {
+    a.fillRect(x - h * .016, y - h, h * .032, h);
+    a.beginPath();
+    for (let j = 0; j < 15; j++) {
+      let t = j / 15,
+        w = h * (.02 + .156 * t) * (.5 + r() * .8),
+        b = y - h + h * t * .9;
+      a.moveTo(x, b - .08 * h);
+      a.lineTo(x - w, b + .12 * h);
+      a.lineTo(x, b + .08 * h);
+      a.lineTo(x + w, b + .12 * h);
+      a.closePath()
+    }
+    a.fill()
+  }
+  for (let j = 0; j < 7; j++) {
+    let offset = r() * 9,
+      off2 = r() * 9,
+      noise = 0,
+      ys = [],
+      line = x => 280 + 71 * j + Math.sin(x / 221 + offset) * 65 + Math.cos(x / 105 + off2) * 26 + Math.sin(x / 34 + j) * 5 + Math.sin(x / 20) * 2
+    for (let x = 0; x <= 1440; x++) {
+      noise = .96 * noise + (r() - .5) * 3;
+      ys.push(line(x) + noise)
+    }
+    a.beginPath();
+    a.moveTo(0, 810);
+    ys.forEach((h, x) => a.lineTo(x, h));
+    a.lineTo(1440, 810);
+    a.closePath();
+    a.fillStyle = P[j + 3];
+    a.fill()
+    if (j >= 2)
+      for (let x = 0; x < 1440; x += 1 + r() * (j + 1)) pine(x, ys[Math.floor(x)] + 3, (3 + r() * 6) * Math.pow(1.74, j - 2))
+    let mist = a.createLinearGradient(0, 225 + j * 71, 0, 460 + j * 71);
+    mist.addColorStop(0, '#fff0cd00');
+    mist.addColorStop(1, j < 5 ? P[1] + '55' : '#00000000');
+    a.fillStyle = mist;
+    a.fillRect(0, 0, 1440, 810)
+  }
+  a.fillStyle = P[9];
+  for (let i = 0; i < 55; i++) {
+    let x = r() * 260;
+    pine(x, 810, (265 - x) * (.4 + r() * 1.25));
+    pine(1440 - x, 810, (300 - x) * (.5 + r() * 1.25))
+  }
+  let dark = a.createLinearGradient(0, 0, 0, 810);
+  dark.addColorStop(0, '#01091010');
+  dark.addColorStop(.35, '#03161b00');
+  dark.addColorStop(.94, '#020e17cc');
+  a.fillStyle = dark;
+  a.fillRect(0, 0, 1440, 810)
+  for (let i = 0; i < 7; i++) {
+    let x = 530 + r() * 315,
+      y = 118 + r() * 87,
+      w = 6 + r() * 15;
+    a.beginPath();
+    a.moveTo(x - w, y - 4);
+    a.quadraticCurveTo(x - w * .25, y - 5, x, y + 3);
+    a.quadraticCurveTo(x + w * .32, y - 6, x + w, y - 6);
+    a.lineWidth = 2;
+    a.strokeStyle = '#292d2baf';
+    a.stroke()
+  }
+  let img = a.getImageData(0, 0, c.width, c.height),
+    d = img.data
+  for (let i = 0; i < d.length; i += 4) {
+    let z = (r() - .5) * 19;
+    for (let j = 0; j < 3; j++) d[i + j] += z
+  }
+  a.putImageData(img, 0, 0);
+  return c
+}
+const scenes = titles.map((_, k) => landscape(k))
+const thumbs = scenes.map(c => {
+  let p = document.createElement('canvas');
+  p.width = 268;
+  p.height = 180;
+  p.getContext('2d').drawImage(c, 0, 0, 268, 180);
+  return p.toDataURL('image/jpeg', .91)
+})
+
+function poster(canvas = $('art')) {
+  let a = canvas.getContext('2d')
+  const scale = canvas.width / 1440
+  a.setTransform(scale,0,0,scale,0,0)
+  a.shadowBlur = 0;
+  a.drawImage(scale===1?scenes[theme]:landscape(theme,canvas.width), 0, 0,1440,810)
+  let shadow = a.createLinearGradient(0, 250, 0, 610);
+  shadow.addColorStop(0, '#060f1500');
+  shadow.addColorStop(.4, '#05101c42');
+  shadow.addColorStop(1, '#06101900');
+  a.fillStyle = shadow;
+  a.fillRect(0, 250, 1440, 360)
+  a.fillStyle = '#fffbe9';
+  a.textAlign = 'center';
+  a.shadowColor = '#010d18b0';
+  a.shadowBlur = 20 * scale;
+  a.shadowOffsetY = 3 * scale
+  a.font = '700 19px Inter';
+  a.letterSpacing = '7px';
+  a.fillText((tr().artist === undefined ? 'TRITON STUDIO' : tr().artist).toUpperCase().split('').join(' '), 720, 366, 1190)
+  a.letterSpacing = '-2px';
+  a.font = '400 84px StudioSerif';
+  let name = tr().title === undefined ? tr().n : tr().title;
+  a.fillText(name, 720, 476, 1180);
+  a.letterSpacing = '0px';
+  a.shadowBlur = 0;
+  a.shadowOffsetY = 0
+}
+
+function demo(x, k) {
+  let t = 2 * Math.PI * x;
+  return (.21 + .6 * Math.abs(Math.sin(8.2 * t + k) * Math.cos(4.85 * t)) + .19 * Math.sin(t * 22 + k)) * (.24 + .76 * Math.abs(Math.sin(135 * t + Math.sin(38 * t) * 6))) * Math.min(1, x * 20, (1 - x) * 24)
+}
+
+function makePeaks() {
+  let b = tr().buffer;
+  peaks = new Float32Array(3200)
+  if (b) {
+    let m = 0;
+    for (let c = 0; c < Math.min(b.numberOfChannels, 2); c++) {
+      let arr = b.getChannelData(c);
+      for (let i = 0; i < arr.length; i++) {
+        let j = Math.floor(i * 3200 / arr.length);
+        peaks[j] = Math.max(peaks[j], Math.abs(arr[i]));
+        m = Math.max(m, peaks[j])
+      }
+    }
+    if (m) peaks = peaks.map(x => x / m)
+  } else peaks = peaks.map((_, i) => demo(i / 3200, index))
+}
+// Qt 5 embeds Chromium versions that predate Canvas.roundRect.
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath()
+  }
+}
+const N = 2048,
+  re = new Float32Array(N),
+  im = new Float32Array(N)
+const W = Float32Array.from({
+  length: N
+}, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / N))
+const cosines = Float32Array.from({
+  length: N / 2
+}, (_, i) => Math.cos(2 * Math.PI * i / N))
+const sines = Float32Array.from({
+  length: N / 2
+}, (_, i) => -Math.sin(2 * Math.PI * i / N))
+const order = Uint16Array.from({
+  length: N
+}, (_, i) => parseInt(i.toString(2).padStart(11, '0').split('').reverse().join(''), 2))
+
+function spectrum(a, b, at, sr) {
+  // Hann window and radix-2 FFT. The 154 columns use logarithmic frequency spacing.
+  for (let j = 0; j < N; j++) {
+    const t = at + j - N / 2,
+      u = order[j]
+    re[u] = W[j] * ((a[t] || 0) + (b[t] || 0)) / 2
+    im[u] = 0
+  }
+  for (let step = 2; step <= N; step *= 2) {
+    const half = step >> 1
+    for (let start = 0; start < N; start += step) {
+      for (let j = 0; j < half; j++) {
+        let x = start + j,
+          y = x + half,
+          k = j * N / step
+        let r = cosines[k] * re[y] - sines[k] * im[y],
+          v = cosines[k] * im[y] + sines[k] * re[y]
+        re[y] = re[x] - r;
+        im[y] = im[x] - v;
+        re[x] += r;
+        im[x] += v
+      }
+    }
+  }
+  return i => {
+    const bin = lim(Math.round(40 * Math.pow(340, i / 153) * N / sr), 1, N / 2 - 1)
+    return lim((20 * Math.log10(Math.hypot(re[bin], im[bin]) / (N / 4) + 1e-7) + 75) / 75, 0, 1)
+  }
+}
+
+function measure(t) {
+  const buf = tr().buffer,
+    levels = new Uint8Array(154),
+    amp = +$('amp').value
+  let f
+  if (buf) {
+    const a = buf.getChannelData(0),
+      b = buf.numberOfChannels === 2 ? buf.getChannelData(1) : a
+    const sr = buf.sampleRate,
+      at = Math.floor(t * sr),
+      width = sr * .8 / 154
+    f = mode ? spectrum(a, b, at, sr) : i => {
+      const start = at + Math.floor((i - 77) * width),
+        end = Math.min(a.length, at + Math.floor((i - 76) * width))
+      let peak = 0
+      for (let j = Math.max(0, start); j < end; j++) peak = Math.max(peak, Math.abs(a[j]), Math.abs(b[j]))
+      return Math.min(1, peak)
+    }
+  } else f = i => mode ? (.4 + .5 * Math.sin(13 * i / 153 + t) ** 2) * (.55 + .45 * Math.sin(i * 2.1 + t) ** 2) * (1 - .63 * i / 153) : demo((i / 153 * .65 + .16 + t / dur() * .24) % 1, index)
+  for (let i = 0; i < 154; i++) levels[i] = Math.round(4 + f(i) * amp * (mode ? 2.3 : 2) * Math.sin(.02 + i / 153 * 3.1) ** .45)
+  return levels
+}
+
+function visual() {
+  let a = $('visual').getContext('2d')
+  a.clearRect(0, 0, 1440, 810);
+  a.fillStyle = colors[tint]
+  measure(pos).forEach((h, i) => {
+    a.beginPath();
+    a.roundRect(212 + i * 6.6, mode ? 678 - h : 614 - h / 2, 3.5, h, 2);
+    a.fill()
+  })
+}
+
+function ruler() {
+  let c = $('ruler'),
+    w = c.clientWidth,
+    h = c.clientHeight,
+    a = c.getContext('2d'),
+    d = Math.min(2, devicePixelRatio || 1)
+  if (!w) return
+  if (c.width != Math.round(w * d) || c.height != Math.round(h * d)) {
+    c.width = w * d;
+    c.height = h * d
+  }
+  a.setTransform(d, 0, 0, d, 0, 0);
+  a.clearRect(0, 0, w, h)
+  let t = pos / dur();
+  if (!drag) {
+    zoomSpan = 1 / Number($('zoom').value);
+    zoomStart = lim(t - zoomSpan / 2, 0, 1 - zoomSpan)
+  }
+  let x = (t - zoomStart) * w / zoomSpan,
+    top = 29,
+    bot = h - 6,
+    mid = (top + bot) / 2
+  a.fillStyle = '#23262b';
+  a.beginPath();
+  a.roundRect(0, top, w, bot - top, 6);
+  a.fill()
+  a.save();
+  a.clip();
+  a.fillStyle = '#2d392b';
+  a.fillRect(0, top, x, bot - top)
+  for (let i = 0; i < w; i += 2.65) {
+    let l = Math.floor((zoomStart + zoomSpan * i / w) * peaks.length),
+      m = Math.max(1, Math.ceil(zoomSpan * 2.65 * peaks.length / w)),
+      v = 0
+    for (let n = l; n < l + m; n++) v = Math.max(v, peaks[n] || 0)
+    let length = lim((bot - top - 7) * v * (tr().buffer ? 1 : 1.04), 1, bot - top - 4);
+    a.fillStyle = i < x ? '#b9f27a' : '#8d949d';
+    a.fillRect(i, mid - length / 2, 1.7, length)
+  }
+  a.restore()
+  let step = [.25, .5, 1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 600, 1200].find(n => n * w / (dur() * zoomSpan) > 78) || 3600
+  let start = zoomStart * dur(),
+    end = start + zoomSpan * dur();
+  a.font = '11px Inter'
+  for (let i = Math.ceil(start * 5 / step); i <= end * 5 / step; i++) {
+    let time = i * step / 5,
+      px = (time - start) / (end - start) * w;
+    a.fillStyle = '#50545b';
+    a.fillRect(px, 21, 1, i % 5 ? 4 : 8);
+    if (i % 5 == 0 && px < w - 16 && Math.abs(x - px) > 44) {
+      a.fillStyle = '#a5abb3';
+      a.textAlign = px < 20 ? 'left' : 'center';
+      a.fillText(step < 1 ? time.toFixed(2) : clock(time), px, 14)
+    }
+  }
+  a.fillStyle = '#c1f57c';
+  a.fillRect(x - 1, 18, 2, bot - 15);
+  a.beginPath();
+  a.moveTo(x - 5, 18);
+  a.lineTo(x + 5, 18);
+  a.lineTo(x, 25);
+  a.fill()
+  let q = lim(x, 27, w - 27);
+  a.beginPath();
+  a.roundRect(q - 26, 0, 52, 19, 4);
+  a.fill();
+  a.fillStyle = '#132212';
+  a.font = '700 11px Inter';
+  a.textAlign = 'center';
+  a.fillText(clock(pos), q, 14)
+  c.setAttribute('aria-valuenow', Math.floor(pos));
+  c.setAttribute('aria-valuemax', Math.ceil(dur()))
+}
+
+function draw() {
+  visual();
+  ruler();
+  $('clock').innerHTML = clock(pos) + ' <span> / ' + clock(dur()) + '</span>'
+}
+
+function setGroup(id, idx) {
+  all('#' + id + ' button').forEach((b, i) => b.setAttribute('aria-pressed', idx == i))
+}
+
+function group(id, items, fn) {
+  items.forEach((b, i) => b.onclick = () => {
+    fn(i, b);
+    settings()
+  })
+}
+
+function size() {
+  return '≈ ' + ((Number($('rate').value) + .128) * dur() / 8).toLocaleString('vi-VN', {
+    maximumFractionDigits: 1
+  }) + ' MB'
+}
+
+function settings() {
+  setGroup('fps', [24, 30, 60].indexOf(fps));
+  setGroup('modes', mode);
+  setGroup('swatches', tint);
+  setGroup('themes', theme)
+  $('level').textContent = $('amp').value + '%';
+  $('size').textContent = size();
+  poster();
+  draw()
+}
+
+function list() {
+  $('tracks').textContent = '';
+  $('count').textContent = tracks.length
+  tracks.forEach((song, i) => {
+    let b = document.createElement('button');
+    b.className = 'track' + (index == i ? ' active' : '');
+    b.innerHTML = '<img alt="" class="art"><span class="body"><span class="name"></span><small></small></span>' + icon('waves')
+    b.querySelector('img').src = thumbs[song.t];
+    b.querySelector('.name').textContent = song.n;
+    b.querySelector('small').textContent = (song.type || 'MẪU') + '  ·  ' + clock(song.d)
+    b.onclick = () => select(i);
+    b.title = song.n;
+    $('tracks').append(b)
+  })
+  $('song').value = tr().title === undefined ? tr().n : tr().title
+  $('artist').value = tr().artist === undefined ? 'TriTon Studio' : tr().artist
+  $('export').disabled = !tr().buffer || !native
+  $('trackname').textContent = tr().n
+  $('infotitle').textContent = tr().buffer ? 'Tệp trên thiết bị' : 'Bản mẫu im lặng'
+  $('hint').textContent = tr().buffer ? tr().type + ' · ' + tr().buffer.sampleRate + ' Hz · ' + tr().buffer.numberOfChannels + ' kênh. Tệp trong phiên hiện tại.' : 'Chọn Nhập âm thanh để nghe thử và xuất MP4.'
+  $('remove').hidden = !tr().buffer
+  $('tracks').scrollLeft = 0
+}
+$('remove').onclick = () => {
+  if (!tr().buffer || busy) return;
+  stop();
+  tracks.splice(index, 1);
+  select(Math.min(index, tracks.length - 1));
+  note('Đã gỡ khỏi phiên. Tệp gốc vẫn ở trên máy.')
+}
+
+function select(i) {
+  stop();
+  index = i;
+  pos = 0;
+  theme = tr().t;
+  $('zoom').value = 1;
+  makePeaks();
+  list();
+  settings()
+}
+
+function audioContext() {
+  if (!ctx) {
+    ctx = new AudioContext({
+      sampleRate: 44100
+    });
+    gain = ctx.createGain();
+    gain.connect(ctx.destination);
+    volume()
+  }
+  return ctx
+}
+
+function volume() {
+  if (gain) gain.gain.value = muted ? 0 : $('vol').value / 100;
+  $('mute').innerHTML = icon(muted || !Number($('vol').value) ? 'silent' : 'speaker')
+}
+async function openFiles(files) {
+  if (!files.length || busy || $('modal').open) return
+  let id = ++token,
+    ok = 0,
+    err = 0;
+  stop();
+  note('Đang đọc âm thanh trên thiết bị…')
+  try {
+    const engine = audioContext()
+    for (let f of files) {
+      if (id !== token || busy) return
+      if (f.size > 120 * 1024 * 1024) {
+        err++;
+        continue
+      }
+      try {
+        let buf = await engine.decodeAudioData(await f.arrayBuffer());
+        if (id !== token || busy) return;
+        if (!buf.duration || buf.duration > 1800 || buf.numberOfChannels > 2) {
+          err++;
+          continue
+        };
+        tracks.unshift({
+          n: f.name.replace(/\.[^.]+$/, '') || f.name,
+          d: buf.duration,
+          buffer: buf,
+          type: f.name.split('.').pop().toUpperCase().slice(0, 8),
+          t: ok % 3
+        });
+        ok++;
+        select(0)
+      } catch (e) {
+        err++
+      }
+    }
+    note((ok ? 'Đã nhập ' + ok + ' tệp. ' : '') + (err ? 'Không đọc được ' + err + ' tệp. Hỗ trợ mono/stereo, tối đa 120 MB và 30 phút mỗi tệp.' : ''))
+  } catch (e) {
+    note('Trình duyệt chưa hỗ trợ đọc âm thanh. Hãy kiểm tra thiết bị phát.')
+  }
+}
+
+function stop() {
+  playing = false;
+  if (source) {
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+    source = null
+  }
+  $('play').innerHTML = icon('play')
+}
+
+function tick() {
+  if (!playing) return
+  pos = (tr().buffer ? ctx.currentTime : performance.now() / 1000) - stamp
+  if (pos >= dur()) {
+    stop();
+    if (loop) {
+      pos = 0;
+      startPlay();
+      return
+    }
+    pos = dur()
+  }
+  draw();
+  if (playing) frame = requestAnimationFrame(tick)
+}
+let frame
+async function startPlay() {
+  if (pos >= dur()) pos = 0
+  if (tr().buffer) {
+    let a = audioContext();
+    let old = tr();
+    try {
+      await a.resume()
+    } catch {
+      note('Chưa thể phát âm thanh. Hãy kiểm tra thiết bị phát.');
+      return
+    }
+    if (old !== tr() || playing) return;
+    source = a.createBufferSource();
+    source.buffer = tr().buffer;
+    source.connect(gain);
+    source.start(0, pos)
+  }
+  stamp = (tr().buffer ? ctx.currentTime : performance.now() / 1000) - pos;
+  playing = true;
+  $('play').innerHTML = icon('pause');
+  cancelAnimationFrame(frame);
+  tick()
+}
+
+function seek(v) {
+  let is = playing;
+  stop();
+  pos = lim(v, 0, dur());
+  draw();
+  if (is && pos < dur()) startPlay()
+}
+$('play').onclick = () => {
+  if (playing) {
+    stop();
+    draw()
+  } else startPlay()
+}
+$('loop').onclick = () => {
+  loop = !loop;
+  $('loop').classList.toggle('lit', loop);
+  $('loop').setAttribute('aria-pressed', loop);
+  note(loop ? 'Đã bật lặp lại' : 'Đã tắt lặp lại')
+}
+$('start').onclick = () => seek(0);
+$('back').onclick = () => seek(pos - 10);
+$('forward').onclick = () => seek(pos + 10)
+$('mute').onclick = () => {
+  if (+$('vol').value === 0) {
+    $('vol').value = 75;
+    muted = false
+  } else muted = !muted;
+  volume();
+  if (!tr().buffer) note('Mẫu chỉ có hình minh họa. Nhập tệp để nghe thử.')
+}
+$('vol').oninput = () => {
+  muted = false;
+  volume()
+}
+let resume = false
+
+function slide(e) {
+  let box = $('ruler').getBoundingClientRect();
+  pos = lim(((e.clientX - box.left) / box.width * zoomSpan + zoomStart) * dur(), 0, dur());
+  draw()
+}
+$('ruler').onpointerdown = e => {
+  resume = playing;
+  stop();
+  drag = true;
+  $('ruler').setPointerCapture(e.pointerId);
+  slide(e)
+}
+$('ruler').onpointermove = e => {
+  if (drag) slide(e)
+}
+$('ruler').onpointerup = $('ruler').onpointercancel = () => {
+  drag = false;
+  ruler();
+  if (resume && pos < dur()) startPlay()
+}
+$('zoom').oninput = ruler;
+$('larger').onclick = () => {
+  $('zoom').stepUp(2);
+  ruler()
+};
+$('smaller').onclick = () => {
+  $('zoom').stepDown(2);
+  ruler()
+}
+$('choose').onclick = () => $('files').click();
+$('files').onchange = e => {
+  openFiles([...e.target.files]);
+  e.target.value = ''
+}
+document.ondragover = e => {
+  e.preventDefault();
+  document.querySelector('aside').classList.add('drag')
+}
+document.ondragleave = () => document.querySelector('aside').classList.remove('drag')
+document.ondrop = e => {
+  e.preventDefault();
+  document.ondragleave();
+  openFiles([...e.dataTransfer.files])
+}
+$('full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('stage').requestFullscreen()
+  } catch {
+    note('Hãy mở tệp bằng trình duyệt hỗ trợ toàn màn hình.')
+  }
+}
+$('stage').onclick = () => $('play').click()
+$('themes').innerHTML = titles.map((s, i) => '<button class="theme"><img alt="" src="' + thumbs[i] + '">' + s + '</button>').join('')
+$('swatches').innerHTML = colors.map((s, i) => '<button aria-label="' + ['Kem', 'Xanh lá', 'Xanh ngọc', 'Cam', 'Tím'][i] + '" class="swatch" style="--color:' + s + '"></button>').join('')
+group('themes', all('.theme'), i => theme = i);
+group('swatches', all('.swatch'), i => tint = i);
+group('modes', all('#modes button'), i => mode = i);
+group('fps', all('#fps button'), i => fps = [24, 30, 60][i])
+$('amp').oninput = settings;
+$('rate').onchange = settings
+
+function options() {
+  return {
+    theme,
+    tint,
+    mode,
+    fps,
+    amp: +$('amp').value,
+    res: $('res').selectedIndex,
+    rate: +$('rate').value
+  }
+}
+
+function apply(o) {
+  if (!o || ![0, 1, 2].includes(o.theme) || !colors[o.tint] || ![0, 1].includes(o.mode) || ![24, 30, 60].includes(o.fps) || ![4, 6, 12].includes(o.rate) || ![0, 1, 2, 3].includes(o.res)) return
+  theme = o.theme;
+  tint = o.tint;
+  mode = o.mode;
+  fps = o.fps;
+  $('amp').value = o.amp;
+  $('res').selectedIndex = o.res;
+  $('rate').value = o.rate
+}
+$('reset').onclick = () => {
+  apply({
+    theme: 0,
+    tint: 0,
+    mode: 0,
+    amp: 65,
+    res: 1,
+    rate: 6,
+    fps: 30
+  });
+  settings();
+  note('Đã khôi phục mặc định. Bấm Lưu để ghi nhớ.')
+}
+$('save').onclick = () => {
+  try {
+    localStorage.setItem('triton_s02', JSON.stringify(options()));
+    note('Đã lưu cấu hình trên máy này.')
+  } catch {
+    note('Trình duyệt đang chặn lưu cục bộ. Vui lòng kiểm tra quyền ghi.')
+  }
+}
+
+function modal(title, html) {
+  $('dialogtitle').textContent = title;
+  $('dialogbody').innerHTML = html;
+  $('modal').showModal()
+}
+$('close').onclick = () => $('modal').close()
+$('song').oninput = () => {
+  tr().title = $('song').value;
+  poster()
+}
+$('artist').oninput = () => {
+  tr().artist = $('artist').value;
+  poster()
+}
+$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Hỗ trợ mono và stereo, tối đa 120 MB và 30 phút mỗi tệp. Ba mẫu chỉ dùng để xem bố cục.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
+$('modal').oncancel = e => {
+  if (busy) e.preventDefault()
+}
+const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, channel => {
+  native = channel.objects.studio
+  native.progress.connect(p => updateProgress(p, 'Đang dựng video'))
+  native.done.connect((ok, message) => {
+    busy = false;
+    $('close').hidden = false;
+    $('dialogtitle').textContent = ok ? 'Đã xuất MP4' : 'Chưa xuất video'
+    $('dialogbody').textContent = ''
+    let text = document.createElement('p');
+    text.textContent = message;
+    $('dialogbody').append(text)
+    if (ok) {
+      let b = document.createElement('button');
+      b.className = 'primary';
+      b.textContent = 'Mở thư mục';
+      b.onclick = () => native.showOutput();
+      $('dialogbody').append(b)
+    }
+  })
+  $('export').disabled = !tr().buffer
+  resolve()
+}))
+
+function call(method, ...args) {
+  return new Promise(resolve => native[method](...args, resolve))
+}
+
+function updateProgress(p, label) {
+  if (!$('meter')) return;
+  $('meter').value = p;
+  $('status').textContent = label + ' · ' + p + '%'
+}
+async function writeChunk(key, bytes) {
+  if (cancelled) throw Error('Đã hủy.')
+  let pieces = []
+  for (let i = 0; i < bytes.length; i += 8192) pieces.push(String.fromCharCode(...bytes.subarray(i, i + 8192)))
+  if (!await call('appendData', key, btoa(pieces.join('')))) throw Error(cancelled ? 'Đã hủy.' : 'Không thể ghi dữ liệu tạm.')
+}
+async function exportVideo() {
+  if (!native || busy || !tr().buffer) return
+  stop();
+  busy = true;
+  token++;
+  cancelled = false
+  $('close').hidden = true
+  const buf = tr().buffer,
+    samples = buf.length,
+    hz = buf.sampleRate,
+    channels = buf.numberOfChannels
+  const cfg = {
+    ...options(),
+    samples,
+    hz,
+    channels,
+    title: tr().title === undefined ? tr().n : tr().title,
+    color: colors[tint]
+  }
+  $('dialogbody').innerHTML = '<p id="status">Đang chuẩn bị…</p><progress id="meter" max="100" value="0"></progress><button class="outline" id="cancel">Hủy xuất</button>'
+  $('cancel').onclick = () => {
+    cancelled = true;
+    $('cancel').disabled = true;
+    $('status').textContent = 'Đang hủy…';
+    native.cancel()
+  }
+  try {
+    await fontsReady
+    const canvas = document.createElement('canvas')
+    canvas.width = [1280, 1920, 2560, 3840][cfg.res]
+    canvas.height = canvas.width * 9 / 16
+    poster(canvas)
+    const error = await call('begin', JSON.stringify(cfg), canvas.toDataURL('image/jpeg', .96).split(',')[1])
+    canvas.width = 0
+    if (error) throw Error(error)
+    // Convert only the user-selected buffer. Preview gain and mute never affect the master.
+    const left = buf.getChannelData(0),
+      right = channels === 2 ? buf.getChannelData(1) : null
+    for (let start = 0; start < samples; start += 65536) {
+      const count = Math.min(samples - start, 65536),
+        data = new Int16Array(count * channels)
+      for (let i = 0; i < count; i++) {
+        data[i * channels] = lim(Math.round(left[start + i] * 32768), -32768, 32767)
+        if (right) data[i * 2 + 1] = lim(Math.round(right[start + i] * 32768), -32768, 32767)
+      }
+      await writeChunk('source.pcm', new Uint8Array(data.buffer))
+      updateProgress(Math.round(100 * (start + count) / samples), 'Đang chuẩn bị âm thanh')
+    }
+    const frames = Math.ceil(samples * fps / hz)
+    for (let base = 0; base < frames; base += 80) {
+      const n = Math.min(80, frames - base),
+        pack = new Uint8Array(n * 154)
+      for (let i = 0; i < n; i++) pack.set(measure((base + i) / fps), i * 154)
+      await writeChunk('heights.bin', pack)
+      updateProgress(Math.round((base + n) * 100 / frames), 'Đang phân tích hình ảnh')
+    }
+    if (cancelled || !await call('finish')) throw Error(cancelled ? 'Đã hủy.' : 'Dữ liệu chưa đầy đủ.')
+  } catch (e) {
+    native.cancel();
+    busy = false;
+    $('close').hidden = false;
+    $('dialogtitle').textContent = 'Chưa xuất video'
+    $('dialogbody').textContent = e.message
+    throw e
+  }
+}
+$('export').onclick = () => {
+  if (!tr().buffer || busy) return
+  token++
+  modal('Xuất video', '<p>Xuất toàn bộ bài, không thay đổi âm lượng theo nút nghe thử.</p><div class="summary"></div><button class="primary" id="render">Chọn nơi lưu và xuất</button>')
+  const params = {
+    'Hiển thị': mode ? 'Phổ tần' : 'Dạng sóng',
+    'Nền': titles[theme],
+    'Độ phân giải': $('res').value,
+    'Tốc độ khung hình': fps + ' fps',
+    'Bitrate': $('rate').value + ' Mbps',
+    'Định dạng': 'MP4 · H.264 / AAC',
+    'Thời lượng': clock(dur()),
+    'Ước tính': size()
+  }
+  Object.entries(params).forEach(([k, v]) => {
+    let line = document.createElement('div');
+    line.className = 'row spread';
+    line.textContent = k;
+    let b = document.createElement('b');
+    b.textContent = v;
+    line.append(b);
+    document.querySelector('#dialogbody .summary').append(line)
+  })
+  $('render').onclick = () => exportVideo().catch(() => {})
+}
+// Exercise the packaged view and export bridge with one second of digital silence.
+async function testStudio() {
+  await ready;
+  await fontsReady
+  if (!$('export').disabled) throw Error('Demo export should be disabled')
+  const wav = new ArrayBuffer(88244),
+    d = new DataView(wav)
+  const tag = (offset, t) => [...t].forEach((s, i) => d.setUint8(offset + i, s.charCodeAt(0)))
+  tag(0, 'RIFF');
+  d.setUint32(4, 88236, true);
+  tag(8, 'WAVEfmt ');
+  d.setUint32(16, 16, true)
+  d.setUint16(20, 1, true);
+  d.setUint16(22, 1, true);
+  d.setUint32(24, 44100, true);
+  d.setUint32(28, 88200, true)
+  d.setUint16(32, 2, true);
+  d.setUint16(34, 16, true);
+  tag(36, 'data');
+  d.setUint32(40, 88200, true)
+  await openFiles([new File([wav], 'Thử im lặng.wav', {
+    type: 'audio/wav'
+  })])
+  if (!tr().buffer || $('export').disabled) throw Error('WAV decoding failed')
+  seek(.5)
+  if (pos !== .5) throw Error('Seek failed')
+  mode = 1;
+  fps = 30;
+  $('res').selectedIndex = 0;
+  settings()
+  if (!measure(.5).every(v => v === 4)) throw Error('Unexpected spectrum')
+  $('export').click()
+  await exportVideo()
+}
+document.onkeydown = e => {
+  if (busy || $('modal').open || ['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) return;
+  if (e.code == 'Space') {
+    e.preventDefault();
+    $('play').click()
+  }
+  if (e.key == 'ArrowRight' || e.key == 'ArrowLeft') {
+    e.preventDefault();
+    seek(pos + (e.key == 'ArrowLeft' ? -5 : 5))
+  }
+}
+try {
+  apply(JSON.parse(localStorage.getItem('triton_s02')))
+} catch {}
+makePeaks();
+list();
+settings()
+const fontsReady = Promise.all([document.fonts.load('84px StudioSerif'), document.fonts.load('700 19px Inter')]).then(settings)
+new ResizeObserver(ruler).observe($('ruler'))

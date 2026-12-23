@@ -1,3 +1,15 @@
+## Sprint 02 · Windows preview
+
+Nhánh này có hai điểm khởi động. Bản tích hợp mới dùng giao diện tiếng Việt trong [studio](studio), trình phát, sửa tiêu đề và xuất video bằng FFmpeg. Xem [hướng dẫn cho Windows](tools/HUONG_DAN.txt). Giữ FFmpeg và FFprobe trên PATH.
+
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-preview.txt
+.\.venv\Scripts\python.exe tools\windows_preview.py
+```
+
+[Workflow Windows](.github/workflows/windows_preview.yml) tạo gói EXE riêng, thử từ thư mục tạm và chỉ tải gói lên khi xuất thành công. Bản ZIP mã nguồn cũ và các lệnh dưới đây vẫn áp dụng cho giao diện v13.2-dev.
+
 # TriTon Music Studio 2026 | v13.2-dev
 
 Ứng dụng desktop PyQt5 xem dạng sóng và phổ tần, xuất video dạng sóng MP4 ngang. Bản phát triển đang kiểm tra trên Windows. Tệp chạy vẫn mang tên v13.1 để tương thích với các lệnh khởi động hiện có.

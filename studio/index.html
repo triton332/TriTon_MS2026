@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TriTon Music Studio · Phòng dựng</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' qrc:; media-src blob:; object-src 'none'">
+<link rel="stylesheet" href="studio.css">
+<body>
+<header class="row spread">
+<div id="brand" class="row">
+<i data-i="logo">
+</i>TriTon <span>Music Studio</span>
+<b id="version">S02 · PREVIEW</b>
+</div>
+<div id="headActions" class="row">
+<button id="guide" title="Hướng dẫn" data-i="help">
+<span>Hướng dẫn</span>
+</button>
+<button class="primary" id="export" disabled data-i="out">Xuất video</button>
+</div>
+</header>
+<main>
+<aside>
+<div class="row spread">
+<div class="row">
+<i data-i="folder" class="titleicon">
+</i>
+<h2>Thư viện</h2>
+</div>
+<span class="count" id="count">3</span>
+</div>
+<button class="outline import" data-i="plus" id="choose">Nhập âm thanh</button>
+<input type="file" accept=".wav,.mp3,.flac,.ogg" hidden multiple id="files">
+<div id="tracks">
+</div>
+<div id="metadata">
+<label>Tên bài hát<input id="song" maxlength="68" autocomplete="off">
+</label>
+<label>Nghệ sĩ / Kênh<input id="artist" maxlength="45" autocomplete="off">
+</label>
+</div>
+<div class="fileinfo">
+<div class="row">
+<i data-i="info">
+</i>
+<span id="infotitle">Bản mẫu im lặng</span>
+</div>
+<span id="hint">Nhập tệp để nghe thử và xuất MP4.</span>
+<button id="remove" hidden>Gỡ tệp khỏi phiên</button>
+</div>
+</aside>
+<section id="preview">
+<div class="row spread screenbar">
+<div class="seg" id="modes">
+<button data-i="wave" aria-pressed="true">Dạng sóng</button>
+<button data-i="bars">Phổ tần</button>
+</div>
+<div class="row">
+<span class="tiny">16:9</span>
+<button id="full" title="Toàn màn hình" data-i="full">
+</button>
+</div>
+</div>
+<div id="stage">
+<canvas id="art" width="1440" height="810">
+</canvas>
+<canvas id="visual" width="1440" height="810" aria-label="Xem trước thiết kế video">
+</canvas>
+</div>
+<div id="transport">
+<div id="clock" class="clock">01:12 <span> / 03:48</span>
+</div>
+<div class="controls row">
+<button id="loop" title="Lặp lại" data-i="repeat">
+</button>
+<button id="back" title="Lùi 10 giây" data-i="back">
+</button>
+<button id="play" class="play" title="Phát / Tạm dừng" data-i="play">
+</button>
+<button id="forward" title="Tiến 10 giây" data-i="forward">
+</button>
+<button id="start" title="Về đầu" data-i="start">
+</button>
+</div>
+<div class="row volume">
+<button title="Tắt / mở tiếng" id="mute" data-i="speaker">
+</button>
+<input aria-label="Âm lượng" type="range" min="0" max="100" value="75" id="vol">
+</div>
+</div>
+</section>
+<div id="params">
+<div class="row spread">
+<div class="row">
+<i data-i="tune" class="titleicon">
+</i>
+<h2>Thiết lập</h2>
+</div>
+<button id="reset" data-i="undo">Đặt lại</button>
+</div>
+<section>
+<div class="label">Hình nền</div>
+<div id="themes" class="themes">
+</div>
+<div class="row spread">
+<span style="font-size:13px">Màu sóng</span>
+<div class="row swatches" id="swatches">
+</div>
+</div>
+<label class="option">Độ cao sóng<div class="row spread">
+<input aria-label="Độ cao sóng" style="width:78%" id="amp" type="range" min="15" max="100" value="65">
+<span class="dim" id="level">65%</span>
+</div>
+</label>
+</section>
+<section>
+<div class="label">Video đầu ra</div>
+<label class="option">Độ phân giải<select id="res">
+<option>720p · 1280 × 720</option>
+<option selected>1080p · 1920 × 1080</option>
+<option>2K · 2560 × 1440</option>
+<option>4K · 3840 × 2160</option>
+</select>
+</label>
+<div class="option">Khung hình / giây<div class="seg" id="fps">
+<button>24</button>
+<button aria-pressed="true">30</button>
+<button>60</button>
+</div>
+</div>
+<label class="option">Tốc độ bit<select id="rate">
+<option value="4">4 Mbps</option>
+<option value="6" selected>6 Mbps</option>
+<option value="12">12 Mbps</option>
+</select>
+</label>
+</section>
+<section class="summary">
+<div class="row spread">Định dạng<b>MP4 · H.264 / AAC</b>
+</div>
+<div class="row spread">Dung lượng dự kiến<b id="size">
+</b>
+</div>
+<button id="save" class="outline" data-i="save">Lưu cấu hình</button>
+</section>
+</div>
+<div id="timeline">
+<div class="row spread timelineHead">
+<div class="row">
+<i data-i="waves" class="titleicon">
+</i>
+<h2 style="white-space:nowrap">Dòng thời gian</h2>
+<span class="name" id="trackname">
+</span>
+</div>
+<div class="row zoom">
+<button title="Thu nhỏ" data-i="minus" id="smaller">
+</button>
+<input id="zoom" type="range" min="1" max="8" value="1" step=".5" aria-label="Thu phóng dòng thời gian">
+<button title="Phóng to" data-i="plus" id="larger">
+</button>
+</div>
+</div>
+<canvas id="ruler" class="ruler" tabindex="0" role="slider" aria-label="Vị trí phát" aria-valuemin="0">
+</canvas>
+</div>
+</main>
+<dialog id="modal">
+<div class="row spread">
+<h2 id="dialogtitle">
+</h2>
+<button id="close" data-i="x" title="Đóng">
+</button>
+</div>
+<div id="dialogbody">
+</div>
+</dialog>
+<div id="toast" role="status">
+</div>
+<script src="qrc:///qtwebchannel/qwebchannel.js">
+</script>
+<script src="studio.js">
+</script>
+</body>
+</html>

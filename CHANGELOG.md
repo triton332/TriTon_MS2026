@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Sprint 02 · Nhánh thử Windows
+
+- Tích hợp giao diện tiếng Việt qua PyQt5, Qt WebEngine và QWebChannel. Giữ đường chạy ZIP v13.2 riêng.
+- Nhập nhiều tệp, nghe thử, tua, lặp, chỉnh âm lượng và hiển thị dạng sóng hoặc phổ tần theo thời gian. Ba mẫu chỉ dùng xem bố cục.
+- Tùy chỉnh tên bài, nghệ sĩ, hình nền, màu sóng và chiều cao. Xuất toàn bộ bài sang MP4 bằng FFmpeg và kiểm tra lại với FFprobe. Cho phép hủy và chặn ghi đè.
+- Chạy từ gốc nhánh thử sau khi cài FFmpeg, FFprobe và các gói trong `requirements-preview.txt` bằng lệnh `python tools/windows_preview.py`. Xem [hướng dẫn](tools/HUONG_DAN.txt).
+- Bộ kiểm thử EXE nạp một giây im lặng vào chính giao diện, chuyển phổ tần, xuất và kiểm tra 720p30. Vẫn cần xác nhận chất lượng nghe và đồng bộ bằng nguồn có tín hiệu.
+
 ## v13.2 · Chưa phát hành
 
 ### 23/12/2026 · Sprint 01
