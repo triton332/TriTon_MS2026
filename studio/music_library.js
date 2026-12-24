@@ -85,7 +85,7 @@ $('allMusic').onclick=showMusic
 function musicHome(state) {
   musicDialog('Thư viện toàn kho',
     '<div class="musicTools"><input type="search" id="musicSearch" placeholder="Tên bài, nghệ sĩ, mã bài, dự án hoặc tệp…" aria-label="Tìm trong kho">'+
-    '<button id="musicImport" class="primary">Nhập hàng loạt</button>'+
+    '<button id="musicHealth" class="outline">Kiểm tra kho</button><button id="musicImport" class="primary">Nhập hàng loạt</button>'+
     '<input type="file" hidden multiple id="musicFiles" accept=".wav,.mp3,.flac,.ogg"></div>'+
     '<div id="musicTabs"></div><div id="musicBody">'+
     '<div id="musicLeft"><div id="musicList" class="musicScroll"></div><div class="row spread" id="musicPages"></div></div>'+
@@ -110,6 +110,7 @@ function musicHome(state) {
     picker.click()
   }
   $('musicImport').onclick=()=>choose()
+  $('musicHealth').onclick=()=>showHealth()
   function focus(group) {
     state.selected=group.song
     for(const item of all('#musicList button')) item.setAttribute('aria-current',String(item.dataset.song===group.song))

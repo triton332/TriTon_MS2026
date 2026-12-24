@@ -1601,3 +1601,43 @@ dialog .keepOption input,dialog .onlyKept input {margin:0; flex:none}
   #dialogbody .stack .musicTab {padding:7px 9px}
   #musicDetail {padding:14px}
 }
+
+/* Library health, in the same modal as project management and the music index. */
+.musicTools {grid-template-columns:minmax(0,1fr) auto auto}
+#modal.health .stack {gap:10px}
+.healthBar,.healthNav,.healthActions,#healthFilter {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
+.healthNav {grid-template-columns:minmax(0,1fr) 24%}
+#healthTabs {white-space:nowrap}
+#healthStats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.healthTile {display:grid;gap:5px;padding:13px 16px;border-radius:10px;background:#212429;border:1px solid #30343b}
+.healthTile strong {font-size:21px}
+.healthTile small {line-height:16px}
+#healthMessage {padding:8px 12px;border-radius:7px;font-size:12px;line-height:1.5;background:#2c3028;color:#e1f5cf}
+#healthList,#healthMatches {border-radius:10px;border:1px solid #32363c;background:#1b1e23;padding:0 16px}
+#healthList {height:clamp(196px,calc(88vh - 342px),465px)}
+#healthMatches {max-height:52vh;line-height:1.6;font-size:13px;padding:5px 14px}
+#healthMatch {color:var(--hi);font-weight:700}
+#healthList .entry,#healthMatches .entry {display:grid;padding:10px 0;gap:12px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+#healthMatches .entry {grid-template-columns:auto minmax(0,1fr) auto}
+#healthList .entry+.entry,#healthMatches .entry+.entry {border-top:1px solid #32363c}
+#healthList .entry .name,#healthMatches .entry .name {margin-bottom:2px;font-weight:700;font-size:13px}
+#healthList .entry .status {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#healthMatches .entry .name {white-space:normal}
+#healthMatches input {margin:0}
+.healthStatus {display:grid;text-align:right;font-size:12px;gap:4px}
+.healthActions {grid-template-columns:auto auto;gap:5px}
+#healthList .entry button {font-size:12px;padding:8px 10px}
+#healthPages {white-space:nowrap}
+#healthPages button {font-size:18px;padding:2px 11px}
+#healthHint {padding-right:10px}
+#healthFilter {grid-template-columns:minmax(0,1fr) auto;color:var(--hi)}
+#healthFilter button {padding:2px 6px}
+.healthHash {font:12px/1.6 monospace;user-select:text;word-break:break-all;color:var(--hi)}
+#healthInfo p {margin:8px 0}
+@media(max-height:720px){
+  #modal.health .stack {gap:7px;margin-top:6px}
+  .healthTile {padding:8px 11px;gap:2px}
+  .healthTile strong {font-size:17px}
+  #healthList {height:clamp(170px,calc(88vh - 316px),300px)}
+  #healthList .entry {padding:7px 0}
+}

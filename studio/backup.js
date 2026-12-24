@@ -16,7 +16,7 @@ function applyWorkspace(meta,reset=false) {
   }
   $('projects').title=workspaceKey?'Kho phục hồi · '+meta.name:'Quản lý dự án (Ctrl+O)'
   $('projects').classList.toggle('copyActive',!!workspaceKey)
-  $('version').textContent=workspaceKey?'S09 · Bản sao':'S09'
+  $('version').textContent=workspaceKey?'S10 · Bản sao':'S10'
 }
 async function initWorkspace() {
   projectApi.backupProgress.connect((phase,pct)=>{
@@ -200,7 +200,10 @@ async function testBackup(incoming=false) {
   await runBackup('workspaceSelect',{key:''})
   if(workspaceKey || projectTracks().length || (await rpc('history',0)).rows.length!==(incoming?0:3))
     throw Error('Failed to return to original library')
-  if(incoming) await testMusicImport()
+  if(incoming) {
+    await testMusicImport()
+    await testHealth()
+  }
   await rpc('backupPassed')
 }
 

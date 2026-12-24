@@ -76,6 +76,29 @@ def verify_music(folder):
     print("Music library OK: search, isolation, release audit, preview, cancellation, versions and atomic import")
 
 
+def verify_health(folder):
+    source = folder / "Ổ mới"
+    media = folder / "Projects" / "media"
+    for name in ("Đổi tên.wav", "Khôi phục.wav"):
+        original = (source / name).read_bytes()
+        check((media / hashlib.sha256(original).hexdigest()).read_bytes() == original,
+              "Original source was not restored")
+    bad = list((folder / "Recovery").glob("*.bad"))
+    check(len(bad) == 1 and bad[0].read_bytes() == b"?" + (source / "Khôi phục.wav").read_bytes()[1:],
+          "Damaged original not preserved")
+    unused = b"unused fixture"
+    check((media / hashlib.sha256(unused).hexdigest()).read_bytes() == unused, "Unused file deleted")
+    db = sqlite3.connect((folder / "exports.sqlite3").as_uri()+"?mode=ro", uri=True)
+    try:
+        row = db.execute("SELECT info,digest FROM release_videos").fetchone()
+        path = source / "Chuyển ổ.mp4"
+        check(Path(json.loads(row[0])["path"]) == path and hashlib.sha256(path.read_bytes()).hexdigest() == row[1],
+              "Incorrect recovery link")
+    finally:
+        db.close()
+    print("Library health OK: missing and damaged sources, preview, cancel, mismatch, MP4 and unused file")
+
+
 def verify(folder):
     verify_backup(folder)
     files = list(folder.glob("*.mp4"))
@@ -172,6 +195,7 @@ if __name__ == "__main__":
     if len(sys.argv) == 3:
         verify_backup(folder, Path(sys.argv[2]).resolve())
         verify_music(folder)
+        verify_health(folder)
         print("Independent profile restore verified with only the backup file")
     else:
         verify(folder)

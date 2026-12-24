@@ -343,9 +343,11 @@ async function showProjects() {
     '<div class="actions"><button id="rename" class="outline">Đổi tên</button><button id="newProject" class="outline">Tạo mới</button><button id="openProject" class="outline">Mở .triton</button><button id="archive" class="primary">Lưu thành…</button></div>'+
     '<p class="sub">Tệp .triton chứa cả bản thu và ảnh. Bản nháp tự lưu trên máy. Tạo mới hoặc mở dự án khác sẽ giữ lại bản nháp hiện tại.</p>'+
     '<div class="cols"><button class="outline" id="projectMusic">Thư viện toàn kho</button><button class="outline" id="openBackup">Sao lưu và phục hồi</button></div>'+
+    '<button id="projectHealth" class="outline">Kiểm tra sức khỏe kho</button>'+
     '<div class="sectionTitle lined">Bản nháp trên máy</div><div id="recent" class="scroller"></div>')
   $('openBackup').onclick=showBackup
   $('projectMusic').onclick=showMusic
+  $('projectHealth').onclick=()=>showHealth()
   $('renameProject').value=projectName
   const rename=()=>{
     const value=$('renameProject').value.trim()

@@ -16,7 +16,7 @@ RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
 SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS09-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS10-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -45,8 +45,8 @@ from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
 from studio.projects import Library
 from studio import backup, music_library
-from studio.snapshots import capture, reopen, retained_media
-from sqlite3 import Error as SQLiteError
+from studio.snapshots import capture, reopen
+from studio.health import Health
 from studio.exporter import Cancelled, encode, validate, size_for
 from studio.mv import History, layer_names
 from studio.releases import Planner, fingerprint
@@ -105,12 +105,12 @@ class ProjectBridge(QObject):
         self.window = window
         self.space = backup.Workspaces(STATE)
         self.db = Library(self.space.root / "Projects")
-        self.job = self.pending = self.checked = None
+        self.job = self.pending = self.checked = self.health = None
         self.update_title()
 
     def update_title(self):
         suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
-        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 09" + suffix)
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 10" + suffix)
 
     @pyqtSlot()
     def cancelBackup(self):
@@ -134,6 +134,25 @@ class ProjectBridge(QObject):
             return json.dumps({"error": str(exc) or "Không thể xử lý dữ liệu."})
 
     def run_request(self, action, data):
+        if action == "healthFixture" and RESTORE_TEST and self.space.root == STATE:
+            # Only the disposable --restore-test profile created by this process.
+            doc, _ = self.db.snapshot(self.db.active)
+            if doc["name"] != "Thư viện thử" or len(doc["tracks"]) != 4:
+                raise ValueError("Unexpected self-test profile")
+            source = STATE / "Ổ mới"
+            source.mkdir()
+            tracks = [self.db.path(r["audio"]) for r in doc["tracks"]]
+            shutil.copyfile(tracks[0], source / "Khác.wav")
+            tracks[1].rename(source / "Đổi tên.wav")
+            data = tracks[2].read_bytes()
+            (source / "Khôi phục.wav").write_bytes(data)
+            tracks[2].write_bytes(b"?" + data[1:])
+            self.db.put(b"unused fixture", True, True)
+            movie = STATE / "Xuất.mp4"
+            shutil.copyfile(next((STATE / "Restored").glob("*/Videos/*.mp4")), movie)
+            Planner(STATE).add_file(movie)
+            movie.rename(source / "Chuyển ổ.mp4")
+            return True
         if action == "workspace":
             return self.space.listing()
         if action == "backupPassed" and SMOKE:
@@ -228,6 +247,37 @@ class ProjectBridge(QObject):
                 def operation():
                     self.db.save(target, doc)
                     return {"name": target.name}
+            elif action in ("healthScan", "healthPreview", "healthApply"):
+                if self.window.bridge.worker or self.window.bridge.temp or self.db.upload:
+                    raise ValueError("Đợi nhập hoặc xuất tệp hoàn tất trước khi kiểm tra kho.")
+                data = json.loads(payload)
+                if action == "healthScan":
+                    self.health = Health(self.space.root)
+                    operation = self.health.scan
+                else:
+                    health = self.health
+                    if not health or health.root != self.space.root or data["token"] != health.token:
+                        raise ValueError("Kho đã thay đổi. Hãy kiểm tra lại.")
+                    if action == "healthPreview":
+                        key = data.get("key")
+                        if RESTORE_TEST:
+                            source = STATE / "Ổ mới"
+                            if key:
+                                source = source / "Khác.wav"
+                        else:
+                            if key:
+                                types = "Video (*.mp4)" if key.startswith("mp4:") else "Tất cả tệp (*)"
+                                name, _ = QFileDialog.getOpenFileName(self.window, "Tìm tệp gốc", "", types)
+                            else:
+                                name = QFileDialog.getExistingDirectory(self.window, "Tìm trong thư mục và thư mục con")
+                            if not name:
+                                return self.completed.emit("{}")
+                            source = Path(name)
+                        def operation(notify, stop):
+                            return health.preview(source, key, notify, stop)
+                    else:
+                        def operation(notify, stop):
+                            return health.apply(data["plan"], data["keys"], notify)
             elif action == "musicScan":
                 def operation():
                     return music_library.scan(self.db)
@@ -318,7 +368,8 @@ class ProjectBridge(QObject):
             else:
                 raise ValueError("Thao tác không hợp lệ.")
             self.action = action
-            cancellable = action in ("backupCreate", "backupInspect", "backupRestore")
+            cancellable = action in ("backupCreate", "backupInspect", "backupRestore",
+                                     "healthScan", "healthPreview", "healthApply")
             self.job = ProjectIO(operation, cancellable)
             if cancellable:
                 self.job.progress.connect(self.backupProgress)
@@ -338,7 +389,7 @@ class ProjectBridge(QObject):
                 self.checked = (self.checking, result["token"])
             if self.action == "workspaceSelect":
                 self.db, result = job.result
-                self.pending = self.checked = None
+                self.pending = self.checked = self.health = None
                 self.window.bridge.last_dir = self.window.bridge.batch_dir = None
                 self.update_title()
             self.completed.emit(json.dumps({"value": result}))
@@ -592,7 +643,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS09-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS10-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():
@@ -601,10 +652,7 @@ def main():
         return 1
     trace("Creating browser")
     window = Studio()
-    try:
-        window.projects.db.collect(retained_media(History(window.projects.space.root)))
-    except (OSError, SQLiteError, ValueError, TypeError, RecursionError) as exc:
-        trace(str(exc))
+    # S10 retains unreferenced media for review. Never discard it at startup.
     trace("Showing window")
     window.show()
     if SMOKE:

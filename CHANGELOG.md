@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## Sprint 10 · Sức khỏe kho, 24/12/2026
+
+- Kiểm tra nháp chính, dự phòng, bản dựng, nguồn dùng chung và liên kết MP4 trong kho đang mở. Tính phần dung lượng dùng chung giữa dự án. Khi tham chiếu không đầy đủ, tạm ngừng phân loại tệp chưa dùng.
+- Cho xem trước khi tìm lại một tệp hoặc nhiều tệp trong thư mục. Chỉ xác nhận khi nội dung khớp. Giữ lại bản hỏng của âm thanh và ảnh trước khi thay thế. MP4 giữ nguyên vị trí đã chọn, chỉ cập nhật đường dẫn trong Phát hành.
+- Tắt dọn dữ liệu tự động lúc mở S10. Bản cũ có thể vẫn dọn tệp không được tham chiếu. Giữ nguyên định dạng dự án và sao lưu.
+- Kiểm tra tệp hỏng cùng dung lượng, phục hồi một phần, ngắt giữa lúc đối chiếu, thay đổi sau khi xem trước, nguồn chung nhiều dự án và đọc lại sau khi khởi động. Dữ liệu kiểm thử mô phỏng. Kết quả Windows gắn với commit trong Actions.
+
 ## Sprint 09 · Thư viện toàn kho, 24/12/2026
 
 - Thêm tìm tiếng Việt trên nháp và lịch sử xuất của kho đang mở. Tách đối chiếu mã bài, mã bản thu, tệp và tên. Mở đúng dự án, phiên bản, bản dựng hoặc lịch sử phát hành từng kênh.

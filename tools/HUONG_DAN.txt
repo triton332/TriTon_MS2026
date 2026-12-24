@@ -1,12 +1,14 @@
-TriTon Music Studio 2026 | S09 Preview | Windows x64
+TriTon Music Studio 2026 | S10 Preview | Windows x64
 
-CHUYỂN TỪ S06, S07 HOẶC S08
+CHUYỂN TỪ S06 ĐẾN S09
 
-Đóng bản cũ. Giải nén S09 sang thư mục chương trình mới. Chỉ mở một
-bản mỗi lần. S09 dùng kho đang chọn của S08, hoặc kho gốc nếu chưa
+Đóng bản cũ. Giải nén S10 sang thư mục chương trình mới. Chỉ mở một
+bản mỗi lần. S10 dùng kho đang chọn của S08 hoặc S09, hoặc kho gốc nếu chưa
 chuyển kho. Kho gốc nằm tại %LOCALAPPDATA%\TriTonStudioS06.
 Nên tạo tệp .tritonbak trước khi nhập nhiều tệp lần đầu, xem mục 36–42.
-Để quay lại S08, đóng S09 rồi mở S08. Các chỉnh sửa trong kho vẫn còn.
+Để quay lại S09, đóng S10 rồi sao chép riêng thư mục dữ liệu trước
+khi mở bản cũ. S09 có thể dọn tệp chưa dùng khi khởi động. Các chỉnh
+sửa trong kho vẫn còn khi chuyển phiên bản.
 Để so sánh với dữ liệu trước khi nhập, phục hồi bản sao vào kho riêng.
 Các đường dẫn ở mục 6, 17 và 29 mô tả kho gốc.
 
@@ -14,7 +16,7 @@ CHUYỂN TỪ S03, S04 HOẶC S05
 
 Mở được tệp .triton của cả ba bản. Kho nháp và lịch sử S03–S05 nằm
 riêng trên từng máy và từng bản. Nếu chỉ có nháp, mở bản cũ rồi nhấn
-Ctrl+S. Trong S09, lưu sang tên mới để giữ tệp gốc. S09 dùng TriTon/2 như
+Ctrl+S. Trong S10, lưu sang tên mới để giữ tệp gốc. S10 dùng TriTon/2 như
 S04 và S05. S03 không đọc được TriTon/2. Muốn lập lịch cho MP4 đã xuất
 trước đây, vào Phát hành > Thêm MP4. Thao tác này không nhập nháp cũ.
 
@@ -47,7 +49,7 @@ LƯU VÀ KHÔI PHỤC
    tệp .triton đã xuất.
 6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS06\Projects.
    Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
-   Dữ liệu không còn được tham chiếu được dọn khi mở lại ứng dụng.
+   S10 giữ các tệp chưa dùng khi mở lại. Xem mục 49–54 để kiểm tra.
    Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
    vẫn có thể khôi phục trong Dự án. Chỉ chạy một bản mỗi lần.
 
@@ -127,10 +129,9 @@ MỞ LẠI THIẾT KẾ TỪ VIDEO ĐÃ XUẤT
     không mã hóa. Không cần giữ MP4 cũ để mở bản sao. Dùng .triton để sao
     lưu hoặc mang một bản dựng sang máy khác. Tệp này không kèm lịch sử.
 21. Lịch sử > Chi tiết > Bỏ bản dựng cần xác nhận. MP4, dòng lịch sử và các
-    dự án đã mở vẫn còn. Chỉ dọn tệp cục bộ không còn nháp, bản dự phòng
-    hoặc bản dựng tham chiếu khi khởi động lại. Nguồn ban đầu của người
-    dùng không bị xóa. Nếu dữ liệu lưu trên máy bị mất hoặc sai, hãy dùng
-    bản sao .triton đã lưu ngoài ứng dụng.
+    dự án đã mở vẫn còn. Tệp cục bộ không còn tham chiếu hiện trong
+    Chưa dùng. S10 giữ cả tệp này và nguồn gốc của người dùng. Khi
+    nguồn bị mất hoặc sai, kiểm tra kho trước khi phục hồi từ bản sao.
 
 PHÁT HÀNH TRÊN YOUTUBE VÀ FACEBOOK
 
@@ -228,7 +229,7 @@ SAO LƯU VÀ PHỤC HỒI
     Tệp đã có được giữ nguyên, hãy chọn tên mới. Giữ thêm một bản trên
     ổ khác. Bản sao không mã hóa, có thể chứa âm thanh, hình, lời, ghi
     chú, URL và thông tin quyền. Chỉ chia sẻ khi có quyền và cần thiết.
-39. Trên máy đích mở S09. Vào Dự án > Sao lưu và phục hồi > Kiểm tra
+39. Trên máy đích mở S10. Vào Dự án > Sao lưu và phục hồi > Kiểm tra
     tệp. Đối chiếu ngày, kích thước, số nháp, bản dựng, bản ghi thống
     kê và tỷ lệ MP4 đi kèm. Chỉ mở nguồn tin cậy. Việc kiểm tra đối
     chiếu nội dung và mã SHA-256, không xác thực danh tính người gửi.
@@ -238,7 +239,7 @@ SAO LƯU VÀ PHỤC HỒI
     mở. Video đi kèm nằm trong Videos của kho mới, tên vật lý dùng mã
     tệp. Tiêu đề và tên cũ vẫn hiện trong lịch sử. Đường dẫn gốc trên
     máy cũ không được dùng để mở video.
-41. Mỗi lần phục hồi tạo một kho độc lập. S09 ghi nhớ kho đang mở khi
+41. Mỗi lần phục hồi tạo một kho độc lập. S10 ghi nhớ kho đang mở khi
     thoát. Muốn trở về kho gốc, vào Dự án > Sao lưu và phục hồi, tìm
     dòng Kho gốc và bấm Mở kho. Khi đổi kho, dự án đang mở được lưu
     nháp tại kho cũ. Thay đổi giữa các kho không tự đồng bộ. Để đưa
@@ -284,5 +285,47 @@ THƯ VIỆN TOÀN KHO
     trạng thái do người dùng ghi trong Phát hành. Nếu không còn nháp,
     chọn Mở bản sao khi đã giữ bản dựng. Video nhập rời thiếu mã bài
     chỉ xem được trong Phát hành. Ứng dụng không tự đăng lên mạng.
+
+KIỂM TRA SỨC KHỎE KHO
+
+49. Mở Dự án > Kiểm tra sức khỏe kho hoặc Toàn kho > Kiểm tra kho.
+    Thao tác đọc dữ liệu trên ổ đĩa của kho đang chọn, bao gồm nháp,
+    dự phòng, bản dựng đã giữ và các video có liên kết. Có thể hủy
+    trong lúc quét. Khi một nháp không mở được, vẫn có thể vào kiểm
+    tra từ Dự án. Nếu đang có thay đổi chưa lưu, giữ cửa sổ mở.
+50. Vào Dự án trong bảng kết quả để xem dung lượng nguồn đọc được
+    của từng nháp hiện tại. Mỗi tệp chỉ tính một lần trong dự án,
+    kể cả khi dùng cho nhiều bản thu. Phần dùng chung đã nằm trong
+    tổng của từng dự án. Không cộng các dòng để tính dung lượng kho.
+    Nguồn trong kho gồm âm thanh và ảnh đọc được trong Projects/media.
+    Video đã đọc gồm cả MP4 liên kết ngoài kho. Hai số này không gồm
+    tệp dữ liệu dự án, cơ sở dữ liệu, Recovery hoặc bản sao lưu rời.
+51. Chọn Cần xem > Chi tiết. Thiếu tệp hoặc Sai nội dung cần tìm lại
+    bản gốc. Chưa liên kết thường xuất hiện khi phục hồi không kèm
+    MP4. Thiếu mã gốc nghĩa là lượt xuất cũ chưa có SHA-256 để so
+    sánh. Nếu không đọc được tệp, kiểm tra ổ đĩa, quyền đọc hoặc
+    tải tệp về máy rồi quét lại. Tệp liên kết tượng trưng bị bỏ qua.
+52. Dùng Chọn tệp cho một dòng hoặc Tìm trong thư mục để đối chiếu
+    theo nhóm. Chọn thư mục cục bộ cụ thể, kể cả trên ổ vừa đổi tên.
+    Chương trình tìm trong thư mục con, bỏ qua thư mục ẩn bắt đầu
+    bằng dấu chấm. Hỗ trợ WAV, MP3, FLAC, OGG, PNG, JPG, JPEG, WebP,
+    MP4 và tệp nguồn đặt tên theo mã nội dung. Có thể đổi tên tệp.
+    Nội dung phải trùng từng byte. Mã hóa lại hoặc sửa thẻ có thể
+    làm tệp không khớp. Trước khi xác nhận, kiểm tra tên tệp, kích
+    thước, số nơi sử dụng và bỏ chọn mục chưa muốn sửa. Hủy để giữ
+    nguyên dữ liệu. Không rút ổ lúc đang phục hồi.
+53. Tệp âm thanh và ảnh đúng được chép vào kho một lần cho mọi nơi
+    sử dụng. Bản hỏng được giữ trong thư mục Recovery của kho hiện
+    tại. MP4 vẫn nằm ở vị trí Anh chọn. Ứng dụng cập nhật đường dẫn
+    trong Phát hành, giữ lịch sử xuất và duyệt. Lượt sửa thành công
+    được giữ nếu một tệp khác gặp lỗi. Quét lại để kiểm tra các mục
+    còn thiếu. Nếu không có tệp trùng, phục hồi bản sao .tritonbak
+    vào kho riêng hoặc mở dự án .triton đã lưu từ trước.
+54. Chưa dùng liệt kê tệp nguồn và MP4 do ứng dụng lưu trong Videos
+    không còn tham chiếu, không quét tệp cá nhân khác trên ổ đĩa.
+    Khi nháp hoặc dữ liệu lịch sử bị lỗi, chưa thể kết luận tệp nào
+    không dùng. S10 không tự xóa. Không sửa trực tiếp thư mục media.
+    Tệp chưa dùng và Recovery không đi theo .tritonbak. Muốn giữ cả
+    hai khi chuyển máy, lưu riêng một bản sao thư mục dữ liệu.
 
 source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.
