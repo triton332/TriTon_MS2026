@@ -82,7 +82,7 @@ function syncDesigner(){
     $('designerMedia').hidden=!['background','logo','cover'].includes(row.id)
     $('designerLyrics').hidden=row.id!=='caption'
     $('designerWave').hidden=row.id!=='visualizer'
-    $('designerMotionSelect').replaceChildren()
+    $('designerMotionSelect').textContent=''
     if(row.id==='logo'||row.id==='background'){
       const opts=row.id==='logo'?['Đứng yên','Nâng hạ','Mờ dần']:['Đứng yên','Tiến gần','Lùi xa','Trượt ngang']
       for(const name of opts) $('designerMotionSelect').add(new Option(name))
