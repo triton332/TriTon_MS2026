@@ -10,6 +10,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from .mv import Compositor, layer_names
+from .background import BackgroundReader, prepare, sequence_index
+from .composition import opacity
 
 SIZES = ((1280, 720), (1920, 1080), (2560, 1440), (3840, 2160))
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -56,7 +58,7 @@ def probe(path, cfg, frames):
         raise ValueError("Thông số MP4 sau khi xuất không khớp.")
 
 
-def encode(folder, dest, cfg, stop, progress):
+def encode(folder, dest, cfg, stop, progress, media_root=None):
     """Each bar height is measured by the same JS function as the live preview."""
     frames = validate(cfg)
     w, h = size_for(cfg)
@@ -70,6 +72,10 @@ def encode(folder, dest, cfg, stop, progress):
         if image.size != (w, h) and (cfg.get("aspect", 0) or image.size != (1440, 810)):
             raise ValueError("Kích thước nền không hợp lệ.")
         background = image.convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
+    seq = cfg.get("mv", {}).get("sequence")
+    if seq:
+        prepare(folder, media_root, seq, stop)
+    reader = BackgroundReader(folder, seq, (w,h), cfg["fps"]) if seq else None
     compositor = Compositor(folder, cfg, (w, h)) if "mv" in cfg else None
     ratio = w / 1440
     columns = [round((212 + i * 6.6) * ratio) for i in range(BARS)]
@@ -96,7 +102,12 @@ def encode(folder, dest, cfg, stop, progress):
                 for index, row in enumerate(heights):
                     if stop.is_set():
                         raise Cancelled
-                    frame = compositor.background(background, index) if compositor else background.copy()
+                    base = background
+                    if reader:
+                        layer = compositor.layers["layers"][0] if compositor and compositor.layers else None
+                        if layer is None or opacity(layer,index,cfg["fps"]):
+                            base = reader.get(sequence_index(index,cfg["fps"],layer["start"] if layer else 0))
+                    frame = compositor.background(base, index) if compositor else base.copy()
                     def draw_visualizer(target, alpha=1):
                         canvas = target if alpha == 1 else target.copy()
                         draw = ImageDraw.Draw(canvas)
@@ -129,6 +140,8 @@ def encode(folder, dest, cfg, stop, progress):
                     proc.stdin.close()
                 except BrokenPipeError:
                     pass
+                if reader:
+                    reader.close()
         if stop.is_set():
             raise Cancelled
         probe(stage, cfg, frames)

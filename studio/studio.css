@@ -1711,3 +1711,17 @@ main.advanced #stage:fullscreen{max-width:100%}
 .masterPeaks{position:absolute;width:100%;height:100%;opacity:.55;pointer-events:none}
 .audioClip .clipLabel{z-index:1;background:#344252b8;padding:1px 6px;border-radius:3px}
 main.advanced #editMV{border-color:var(--edge);color:var(--txt)}
+/* Sprint 12 source editor */
+#bgState{position:absolute;bottom:5px;left:5px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#e7eaf0;background:#101114ad;padding:4px 7px;border-radius:4px;pointer-events:none}
+#backgroundMedia,#designerBackground{width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;justify-content:flex-start}
+.bgEditor{display:grid;gap:12px}
+.bgIntro{display:grid;gap:8px;color:#b3bac4;font-size:12px}
+.bgIntro .row{flex-wrap:wrap}
+#bgDrop{border:1px dashed #5d686d;border-radius:7px;padding:12px;text-align:center;color:#b1d58a}
+#bgClips{display:grid;gap:8px;max-height:280px;overflow:auto}
+.bgClip{background:#20242b;border:1px solid #383e47;border-radius:7px;padding:10px;display:grid;gap:7px}
+.bgClip strong{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgClip small{color:#aeb6c1;font-size:11px}
+.bgOptions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bgOptions label{display:grid;gap:4px;font-size:12px;color:#b3bac4}
+.bgOptions input,.bgOptions select{width:100%;box-sizing:border-box;border:1px solid #454b54;background:#171b21;color:#eef2f6;border-radius:5px;padding:7px;color-scheme:dark}

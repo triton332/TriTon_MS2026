@@ -74,16 +74,19 @@ function newRecord(parent,audio,bytes) {
     master:!parent, title:parent?(parent.title===undefined?parent.n:parent.title):undefined,
     artist:parent?parent.artist:undefined, notes:'',
     channels:platforms.map(()=>({rights:0,state:0,url:''})),
-    design:parent?{...copyData(parent.design),cues:[]}:copyData({...design(),cues:[]}),
+    design:parent?{...copyData(parent.design),cues:[]}:newDesignForTrack(),
+    sequenceSizes:parent?{...parent.sequenceSizes}:{},
     settings:options(),media:parent?{...parent.media}:{}
   }
 }
 
-function fitsProject(ref,bytes) {
-  const sizes=new Map([[ref,bytes]])
+function newDesignForTrack(){const d=copyData({...design(),cues:[]});delete d.sequence;return d}
+function fitsProject(ref,bytes,extra={}) {
+  const sizes=new Map([[ref,bytes],...Object.entries(extra)])
   for(const t of projectTracks()) {
     sizes.set(t.audio,t.bytes)
     Object.values(t.media).forEach(obj=>sizes.set(obj.ref,obj.bytes))
+    for(const [id,n] of Object.entries(t.sequenceSizes||{})) sizes.set(id,n)
   }
   return [...sizes.values()].reduce((a,b)=>a+b,0)<=512*1024*1024
 }
@@ -91,7 +94,7 @@ function fitsProject(ref,bytes) {
 function manifest(real=projectTracks(),selected=tr(),name=projectName,at=pos) {
   if(!real.length) return null
   return {
-    format:'TriTon/2',name,selected:selected.id||real[0].id,
+    format:real.some(t=>t.design&&t.design.sequence)?'TriTon/3':'TriTon/2',name,selected:selected.id||real[0].id,
     millis:selected.buffer?Math.round(at*1000):0,
     tracks:real.map(t=>({
       id:t.id,song:t.song,master:t.master,label:t.label,filename:t.filename,
@@ -260,6 +263,7 @@ async function decodeImage(bytes) {
 async function restoreProject(packet) {
   const {doc,sizes}=packet, next=[], pictures=new Map()
   let duration=0
+  const verifiedBackgrounds=new Map()
   try {
     for(const rec of doc.tracks) {
       if($('loading')) $('loading').textContent='Đang đọc bản '+(next.length+1)+' / '+doc.tracks.length+' · '+rec.filename
@@ -282,7 +286,18 @@ async function restoreProject(packet) {
       }
       if(rec.design && rec.design.cues.some(c=>c[0]>Math.round(buffer.duration*1000)+10))
         throw Error('Phụ đề vượt thời lượng bản thu.')
-      next.push({...rec, design:rec.design||defaultDesign(),media,buffer,bytes:bytes.length,d:buffer.duration,t:rec.settings.theme,
+      const sequenceSizes={}
+      if(rec.design&&rec.design.sequence){
+        for(const clip of rec.design.sequence.clips){
+          if(!(sizes[clip.ref]>0)) throw Error('Thiếu nguồn nền.')
+          const k=clip.kind+clip.ref
+          if(!verifiedBackgrounds.has(k)) verifiedBackgrounds.set(k,await archive('backgroundInspect',{ref:clip.ref,kind:clip.kind}))
+          const info=verifiedBackgrounds.get(k)
+          if(clip.kind==='video'&&info.duration!==clip.duration)throw Error('Thời lượng video nền đã thay đổi.')
+          sequenceSizes[clip.ref]=sizes[clip.ref]
+        }
+      }
+      next.push({...rec,sequenceSizes, design:rec.design||defaultDesign(),media,buffer,bytes:bytes.length,d:buffer.duration,t:rec.settings.theme,
         n:rec.filename.replace(/\.[^.]+$/,'')||rec.filename,
         type:rec.filename.split('.').pop().toUpperCase().slice(0,8)})
     }
@@ -480,6 +495,7 @@ async function addPicture(key,f) {
     if(!fitsProject(ref,f.size)) throw Error('Dự án vượt 512 MB.')
     const old=tr().media[key]
     tr().media[key]={ref,bytes:f.size,img}
+    if(key==="background"){delete design().sequence;tr().sequenceSizes={}}
     if(old) freePictures({old})
     changed()
     list()
@@ -733,6 +749,7 @@ async function testProjects(good) {
   if(layerOpacity(layerById('title'),.099)!==0||layerOpacity(layerById('title'),.1)!==1||
      layerOpacity(layerById('title'),.6)!==0) throw Error('Preview timing')
   openDesigner(false)
+  await testVideoBackground()
   changed()
   if(!await flushDraft()) throw Error('MV draft failed')
   const savedDoc=manifest()

@@ -112,6 +112,8 @@ let backgroundAlphaPreview=1
 function paintBase(canvas,time,output=false) {
   const k=aspectNo(), H=heightsMV[k], scale=canvas.width/1440
   const a=canvas.getContext('2d'), m=tr().media||{}
+  if(design().sequence && !output){paintSequence(canvas,time);return}
+  if(!output){bgWanted=null;$('bgState').hidden=true}
   const base=m.background?m.background.img:output?landscape(theme,Math.max(canvas.width,k?2560:0)):scenes[theme]
   const [zoom,crop]=cameraAt(output?0:design().motion,time)
   a.setTransform(scale,0,0,scale,0,0)
@@ -188,6 +190,7 @@ function movieConfig(cfg) {
     cues:d.cues.map(c=>[c[0],!!c[1]])
   }
   if(d.composition) cfg.mv.composition=copyData(d.composition)
+  if(d.sequence) cfg.mv.sequence=copyData(d.sequence)
   cfg.record={id:tr().id,song:tr().song,audio:tr().audio,source:tr().filename,
     version:tr().label,project:projectName,preset:presets[d.preset].name,
     artist:tr().artist===undefined?'TriTon Studio':tr().artist}
@@ -276,6 +279,7 @@ function applyPreset(index) {
   const d=defaultDesign(index)
   d.cues=old.cues
   if(old.composition) d.composition=copyData(old.composition)
+  if(old.sequence) d.sequence=copyData(old.sequence)
   tr().design=d
   setTheme(p.theme)
   mode=p.mode

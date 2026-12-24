@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 12 · Background & Video, 24/12/2026
+
+- Chọn video nền MP4/MOV/WebM/MKV, trim, lặp hoặc giữ khung cuối, slideshow tối đa 12 ảnh có thời lượng/thứ tự riêng và độ tối. Preview nền FFmpeg/Pillow giảm mẫu; output đọc source đã xác minh, không lấy soundtrack video.
+- TriTon/3 mang ref SHA-256 của nguồn mới qua draft/.triton/snapshot/.tritonbak/kho sức khỏe. Dữ liệu S11 không có sequence vẫn dùng TriTon/2.
+- Giữ nhánh S11. Chưa hỗ trợ clip ảnh/video hỗn hợp, chuyển cảnh, crop chủ động, preview full fps hoặc benchmark MV dài.
+
 ## Sprint 11 · Advanced MV Designer, 24/12/2026
 
 - Thêm workspace nhiều lớp, chỉnh thời gian hiển thị, độ rõ, thứ tự, X/Y và kiểu chữ. Giữ Studio S10, master âm thanh và định dạng TriTon/2.

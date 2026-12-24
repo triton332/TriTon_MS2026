@@ -333,6 +333,7 @@ function musicBudget(rows,append) {
   for(const t of prior) {
     sizes.set(t.audio,t.bytes)
     for(const m of Object.values(t.media)) sizes.set(m.ref,m.bytes)
+    for(const [id,n] of Object.entries(t.sequenceSizes||{})) sizes.set(id,n)
   }
   for(const r of selected) sizes.set(r.audio,r.file.size)
   const seconds=selected.reduce((sum,r)=>sum+r.duration,append?projectLength():0)

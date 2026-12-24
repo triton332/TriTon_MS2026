@@ -9,6 +9,7 @@ from uuid import uuid4
 from zipfile import ZIP_STORED, ZipFile
 
 from .mv import validate_design
+from .background import validate_sequence
 
 CHUNK = 384 * 1024
 MAX_FILE = 120 * 1024 * 1024
@@ -29,7 +30,7 @@ def interval(value, lo, hi):
 
 
 def validate_project(doc):
-    check(type(doc) is dict and doc.get("format") in (FORMAT, "TriTon/2"))
+    check(type(doc) is dict and doc.get("format") in (FORMAT, "TriTon/2", "TriTon/3"))
     check(isinstance(doc.get("name"), str) and 0 < len(doc["name"].strip()) <= 100)
     tracks = doc.get("tracks")
     check(type(tracks) is list and 1 <= len(tracks) <= 64)
@@ -56,8 +57,11 @@ def validate_project(doc):
                                 fps=(24, 30, 60), amp=range(15, 101), res=range(4),
                                 rate=(4, 6, 12), aspect=range(3)).items():
             check(type(cfg.get(key)) is int and cfg[key] in values)
-        if doc["format"] == "TriTon/2":
+        if doc["format"] in ("TriTon/2", "TriTon/3"):
             validate_design(rec.get("design"))
+            if "sequence" in rec["design"]:
+                check(doc["format"] == "TriTon/3")
+                assets.update(validate_sequence(rec["design"]["sequence"]))
         else:
             check("design" not in rec)
         status = rec.get("channels")
@@ -233,7 +237,7 @@ class Library:
         check(Path(file).stat().st_size <= MAX_TOTAL + 2 * MAX_META)
         with ZipFile(file) as z, tempfile.TemporaryDirectory(dir=self.root) as tmp:
             entries = z.infolist()
-            check(1 < len(entries) <= 257 and len(entries) == len(set(z.namelist())))
+            check(1 < len(entries) <= 1025 and len(entries) == len(set(z.namelist())))
             check(all(e.compress_type == ZIP_STORED and not (e.flag_bits & 1)
                       and 0 < e.file_size == e.compress_size <= MAX_FILE for e in entries))
             check("project.json" in z.namelist() and z.getinfo("project.json").file_size <= MAX_META)

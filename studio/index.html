@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S11</b>
+<b id="version">S12</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -80,7 +80,7 @@
 <canvas id="art" width="1440" height="810">
 </canvas>
 <canvas id="visual" width="1440" height="810" aria-label="Xem trước thiết kế video">
-</canvas>
+</canvas><span id="bgState" hidden></span>
 </div>
 <div id="transport">
 <div id="clock" class="clock">01:12 <span> / 03:48</span>
@@ -136,6 +136,7 @@
 </div>
 <section>
 <div class="row spread"><div class="label">Hình nền</div><button class="outline compact" id="images" data-i="plus">Ảnh &amp; logo</button></div>
+<button class="outline" id="backgroundMedia">Video nền / Slideshow</button>
 <div id="themes" class="themes">
 </div>
 <div class="row spread">
@@ -196,6 +197,7 @@
       <label>Màu chữ<select id="designerInk"><option value="0">Kem</option><option value="1">Trắng</option><option value="2">Lục</option><option value="3">Vàng</option><option value="4">Tím</option><option value="5">Lam</option></select></label>
     </div>
     <div id="designerMotion" hidden><label>Chuyển động<select id="designerMotionSelect"></select></label></div>
+    <button id="designerBackground" class="outline" hidden>Video nền / Slideshow</button>
     <button id="designerMedia" class="outline" hidden>Ảnh &amp; logo</button>
     <button id="designerLyrics" class="outline" hidden>Chỉnh lời &amp; phụ đề</button>
     <button id="designerWave" class="outline" hidden>Thiết lập sóng nhạc</button>
@@ -372,6 +374,7 @@
 <div id="toast" role="status"></div>
 <script src="qrc:///qtwebchannel/qwebchannel.js">
 </script>
+<script src="background.js"></script>
 <script src="composition.js"></script>
 <script src="mv.js"></script>
 <script src="studio.js">

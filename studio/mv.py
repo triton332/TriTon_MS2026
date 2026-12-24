@@ -11,6 +11,7 @@ from PIL import Image
 
 from . import releases
 from .composition import validate_composition, opacity
+from .background import validate_sequence
 
 
 def require(flag):
@@ -36,6 +37,8 @@ def validate_design(design):
             for item, lo, hi in (("x", 0, 1000), ("y", 0, 1000), ("size", 14, 140),
                                  ("font", 0, 2), ("ink", 0, 5)):
                 require(integer(layer.get(item), lo, hi))
+    if "sequence" in design:
+        validate_sequence(design["sequence"])
     if "composition" in design:
         validate_composition(design["composition"])
     cues = design.get("cues")
@@ -57,6 +60,8 @@ def layer_names(config):
     require(integer(mv.get("logo"), 0, 2) and type(mv.get("hasLogo")) is bool)
     cues = mv.get("cues")
     require(type(cues) is list and len(cues) <= 1000 and integer(mv.get("top"), 0, 4096))
+    if "sequence" in mv:
+        validate_sequence(mv["sequence"])
     if "composition" in mv:
         validate_composition(mv["composition"])
         names = {"cover.png", "title.png", "artist.png"}

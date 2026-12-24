@@ -16,7 +16,7 @@ RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
 SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS11-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS12-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -44,7 +44,7 @@ from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
 from studio.projects import Library
-from studio import backup, music_library
+from studio import backup, music_library, background
 from studio.snapshots import capture, reopen
 from studio.health import Health
 from studio.exporter import Cancelled, encode, validate, size_for
@@ -57,15 +57,16 @@ from studio.report import write_report
 class Render(QThread):
     progress = pyqtSignal(int)
 
-    def __init__(self, folder, output, config):
+    def __init__(self, folder, output, config, media_root):
         super().__init__()
         self.args = (folder, output, config)
+        self.media_root = media_root
         self.stop = Event()
         self.error = self.digest = ""
 
     def run(self):
         try:
-            encode(*self.args, self.stop, self.progress.emit)
+            encode(*self.args, self.stop, self.progress.emit, self.media_root)
             try:
                 self.digest = fingerprint(self.args[1])
             except ValueError:
@@ -99,6 +100,7 @@ def safe_label(title):
 class ProjectBridge(QObject):
     completed = pyqtSignal(str)
     backupProgress = pyqtSignal(str, int)
+    backgroundReady = pyqtSignal(str)
 
     def __init__(self, window):
         super().__init__(window)
@@ -106,11 +108,46 @@ class ProjectBridge(QObject):
         self.space = backup.Workspaces(STATE)
         self.db = Library(self.space.root / "Projects")
         self.job = self.pending = self.checked = self.health = None
+        self.preview_job = None
         self.update_title()
+
+    @pyqtSlot(str)
+    def backgroundFrame(self, raw):
+        # A separate, bounded worker; it never holds the project archive signal.
+        key = ""
+        try:
+            if self.preview_job:
+                raise ValueError("Đang đọc khung hình.")
+            data = json.loads(raw)
+            key = data["key"]
+            seq = data["seq"]
+            background.validate_sequence(seq)
+            fps, index, aspect = data["fps"], data["index"], data["aspect"]
+            if type(key) is not str or len(key)>300 or fps not in (24,30,60) or not background.integer(index,0,108000) or not background.integer(aspect,0,2):
+                raise ValueError("Mốc xem trước không hợp lệ.")
+            n, local, _ = background.schedule(seq,index,fps)
+            clip = seq["clips"][n]
+            path = self.db.path(clip["ref"])
+            size = ((640,360),(360,450),(360,640))[aspect]
+            def operation():
+                result = background.make_preview(path,clip,local,fps,size,seq["shade"])
+                return base64.b64encode(result).decode()
+            self.preview_key = key
+            self.preview_job = ProjectIO(operation)
+            self.preview_job.finished.connect(self.preview_finished)
+            self.preview_job.start()
+        except Exception as exc:
+            self.backgroundReady.emit(json.dumps(dict(key=key,error=str(exc))))
+
+    def preview_finished(self):
+        job, self.preview_job = self.preview_job, None
+        job.deleteLater()
+        self.backgroundReady.emit(json.dumps(dict(key=self.preview_key,error=job.error,
+                                                  jpeg=job.result)))
 
     def update_title(self):
         suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
-        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 10" + suffix)
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 12" + suffix)
 
     @pyqtSlot()
     def cancelBackup(self):
@@ -157,7 +194,12 @@ class ProjectBridge(QObject):
             return self.space.listing()
         if action == "backupPassed" and SMOKE:
             (STATE / "passed.txt").write_text("MV + analytics + backup + clean restore + original", encoding="utf-8")
-            QTimer.singleShot(150, QApplication.instance().quit)
+            def quit_when_ready():
+                if self.preview_job:
+                    QTimer.singleShot(100, quit_when_ready)
+                else:
+                    QApplication.instance().quit()
+            QTimer.singleShot(150, quit_when_ready)
             return True
         if action == "releaseBoard":
             return Planner(self.space.root).board()
@@ -278,6 +320,42 @@ class ProjectBridge(QObject):
                     else:
                         def operation(notify, stop):
                             return health.apply(data["plan"], data["keys"], notify)
+            elif action == "backgroundInspect":
+                data = json.loads(payload)
+                ref, kind = data["ref"], data["kind"]
+                path = self.db.path(ref)
+                def operation():
+                    if background.file_hash(path) != ref:
+                        raise ValueError("Tệp nền đã thay đổi.")
+                    info = background.inspect(path,kind)
+                    if kind == "video":
+                        clip=dict(kind="video",ref=ref,name="video",duration=info["duration"],**{"in":0,"out":info["duration"]})
+                        background.make_preview(path,clip,0,30,(320,180),0)
+                    return info
+            elif action == "backgroundFixture" and SMOKE:
+                def operation():
+                    from PIL import Image
+                    with tempfile.TemporaryDirectory() as tmp:
+                        root = Path(tmp)
+                        video = root/"fixture.mp4"
+                        background.command_run(["ffmpeg","-nostdin","-v","error",
+                            "-f","lavfi","-i","color=c=0x600018:s=320x180:r=30:d=0.3",
+                            "-f","lavfi","-i","color=c=0x001860:s=320x180:r=30:d=0.5",
+                            "-filter_complex","[0:v][1:v]concat=n=2:v=1:a=0",
+                            "-an","-c:v","libx264","-pix_fmt","yuv420p","-threads","2",str(video)])
+                        images=[]
+                        for n,color in enumerate(("#604018","#185040")):
+                            path=root/f"slide-{n}.png"
+                            Image.new("RGB",(320,180),color).save(path)
+                            images.append(path)
+                        rows=[]
+                        for path in [video]+images:
+                            raw=path.read_bytes()
+                            ref=self.db.put(raw,True,True)
+                            kind="video" if path==video else "image"
+                            info=background.inspect(path,kind)
+                            rows.append(dict(ref=ref,kind=kind,name=path.name,**info))
+                        return rows
             elif action == "musicScan":
                 def operation():
                     return music_library.scan(self.db)
@@ -496,7 +574,7 @@ class Bridge(QObject):
     def finish(self):
         if self.worker or not self.temp or self.layers or any(self.remaining.values()):
             return False
-        self.worker = Render(self.folder, self.output, self.cfg)
+        self.worker = Render(self.folder, self.output, self.cfg, self.window.projects.db.assets)
         self.worker.progress.connect(self.progress.emit)
         self.worker.finished.connect(self.complete)
         self.worker.start()
@@ -603,7 +681,7 @@ class Studio(QWebEngineView):
         if self.ready_to_exit or SMOKE:
             return super().closeEvent(event)
         event.ignore()
-        if self.projects.job or self.bridge.worker or self.bridge.temp:
+        if self.projects.job or self.projects.preview_job or self.bridge.worker or self.bridge.temp:
             QMessageBox.information(self, "TriTon", "Hãy hủy hoặc chờ hoàn tất trước khi đóng.")
         elif not self.checking_exit:
             self.checking_exit = True
@@ -643,7 +721,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS11-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS12-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():
@@ -652,7 +730,7 @@ def main():
         return 1
     trace("Creating browser")
     window = Studio()
-    # S11 retains unreferenced media for review. Never discard it at startup.
+    # S12 retains unreferenced media for review. Never discard it at startup.
     trace("Showing window")
     window.show()
     if SMOKE:

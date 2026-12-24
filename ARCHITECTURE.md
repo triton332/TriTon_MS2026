@@ -1,5 +1,9 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## S12 · Background Sequence V1 (TriTon/3)
+
+`studio/background.py` kiểm tra sequence {version,clips,repeat,shade}; một clip video (ref, name, duration, in, out) hoặc 1–12 clip ảnh (ref, name, duration). Mỗi clip lấy số frame ceil(duration_ms × fps / 1000), bắt đầu ở frame ceil(layer.start × fps / 1000). End giữ cuối hoặc lặp; scale cover và crop tâm, độ tối blend. `ProjectBridge.backgroundFrame` dùng worker độc lập trả JPEG 640×360 hoặc portrait tương ứng; preview phát giảm mẫu ~5 fps, giữ frame trong cùng nguồn khi đợi decoder; seek dừng theo frame. Renderer `BackgroundReader` chạy decoder cục bộ đã whitelist demuxer/protocol, không audio, cache một frame, restart theo loop; copy và đối chiếu SHA-256 trước khi render. Cùng quy tắc thời gian JS/Python. TriTon/3 ngăn S11 bỏ qua ref của asset mới; snapshot/catalog/health/portable/backup đều nhận ref mới, dự án cũ dùng TriTon/2.
+
 ## S11 · Composition V1 (trên nền TriTon/2)
 
 `studio/composition.js` gồm model phiên bản 1 và controller timeline. `studio/composition.py` kiểm tra nghiêm schema cố định; `studio/mv.js` tạo PNG riêng cho bìa, tiêu đề, nghệ sĩ, logo, cue; `studio/mv.py` ghép theo thứ tự đáy → đỉnh, truyền visualizer từ exporter qua callback. `composition.layers`: id ổn định, enabled, opacity nguyên 0–100, start/end mili giây, end null = hết bài. Âm thanh master không nằm trong visual stack. Background cố định dưới cùng. Mỗi lớp một clip; clip mới/asset ID, keyframe, visualizer registry, cue editor và template sẽ cần schema mới, migration và kiểm tra preview/render/backup đồng bộ. Dữ liệu S10 không có composition tiếp tục dùng type.png và đường dựng cũ. Không trực tiếp đọc đường dẫn từ project.

@@ -1,5 +1,9 @@
 # Lộ trình phát triển
 
+## S12 · Background & Video
+
+Kế thừa S11 commit 245dfd57ce1caf0777b7ae4c84451592707727f8. S12 thêm nguồn video và slideshow, preview giảm mẫu; phần transition, mixed clip và animation keyframe thuộc S13 hoặc sau. Giữ nghiệm thu Windows vật lý và MV dài ở S18.
+
 ## Advanced MV Designer V2.0
 
 | Sprint | Phạm vi |

@@ -161,6 +161,15 @@ class Health:
                     info["names"].add(rec["filename"])
                 else:
                     info["names"].add(kind + " · " + (rec["title"] or rec["filename"]))
+            for clip in rec.get("design", {}).get("sequence", {}).get("clips", []):
+                ref = clip["ref"]
+                ids.add(ref)
+                info = self.refs.setdefault(ref, dict(roles=set(), uses=set(), projects=set(), names=set()))
+                info["roles"].add("Video nền" if clip["kind"]=="video" else "Ảnh nền slideshow")
+                info["uses"].add(name)
+                info["names"].add(clip["name"])
+                if current:
+                    info["projects"].add(key)
         if current:
             self.projects.append(dict(key=key, name=title, tracks=len(doc["tracks"]), refs=sorted(ids)))
 

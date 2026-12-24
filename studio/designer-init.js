@@ -1,1 +1,3 @@
 initDesigner()
+
+initBackground()

@@ -360,7 +360,7 @@ function drawBars(a,time) {
   a.restore()
 }
 function visual() {
-  if(design().motion || backgroundAlphaPreview!==(design().composition?layerOpacity(layerById('background'),pos):1)) paintBase($('art'),pos)
+  if(design().sequence || design().motion || backgroundAlphaPreview!==(design().composition?layerOpacity(layerById('background'),pos):1)) paintBase($('art'),pos)
   let a = $('visual').getContext('2d')
   a.clearRect(0, 0, 1440, a.canvas.height)
   if(design().composition) {
@@ -493,7 +493,8 @@ function settings() {
   setGroup('fps', [24, 30, 60].indexOf(fps));
   setGroup('modes', mode);
   setGroup('swatches', tint);
-  setGroup('themes', tr().media && tr().media.background ? -1 : theme)
+  setGroup('themes', design().sequence || tr().media && tr().media.background ? -1 : theme)
+  $('backgroundMedia').textContent=design().sequence?sequenceLabel(design().sequence):'Video nền / Slideshow'
   $('level').textContent = $('amp').value + '%';
   $('size').textContent = size();
   poster();
@@ -508,6 +509,7 @@ function syncExport() {
   $('profile').disabled = importing
   $('editLyrics').disabled = importing || !tr().buffer
   $('images').disabled = importing || !tr().buffer
+  $('backgroundMedia').disabled=importing||!tr().buffer
   $('images').title = tr().buffer ? 'Hình nền, logo, ảnh bìa' : 'Nhập âm thanh để thêm ảnh'
 }
 
@@ -828,6 +830,7 @@ group('themes', all('.theme'), i=>{
   if(tr().buffer) {
     const old=tr().media.background
     delete tr().media.background
+    delete design().sequence;tr().sequenceSizes={};resetBackgroundPreview()
     if(old) freePictures({old})
   }
   setTheme(i)
@@ -918,6 +921,7 @@ const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, cha
   native = channel.objects.studio
   native.historyError.connect(msg=>historyWarning=msg)
   window.projectApi=channel.objects.projects
+  projectApi.backgroundReady.connect(receiveBackground)
   native.progress.connect(p => updateProgress(p, 'Đang dựng video'))
   native.done.connect((ok, message) => {
     busy = false;
@@ -1045,7 +1049,7 @@ $('export').onclick = () => {
     'Tệp nguồn': tr().filename,
     'Phụ đề': design().cues.length+' mốc',
     'Hiển thị': mode ? 'Phổ tần' : 'Dạng sóng',
-    'Nền': tr().media.background?'Ảnh riêng':titles[theme],
+    'Nền': design().sequence?sequenceLabel(design().sequence):tr().media.background?'Ảnh riêng':titles[theme],
     'Tỷ lệ': $('aspect').value,
     'Độ phân giải': $('res').value,
     'Tốc độ khung hình': fps + ' fps',
@@ -1109,6 +1113,7 @@ async function testStudio() {
   if ($('export').disabled || tr() !== original) failures.push('Reselect failed')
   if (failures.length) throw Error(failures.join(', '))
   await testProjects(good)
+  await testSlidesBackground()
   seek(.5)
   if (pos !== .5) throw Error('Seek failed')
   mode = 1;

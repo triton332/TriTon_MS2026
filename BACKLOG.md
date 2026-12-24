@@ -1,5 +1,11 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 12
+
+- **P0 · S12** Video nền trim/loop/hold, slideshow ảnh, mức tối, preview, export và lưu ref nguồn trong TriTon/3. Chờ kiểm thử Windows vật lý.
+- **P1 · S13** Animation/keyframes/transitions và mở rộng loại clip nguồn hỗn hợp; nâng tốc preview.
+- **P1 · S14–S18** Visualizer, lyric, typography, templates, tích hợp render dài.
+
 ## Nhánh thử Sprint 11
 
 - **P0 · S11** Nền tảng composition: 7 lớp + master, track timing/alpha/order, kéo clip và chữ, inspector, live preview, lưu/xuất/khôi phục. Chờ nghiệm thu Windows vật lý.

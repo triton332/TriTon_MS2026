@@ -79,6 +79,8 @@ function syncDesigner(){
     $('designerDown').disabled=n<=1
     $('designerText').hidden=!textLayer(row.id)
     $('designerMotion').hidden=!['background','logo'].includes(row.id)
+    $('designerBackground').hidden=row.id!=='background'
+    $('designerBackground').textContent=design().sequence?sequenceLabel(design().sequence):'Video nền / Slideshow'
     $('designerMedia').hidden=!['background','logo','cover'].includes(row.id)
     $('designerLyrics').hidden=row.id!=='caption'
     $('designerWave').hidden=row.id!=='visualizer'
@@ -107,7 +109,7 @@ function drawClip(clip,row){
   clip.style.width=lim((Math.min(d,clipEnd(row))-row.start)/d*100,0,100)+'%'
   clip.classList.toggle('mutedClip',!row.enabled||row.opacity===0)
   clip.title=sec(row.start)+' – '+sec(clipEnd(row))+' s'
-  clip.querySelector('.clipLabel').textContent=layerInfo(row.id)[1]+(row.opacity===100?'':' · '+row.opacity+'%')
+  clip.querySelector('.clipLabel').textContent=(row.id==='background'&&design().sequence?sequenceLabel(design().sequence):layerInfo(row.id)[1])+(row.opacity===100?'':' · '+row.opacity+'%')
 }
 function renderDesignerTimeline(){
   const box=$('designerTracks'), d=timelineDuration()

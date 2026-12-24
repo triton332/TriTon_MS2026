@@ -123,7 +123,13 @@ def verify(folder):
             comp = track["design"]["composition"]
             layers = {r["id"]:r for r in comp["layers"]}
             check(layers["title"]["start"] == 100 and layers["title"]["end"] == 600 and layers["artist"]["opacity"] == 75, "Composition snapshot mismatch")
-            for ref in (track["audio"], track["cover"], track["logo"]):
+            seq=track["design"]["sequence"]
+            check(saved["format"]=="TriTon/3","Wrong new project format")
+            if row["aspect"]==0:
+                check(len(seq["clips"])==2 and not seq["repeat"],"Slideshow snapshot mismatch")
+            else:
+                check(len(seq["clips"])==1 and seq["repeat"] and seq["clips"][0]["in"]==100 and seq["clips"][0]["out"]==500,"Video snapshot mismatch")
+            for ref in (track["audio"], track["cover"], track["logo"], *(c["ref"] for c in seq["clips"])):
                 check(len(ref) == 64 and set(ref) <= set("0123456789abcdef"), "Bad reference")
                 source = folder / "Projects" / "media" / ref
                 check(hashlib.sha256(source.read_bytes()).hexdigest() == ref, "Missing retained source")
@@ -170,7 +176,7 @@ def verify(folder):
     check(len({r["id"] for r in rows}) == 1, "Multiple source IDs")
     with ZipFile(next(folder.glob("*.triton"))) as archive:
         doc = json.loads(archive.read("project.json"))
-        check(doc["format"] == "TriTon/2", "Unexpected project format")
+        check(doc["format"] == "TriTon/3", "Unexpected project format")
         selected = next(r for r in doc["tracks"] if r["id"] == doc["selected"])
         check(selected["id"] == rows[0]["id"], "History does not match project")
         check(selected["design"]["cues"] == [[200, "Kiểm thử có dấu"], [700, ""]], "LRC mismatch")
@@ -197,6 +203,16 @@ def verify(folder):
         ], timeout=45)
         title_pixels = (np.frombuffer(raw,dtype=np.uint8).reshape(30,32,width//2)>220).sum(axis=(1,2))
         check(min(title_pixels[3:18]) > max(np.r_[title_pixels[:3],title_pixels[18:]]) + 30, f"Title timing mismatch {title_pixels.tolist()}")
+        rgb = subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(file),"-an","-vf","crop=16:16:8:8","-pix_fmt","rgb24","-f","rawvideo","-"],timeout=45)
+        colors=np.frombuffer(rgb,dtype=np.uint8).reshape(30,-1,3).mean(axis=1)
+        if aspect:
+            red=colors[:,0]>colors[:,2]+20
+            expected=np.array([(i%12)<6 for i in range(30)])
+            check(np.array_equal(red,expected),f"Video trim/loop wrong {red.tolist()}")
+        else:
+            orange=colors[:,0]>colors[:,1]
+            check(np.array_equal(orange,np.array([i<12 for i in range(30)])),f"Slideshow hold wrong {orange.tolist()}")
+        print(f"S12 background frame sequence OK {width}x{height}")
         print(f"Advanced timeline MP4 title timing OK {width}x{height}, frames 3-17")
         print(f"Caption timing OK {width}x{height}, frames 6-20")
     print("One source, three history records, portable archive OK")
