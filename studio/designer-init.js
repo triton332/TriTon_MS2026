@@ -4,3 +4,5 @@ initBackground()
 initAnimation()
 
 initVisualizer()
+
+initLyricsEditor()

@@ -1,5 +1,12 @@
 # Kế hoạch kiểm thử v13.2
 
+## S15 · Lyrics Studio
+
+- Logic Node: 15 ca gồm TXT chưa mốc, LRC UTF-8/BOM/CRLF, metadata lặp/offset, blank cue, trùng/sai/vượt mốc, giới hạn, shift atomic, clamp marker, boundary preview, chia đều và empty.
+- Qt EXE self-test: nhập plain text, tap bằng playhead dừng, đổi thành blank, shift, từ chối shift quá bài/duplicate, undo, cancel, nhập UTF-8 LRC, preview dòng và blank, apply, mở lại draft. Kiểm thử kéo marker bằng Qt cục bộ; kiểm thử input ms, small viewport.
+- MP4 landscape cue 233/733 ms phải hiện frames 7–21 ở 30 fps; portrait giữ 200/700 ms, frames 6–20; snapshot, cue text và backup phải khớp. Giữ visualizer, animation, timeline, thư viện và hồ sơ xuất.
+- Kiểm tra thực tế còn mở: timing trong khi nghe bản thu thật, thiết bị âm thanh/độ trễ Windows vật lý, MV dài, 4K, khả năng đọc chữ dài và chuẩn bị text animation S16.
+
 ## S14 · Audio Visualizer
 
 - Schema: 16 kiểu, giới hạn trường, màu, nguồn, version, TriTon/5, snapshot/config không được lệch; giữ project cũ.

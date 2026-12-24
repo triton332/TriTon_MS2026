@@ -161,12 +161,17 @@ function renderDesignerTimeline(){
       if(k.time>d)continue
       const mark=document.createElement('button');mark.className='motionMark';mark.style.left='calc('+(k.time/d*100)+'% + '+(6-12*k.time/d)+'px)';mark.title='Keyframe '+sec(k.time)+' s';mark.setAttribute('aria-label',mark.title);mark.onclick=e=>{e.stopPropagation();seek(k.time/1000);designerSelect('background')};lane.append(mark)
     }
+    if(r.id==='caption') for(const [time,text] of design().cues){
+      if(time>d)continue
+      const mark=document.createElement('button');mark.className='lyricTrackMark'+(text?'':' blank');mark.style.left='calc('+(time/d*100)+'% + '+(4-8*time/d)+'px)';mark.title=sec(time)+' s · '+(text||'Ẩn lời');mark.setAttribute('aria-label',mark.title)
+      mark.onclick=e=>{e.stopPropagation();stop();seek(time/1000);designerSelect('caption')};lane.append(mark)
+    }
     wrap.append(name,lane);box.append(wrap)
   }
 }
 function designerPointer(e){
   if(!designerOpen||!tr().buffer||busy||importing||projectBusy||e.button!==0) return
-  if(e.target.closest('.motionMark'))return
+  if(e.target.closest('.motionMark,.lyricTrackMark'))return
   const lane=e.target.closest('.advLane')
   if(!lane) return
   const clip=e.target.closest('.advClip'), key=lane.dataset.id, rect=lane.getBoundingClientRect()

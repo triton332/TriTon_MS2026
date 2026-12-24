@@ -1,5 +1,9 @@
 # Lộ trình phát triển
 
+## S15 · Advanced Lyrics Editor
+
+Kế thừa S14 commit 8629a0e3a6ca282d35531c4e3cd5bc6b2a01269e. Editor dòng lời và mốc được tách draft, import, tap, kéo mốc, shift và undo. Giữ cue schema hiện có. Vẫn cần nghiệm thu bài thật và Windows vật lý. Tiếp theo S16 Typography và 20 text animation.
+
 ## S14 · Advanced Audio Visualizer
 
 Kế thừa S13 commit 8b88b51a12ab33c5bbbaf8f13fb09e892d2b0bc2. Registry 16 kiểu, nguồn đo và inspector, preview/native export dùng cùng dữ liệu, lưu TriTon/5. Một lớp visualizer mỗi bản thu; nghiệm thu bài thật/Windows vật lý và hiệu năng 4K dài còn ở S18. Tiếp theo S15 Lyric Editor (nhập, chỉnh sửa và đồng bộ).

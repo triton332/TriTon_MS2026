@@ -1,5 +1,12 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 15
+
+- **P0 · S15** Lyrics Studio: LRC/TXT, text paste, tap, vị trí waveform, chỉnh mốc, shift, undo, draft/Apply, cue markers và kiểm tra MP4. Chờ nghiệm thu bài thu thật và Windows vật lý.
+- **P1 · S16** Typography, hệ thống 20 animation chữ, preview/output parity.
+- **P1 · S17–S18** Templates/branding, benchmark 4K và MV dài; nghiệm thu đồng bộ lời theo nguồn đã cấp phép.
+- **P2** Zoom timeline lyric, đồng bộ từng từ/karaoke, căn giọng tự động, export LRC độc lập, nhiều lớp chữ.
+
 ## Nhánh thử Sprint 14
 
 - **P0 · S14** 16 kiểu hình học, 4 nhóm, inspector, preview, native export, TriTon/5 và hồi quy. Nghiệm thu Windows vật lý với bài thu được phép sử dụng còn mở.

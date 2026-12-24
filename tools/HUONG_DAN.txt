@@ -1,4 +1,17 @@
-TriTon Music Studio 2026 | S14 Preview | Windows x64
+TriTon Music Studio 2026 | S15 Preview | Windows x64
+
+LYRICS STUDIO — S15
+- Đóng S14, sao lưu .tritonbak trước khi dùng; không chạy đồng thời.
+- MV Designer > Lời bài hát > Lời & phụ đề. Nhập LRC/TXT UTF-8 hoặc Dán lời.
+  Văn bản chưa có mốc: chọn dòng, Phát, bấm Tap-to-Sync (hoặc T khi không
+  gõ văn bản); mốc lấy theo playhead, tự chọn dòng sau. Dừng/tua +/- 1s.
+- Bấm waveform để tua, kéo marker để chỉnh hoặc nhập giây .001. Thêm/xóa
+  dòng và mốc ẩn (dòng rỗng ẩn lời trước). Chia đều chỉ ước tính cho TXT.
+- Dịch ms toàn bộ/từ dòng chọn, Hoàn tác 50 thao tác. Không chấp nhận mốc
+  ngoài bài/trùng/đảo thứ tự. Hủy không đổi lời; Áp dụng mới lưu lời.
+- Preview editor chỉ hiện lời dòng hiện tại; MV chính sau Áp dụng. Marker
+  track lời bấm tua; kéo trong editor. Không đổi định dạng project S14.
+- Chưa tự nhận dạng giọng, karaoke từng từ, text animation và export LRC.
 
 AUDIO VISUALIZER — S14
 - Đóng S13, sao lưu .tritonbak trước khi thử. Có visualizer mới dùng TriTon/5,

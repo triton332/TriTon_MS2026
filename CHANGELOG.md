@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 15 · Advanced Lyrics Editor, 24/12/2026
+
+- Lyrics Studio nạp LRC/TXT hoặc dán lời, cue chưa gắn mốc, Tap-to-Sync theo master clock, preview dòng hiện tại/kế tiếp, waveform marker kéo được, chỉnh ms, thêm/xóa/mốc ẩn, dịch mốc và Undo 50 thao tác.
+- Bản nháp editor riêng, Apply kiểm tra thứ tự, thời lượng, trùng mốc; Cancel không đổi cue. Track caption có marker tua tới mốc. Không thay schema project/snapshot hay renderer cũ.
+- Kiểm thử logic JS, EXE và pixel MP4 với timing mới, giữ các bản dọc S14. Chưa nghiệm thu lyric theo bài thu thật hoặc Windows vật lý.
+
 ## Sprint 14 · Advanced Audio Visualizer, 24/12/2026
 
 - 16 hình học visualizer, thư viện 4 nhóm, mẫu trực quan và kiểm tra theo playhead, điều chỉnh nguồn đo, màu, kích thước, vị trí, độ nhạy, nét, alpha, glow.

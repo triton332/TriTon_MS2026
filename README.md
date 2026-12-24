@@ -1,6 +1,14 @@
-# TriTon Music Studio 2026 · Sprint 14
+# TriTon Music Studio 2026 · Sprint 15
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint14/audio-visualizer`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint15/lyrics-editor`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+
+## Lyrics Studio · S15
+
+Chọn MV Designer → Lời bài hát → Lời & phụ đề (hoặc Thiết kế → Lời & phụ đề). Nhập LRC/TXT UTF-8 tối đa 1 MB, hoặc Dán lời. LRC có mốc [mm:ss.xxx], offset mili giây, mốc lặp và mốc rỗng (ẩn lời); văn bản thuần tạo các dòng chưa gắn mốc. Mỗi bản thu tối đa 1.000 dòng, 300 ký tự/dòng, mốc tăng nghiêm ngặt trong thời lượng master. Thay nội dung hoặc thêm cuối; nút Hoàn tác tối đa 50 thay đổi trong phiên.
+
+Chọn dòng, phát bản thu, bấm Tap-to-Sync hoặc phím T khi không gõ văn bản: lấy mili giây tại playhead và chọn dòng tiếp theo. Có thể tạm dừng, tua ±1s, bấm vị trí waveform hoặc nút ↦ của dòng. Chỉnh số giây đến 0,001 giây, kéo marker (giới hạn giữa các mốc liền kề), xóa/thêm dòng và mốc ẩn. Chia đều chỉ khi mọi dòng chưa gắn mốc (ước tính, phải nghe lại). Dịch số mili giây toàn bộ hoặc từ dòng chọn; không áp dụng nếu vượt bài hoặc đảo/trùng mốc. Preview trong editor hiện dòng đang phát và dòng kế tiếp; preview MV chính sau Áp dụng. Marker trên track lời bấm để tua; kéo marker trong editor. Hủy hoặc đóng hộp thoại không ghi bản lời nháp; playhead có thể thay đổi.
+
+S15 dùng nguyên cue [ms,text] của S14, không tạo phiên bản project mới, S14 mở được dữ liệu đã áp dụng (trừ nếu có định dạng mới ở sprint sau). Lưu dự án, bản dựng và backup như cũ. Không có nhận dạng giọng hát, tự căn từng chữ, karaoke tô từ, nhiều dòng đồng thời, export LRC riêng hay text animation (S16). Preview chữ trong editor không phản ánh typography/render toàn khung. Mốc chính xác đến ms nhưng độ phân giải hiển thị phụ thuộc fps. Trước khi thử, sao lưu kho S14, giải nén riêng, không chạy đồng thời. Thử một đoạn ngắn với nguồn có quyền sử dụng.
 
 ## Audio Visualizer · S14
 

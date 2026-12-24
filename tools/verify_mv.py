@@ -119,7 +119,7 @@ def verify(folder):
             check(track["settings"]["aspect"] == row["aspect"], "Saved wrong batch aspect")
             check(not track["notes"] and track["channels"] == [
                 dict(rights=0, state=0, url="") for _ in range(2)], "Old approval or notes retained")
-            check(track["design"]["cues"] == [[200, "Kiểm thử có dấu"], [700, ""]], "Bad subtitle data")
+            check(track["design"]["cues"] == ([[233, "Kiểm thử có dấu"], [733, ""]] if row["aspect"]==0 else [[200, "Kiểm thử có dấu"], [700, ""]]), "Bad subtitle data")
             comp = track["design"]["composition"]
             layers = {r["id"]:r for r in comp["layers"]}
             check(layers["title"]["start"] == 100 and layers["title"]["end"] == 600 and layers["artist"]["opacity"] == 75, "Composition snapshot mismatch")
@@ -198,7 +198,8 @@ def verify(folder):
         ], timeout=45)
         pixels = np.frombuffer(raw, dtype=np.uint8).reshape(30, 72, width//2)
         lit = np.flatnonzero((pixels > 190).sum(axis=(1, 2)) > 120).tolist()
-        check(lit == list(range(6, 21)), f"Unexpected caption frames {lit}")
+        check(lit == list(range(7, 22) if aspect==0 else range(6, 21)), f"Unexpected caption frames {lit}")
+        if aspect==0: print("S15 Lyrics Editor shifted snapshot and MP4 caption frames 7-21 verified")
         # Title is absent before frame 3 and from frame 18; the central
         # title row has no other white layer. Inspect the actual encoded MP4.
         centre = round(height * (447 + ( [810,1800,2560][aspect] - 810)/2) / [810,1800,2560][aspect])

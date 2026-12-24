@@ -1,0 +1,25 @@
+// Standalone behavior regression using only text fixtures and timing numbers.
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert')
+const root=path.join(__dirname,'..','studio')
+const src=['mv.js','lyrics.js'].map(name=>fs.readFileSync(path.join(root,name),'utf8')).join('\n')
+vm.runInNewContext(src+`
+let count=0
+const equal=(actual,expected)=>assert.strictEqual(JSON.stringify(actual),JSON.stringify(expected))
+const test=(name,fn)=>{fn();count++;console.log('PASS '+name)}
+test('plain UTF-8 lines have no fabricated timestamps',()=>equal(lyricRows('\\uFEFF Dòng một\\r\\n\\r\\n Dòng hai ',2),[{time:null,text:'Dòng một'},{time:null,text:'Dòng hai'}]))
+test('LRC metadata repeated timestamps offset and blank cue',()=>equal(lyricRows('[ar:Test]\\n[offset:+20]\\n[00:00.2][00:00.4] A\\n[00:00.8]',1),[{time:220,text:'A'},{time:420,text:'A'},{time:820,text:''}]))
+test('LRC invalid stamp rejected',()=>assert.throws(()=>lyricRows('[00:60.0] X',1)))
+test('LRC duplicate rejected',()=>assert.throws(()=>lyricRows('[00:00.2] A\\n[00:00.2] B',1)))
+test('LRC beyond duration rejected',()=>assert.throws(()=>lyricRows('[00:02.0] A',1)))
+test('strict draft validation and blank cues',()=>equal(lyricValidate([{time:10,text:'A'},{time:20,text:''}],20),[[10,'A'],[20,'']]))
+test('untimed and out-of-order cues refused',()=>{assert.throws(()=>lyricValidate([{time:null,text:'A'}],99));assert.throws(()=>lyricValidate([{time:5,text:'A'},{time:4,text:'B'}],99))})
+test('line length newline and count limits',()=>{assert.throws(()=>lyricRows('a'.repeat(301),9));assert.throws(()=>lyricRows(Array(1001).fill('a').join('\\n'),9));assert.throws(()=>lyricValidate([{time:0,text:'a\\nb'}],100))})
+test('shift all and selected onward',()=>{const r=[{time:10,text:'A'},{time:20,text:''},{time:null,text:'B'}];equal(lyricShift(r,5,100),[{time:15,text:'A'},{time:25,text:''},{time:null,text:'B'}]);equal(lyricShift(r,5,100,1),[{time:10,text:'A'},{time:25,text:''},{time:null,text:'B'}]);assert.strictEqual(r[1].time,20)})
+test('shift is atomic on bounds or collision',()=>{const r=[{time:10,text:'A'},{time:20,text:'B'}];assert.throws(()=>lyricShift(r,-10,100,1));assert.throws(()=>lyricShift(r,100,100));assert.throws(()=>lyricShift(r,-11,100));equal(r,[{time:10,text:'A'},{time:20,text:'B'}])})
+test('marker clamp respects adjacent timed rows',()=>{const r=[{time:10},{time:null},{time:30},{time:40}];assert.strictEqual(lyricClamp(r,2,0,100),11);assert.strictEqual(lyricClamp(r,2,100,100),39)})
+test('no legal interval detected',()=>assert.throws(()=>lyricClamp([{time:10},{time:null},{time:11}],1,10,100)))
+test('draft preview uses absolute inclusive start and blank cue',()=>{const r=[{time:233,text:'A'},{time:733,text:''}];assert.strictEqual(lyricAt(r,232),-1);assert.strictEqual(lyricAt(r,233),0);assert.strictEqual(lyricAt(r,732),0);assert.strictEqual(lyricAt(r,733),1)})
+test('distribution deterministic and explicit',()=>equal(lyricDistribute([{time:null,text:'A'},{time:null,text:'B'}],1000),[{time:0,text:'A'},{time:500,text:'B'}]))
+test('empty draft accepted and maximum duration bounded',()=>{equal(lyricValidate([],100),[]);assert.strictEqual(lyricLimit(1801),1800000)})
+console.log('S15 lyric logic: '+count+' tests passed')
+`,{assert,console})
