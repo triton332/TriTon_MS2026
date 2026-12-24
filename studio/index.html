@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S13</b>
+<b id="version">S14</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -140,6 +140,8 @@
 <button class="outline" id="backgroundMedia">Video nền / Slideshow</button>
 <div id="themes" class="themes">
 </div>
+<button class="outline" id="visualizerLibrary">Thư viện 16 Visualizer</button>
+<div id="legacyWaveControls">
 <div class="row spread">
 <span style="font-size:13px">Màu sóng</span>
 <div class="row swatches" id="swatches">
@@ -150,6 +152,7 @@
 <span class="dim" id="level">65%</span>
 </div>
 </label>
+</div>
 </section>
 <section>
 <div class="label">Video đầu ra</div>
@@ -202,7 +205,7 @@
     <button id="designerBackground" class="outline" hidden>Video nền / Slideshow</button>
     <button id="designerMedia" class="outline" hidden>Ảnh &amp; logo</button>
     <button id="designerLyrics" class="outline" hidden>Chỉnh lời &amp; phụ đề</button>
-    <button id="designerWave" class="outline" hidden>Thiết lập sóng nhạc</button>
+    <button id="designerWave" class="outline" hidden>Audio Visualizer</button>
   </div>
   <div id="designerNotice" class="warning" role="status"></div>
 </section>
@@ -378,6 +381,7 @@
 </script>
 <script src="background.js"></script>
 <script src="animation.js"></script>
+<script src="visualizer.js"></script>
 <script src="composition.js"></script>
 <script src="mv.js"></script>
 <script src="studio.js">

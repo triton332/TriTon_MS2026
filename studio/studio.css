@@ -1736,3 +1736,23 @@ main.advanced #editMV{border-color:var(--edge);color:var(--txt)}
 .motionKey input,.motionKey select,.motionFields input,.motionFields select {width:100%;min-width:0;padding:7px 5px;box-sizing:border-box}
 .motionKey button {padding:6px;min-height:32px}
 .motionMark {position:absolute;top:50%;width:10px;height:10px;min-width:0;min-height:0;padding:0;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);background:#effce0;border:1px solid #35461f;z-index:5}
+
+/* S14 library — actual geometry thumbnails, compact responsive inspector. */
+.vizEditor{display:grid;gap:10px;min-width:0}
+.vizTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.vizTabs button{padding:8px 6px;font-size:12px!important;white-space:normal}
+.vizTabs button[aria-pressed=true]{color:var(--hi);border-color:var(--hi);background:#333e2a}
+.vizCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.vizCards .vizCard{padding:4px;min-width:0;background:#20252e;border:1px solid #394250;border-radius:8px;display:grid;gap:5px;text-align:left;color:#c4ccd8;font-size:11px!important;white-space:normal}
+.vizCard[aria-pressed=true]{border-color:var(--hi);box-shadow:0 0 0 1px var(--hi);color:var(--hi)}
+.vizCard canvas{display:block;width:100%;height:auto;border-radius:4px}
+.vizCard span{padding:2px 3px;line-height:1.25}
+.vizPreview{border:1px solid #394250;padding:9px;border-radius:9px;background:#20252e}
+.vizPreview strong{font-size:12px}
+.vizPreview canvas{display:block;width:100%;height:auto;border-radius:6px;margin-top:6px}
+.vizFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vizFields label{display:grid;min-width:0;gap:4px;font-size:11px;color:#b9c1ce}
+.vizFields input,.vizFields select{width:100%;min-width:0;box-sizing:border-box;padding:6px;font-size:12px}
+.vizFields input[type=color]{height:32px;padding:2px}
+.vizCheck input{justify-self:start;width:auto}
+@media(max-width:560px){.vizFields{grid-template-columns:repeat(2,minmax(0,1fr))}.vizCards{grid-template-columns:repeat(2,minmax(0,1fr))}}

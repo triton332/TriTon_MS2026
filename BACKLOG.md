@@ -1,5 +1,12 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 14
+
+- **P0 · S14** 16 kiểu hình học, 4 nhóm, inspector, preview, native export, TriTon/5 và hồi quy. Nghiệm thu Windows vật lý với bài thu được phép sử dụng còn mở.
+- **P1 · S15** Lyric editor, import LRC, tap sync, sửa hàng loạt và preview theo thời gian.
+- **P1 · S16–18** Typography/20 text animations, template, benchmark dài và 4K, đo đồng bộ, kiểm tra stereo/tần số với nguồn thực, tối ưu visualizer và cache FFT.
+- **P2** Nhiều lớp visualizer, beat detection, smoothing, glow nâng cao/GPU.
+
 ## Nhánh thử Sprint 13
 
 - **P0 · S13** Keyframe nền Zoom/Pan X/Y, 3 nội suy, 4 preset, marker, fade từng lớp, dip đen/trắng cho slideshow, TriTon/4 và hồi quy.

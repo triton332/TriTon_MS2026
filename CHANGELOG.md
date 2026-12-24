@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 14 · Advanced Audio Visualizer, 24/12/2026
+
+- 16 hình học visualizer, thư viện 4 nhóm, mẫu trực quan và kiểm tra theo playhead, điều chỉnh nguồn đo, màu, kích thước, vị trí, độ nhạy, nét, alpha, glow.
+- Waveform lấy peak và Spectrum FFT độc lập từng kênh, cùng 154 mức đo cho preview và native export; giữ renderer cũ khi không có visualizer.
+- TriTon/5, kiểm tra schema, snapshot, draft, backup và restore; nhánh S13 giữ nguyên. Chưa nghiệm thu Windows vật lý, bài nhạc thật và MV dài 4K.
+
 ## Sprint 13 · Motion & Animation, 24/12/2026
 
 - Editor keyframe nền Zoom/Pan X/Y, 4 mẫu, 3 kiểu nội suy, marker thời gian; opacity fade đầu/cuối mọi lớp hình, dip đen/trắng slideshow.

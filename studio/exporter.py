@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 from .mv import Compositor, layer_names
 from .background import BackgroundReader, prepare, sequence_index
 from .composition import opacity
+from .visualizer import draw as draw_advanced_visualizer
 
 SIZES = ((1280, 720), (1920, 1080), (2560, 1440), (3840, 2160))
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -109,6 +110,10 @@ def encode(folder, dest, cfg, stop, progress, media_root=None):
                             base = reader.get(sequence_index(index,cfg["fps"],layer["start"] if layer else 0))
                     frame = compositor.background(base, index) if compositor else base.copy()
                     def draw_visualizer(target, alpha=1):
+                        advanced=cfg.get("mv",{}).get("visualizer")
+                        if advanced is not None:
+                            draw_advanced_visualizer(target,advanced,row,alpha)
+                            return
                         canvas = target if alpha == 1 else target.copy()
                         draw = ImageDraw.Draw(canvas)
                         for x, level in zip(columns, row):

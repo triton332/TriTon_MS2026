@@ -13,6 +13,7 @@ from . import releases
 from .composition import validate_composition, opacity
 from .background import validate_sequence
 from .animation import validate_animation, camera_pose, layer_alpha, dip_amount
+from .visualizer import validate_visualizer
 
 
 def require(flag):
@@ -45,6 +46,9 @@ def validate_design(design):
     if "animation" in design:
         require("composition" in design)
         validate_animation(design["animation"])
+    if "visualizer" in design:
+        require("composition" in design)
+        validate_visualizer(design["visualizer"])
     cues = design.get("cues")
     require(type(cues) is list and len(cues) <= 1000)
     previous = -1
@@ -64,6 +68,9 @@ def layer_names(config):
     require(integer(mv.get("logo"), 0, 2) and type(mv.get("hasLogo")) is bool)
     cues = mv.get("cues")
     require(type(cues) is list and len(cues) <= 1000 and integer(mv.get("top"), 0, 4096))
+    if "visualizer" in mv:
+        require("composition" in mv)
+        validate_visualizer(mv["visualizer"])
     if "animation" in mv:
         require("composition" in mv)
         validate_animation(mv["animation"])

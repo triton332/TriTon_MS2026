@@ -1,5 +1,9 @@
 # Lộ trình phát triển
 
+## S14 · Advanced Audio Visualizer
+
+Kế thừa S13 commit 8b88b51a12ab33c5bbbaf8f13fb09e892d2b0bc2. Registry 16 kiểu, nguồn đo và inspector, preview/native export dùng cùng dữ liệu, lưu TriTon/5. Một lớp visualizer mỗi bản thu; nghiệm thu bài thật/Windows vật lý và hiệu năng 4K dài còn ở S18. Tiếp theo S15 Lyric Editor (nhập, chỉnh sửa và đồng bộ).
+
 ## S13 · Motion & Animation
 
 Kế thừa S12 commit 3facc35bdcd345431858a6b48b0fd54ca6e9e8ed. Animation V1 thêm 32 keyframe nền, 4 preset, 3 easing, fade lớp và dip đen/trắng ảnh; lưu TriTon/4. Crossfade thật, keyframe toàn lớp, curve tuỳ chỉnh, nhiều clip và GPU còn mở. Tiếp theo S14 visualizer.

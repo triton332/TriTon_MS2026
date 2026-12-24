@@ -1,4 +1,15 @@
-TriTon Music Studio 2026 | S13 Preview | Windows x64
+TriTon Music Studio 2026 | S14 Preview | Windows x64
+
+AUDIO VISUALIZER — S14
+- Đóng S13, sao lưu .tritonbak trước khi thử. Có visualizer mới dùng TriTon/5,
+  S13 không mở được; quay lại bằng backup trước S14 trong kho riêng.
+- MV Designer > Sóng nhạc > Audio Visualizer, chọn 1 trong 16 kiểu theo 4 nhóm.
+  Chọn nguồn Waveform hoặc Spectrum, màu, gradient, X/Y, kích thước, độ nhạy,
+  biên độ, glow, độ rõ và nét. Đổi kiểu sẽ đặt lại tham số theo preset.
+- Xem mẫu là minh họa hình, Xem tại playhead dùng nguồn thu thật. Hộp thoại
+  xem cận cảnh, xem X/Y trên MV sau Áp dụng. Fade/timing ở timeline.
+- Dùng sóng cũ để bỏ cấu hình mới. Một visualizer cho mỗi bản thu.
+  Chưa nhận dạng beat/GPU. Viền và nội suy có thể khác nhẹ giữa preview/render.
 
 MOTION & ANIMATION — S13
 - Đóng S12, giữ backup .tritonbak ngoài kho trước khi thử. Animation lưu

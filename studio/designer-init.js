@@ -2,3 +2,5 @@ initDesigner()
 
 initBackground()
 initAnimation()
+
+initVisualizer()

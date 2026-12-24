@@ -30,7 +30,7 @@ def interval(value, lo, hi):
 
 
 def validate_project(doc):
-    check(type(doc) is dict and doc.get("format") in (FORMAT, "TriTon/2", "TriTon/3", "TriTon/4"))
+    check(type(doc) is dict and doc.get("format") in (FORMAT, "TriTon/2", "TriTon/3", "TriTon/4", "TriTon/5"))
     check(isinstance(doc.get("name"), str) and 0 < len(doc["name"].strip()) <= 100)
     tracks = doc.get("tracks")
     check(type(tracks) is list and 1 <= len(tracks) <= 64)
@@ -57,12 +57,14 @@ def validate_project(doc):
                                 fps=(24, 30, 60), amp=range(15, 101), res=range(4),
                                 rate=(4, 6, 12), aspect=range(3)).items():
             check(type(cfg.get(key)) is int and cfg[key] in values)
-        if doc["format"] in ("TriTon/2", "TriTon/3", "TriTon/4"):
+        if doc["format"] in ("TriTon/2", "TriTon/3", "TriTon/4", "TriTon/5"):
             validate_design(rec.get("design"))
+            if "visualizer" in rec["design"]:
+                check(doc["format"] == "TriTon/5")
             if "animation" in rec["design"]:
-                check(doc["format"] == "TriTon/4")
+                check(doc["format"] in ("TriTon/4", "TriTon/5"))
             if "sequence" in rec["design"]:
-                check(doc["format"] in ("TriTon/3", "TriTon/4"))
+                check(doc["format"] in ("TriTon/3", "TriTon/4", "TriTon/5"))
                 assets.update(validate_sequence(rec["design"]["sequence"]))
         else:
             check("design" not in rec)

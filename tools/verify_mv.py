@@ -124,9 +124,11 @@ def verify(folder):
             layers = {r["id"]:r for r in comp["layers"]}
             check(layers["title"]["start"] == 100 and layers["title"]["end"] == 600 and layers["artist"]["opacity"] == 75, "Composition snapshot mismatch")
             seq=track["design"]["sequence"]
-            check(saved["format"]==("TriTon/4" if row["aspect"]==0 else "TriTon/3"),"Wrong new project format")
+            check(saved["format"]==("TriTon/5" if row["aspect"]==0 else "TriTon/3"),"Wrong new project format")
             if row["aspect"]==0:
                 check(len(seq["clips"])==2 and not seq["repeat"],"Slideshow snapshot mismatch")
+                viz=track["design"]["visualizer"]
+                check(viz["style"]=="bass" and viz["source"]=="spectrum" and viz["primary"]=="#ff00ff" and viz["x"]==20 and viz["y"]==22 and viz["size"]==34 and viz["stroke"]==8 and viz["glow"]==0,"Visualizer snapshot mismatch")
                 anim=track["design"]["animation"]
                 check(anim["camera"]==[dict(time=0,zoom=100,x=50,y=50,ease="smooth"),dict(time=1000,zoom=125,x=50,y=50,ease="smooth")],"Camera snapshot mismatch")
                 check(anim["transition"]==dict(kind="black",ms=200) and anim["fades"]==dict(artist={"in":300,"out":200}),"Animation snapshot mismatch")
@@ -218,6 +220,11 @@ def verify(folder):
             check(colors[11].max()<12 and colors[12].max()<12 and colors[9].max()>colors[10].max()>colors[11].max() and colors[12].max()<colors[13].max()<colors[14].max(),"S13 dip timing")
             check(colors[15,1]>colors[29,1]+25,"S13 zoom does not move the image stripe")
             print("S13 animation snapshot, zoom stripe motion and MP4 dip frames 11/12 verified")
+            raw=subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(file),"-an","-vf","crop=260:260:126:28","-pix_fmt","rgb24","-f","rawvideo","-"],timeout=45)
+            pixels=np.frombuffer(raw,dtype=np.uint8).reshape(30,-1,3)
+            magenta=(pixels[:,:,0]>165)&(pixels[:,:,1]<105)&(pixels[:,:,2]>165)
+            check(np.all(magenta.sum(axis=1)>80),"S14 Bass Pulse not present in every frame")
+            print("S14 Bass Pulse snapshot and MP4 pixels verified")
         print(f"S12 background frame sequence OK {width}x{height}")
         print(f"Advanced timeline MP4 title timing OK {width}x{height}, frames 3-17")
         print(f"Caption timing OK {width}x{height}, frames 6-20")

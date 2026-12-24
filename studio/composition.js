@@ -85,6 +85,7 @@ function syncDesigner(){
     $('designerMedia').hidden=!['background','logo','cover'].includes(row.id)
     $('designerLyrics').hidden=row.id!=='caption'
     $('designerWave').hidden=row.id!=='visualizer'
+    $('designerWave').textContent=design().visualizer?vizRegistry.find(r=>r[0]===design().visualizer.style)[1]:'Audio Visualizer'
     $('designerMotionSelect').textContent=''
     $('designerMotionSelect').disabled=false
     if(row.id==='logo'||row.id==='background'){

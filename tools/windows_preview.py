@@ -16,7 +16,7 @@ RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
 SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS13-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS14-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -147,7 +147,7 @@ class ProjectBridge(QObject):
 
     def update_title(self):
         suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
-        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 13" + suffix)
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 14" + suffix)
 
     @pyqtSlot()
     def cancelBackup(self):
@@ -724,7 +724,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS13-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS14-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():

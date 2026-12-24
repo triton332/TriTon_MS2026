@@ -1,6 +1,12 @@
-# TriTon Music Studio 2026 · Sprint 13
+# TriTon Music Studio 2026 · Sprint 14
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint13/motion-animation`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint14/audio-visualizer`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+
+## Audio Visualizer · S14
+
+Trong MV Designer, chọn track Sóng nhạc → Audio Visualizer (hoặc Audio Visualizer trong Thiết lập). 16 kiểu chia 4 nhóm Classic & Elegant, Modern & Digital, Cinematic & Artistic, EDM & Dance. Chọn kiểu và nguồn Waveform (biên độ) hoặc Spectrum (tần số), hai màu/gradient, kích thước, biên độ hình, X/Y, độ nhạy, độ dày, độ rõ, ánh sáng viền. Chọn kiểu khác đặt lại tham số theo preset. Thumbnails và Xem mẫu là dữ liệu hình minh họa, không phải nhạc. Xem tại playhead đo bản thu đã nạp; preview trong hộp thoại là cận cảnh giữa khung, vị trí thật xem trong MV sau Áp dụng. Nút Dùng sóng cũ trả về renderer trước S14. Chỉnh thời gian và Fade ở timeline.
+
+Có visualizer mới lưu TriTon/5; các định dạng 1–4 cũ vẫn đọc được. S13 không mở TriTon/5; sao lưu trước S14, thử thư mục riêng, không chạy đồng thời. Quay lại S13 bằng backup trước S14 trong kho riêng. Mỗi bản thu có một lớp visualizer; không tạo nhạc, chưa nhận dạng beat, không GPU. Glow mô phỏng viền sáng; canvas và Pillow có thể khác nhẹ về viền/chống răng cưa, cùng hình học và dữ liệu đo. Kích thước và X/Y theo phần trăm khung; biên độ áp dụng tùy hình, thiết lập lớn gần biên có thể bị cắt. Thử xuất một đoạn ngắn trước MV dài.
 
 ## Chạy bản thử từ mã nguồn
 

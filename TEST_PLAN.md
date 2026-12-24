@@ -1,5 +1,12 @@
 # Kế hoạch kiểm thử v13.2
 
+## S14 · Audio Visualizer
+
+- Schema: 16 kiểu, giới hạn trường, màu, nguồn, version, TriTon/5, snapshot/config không được lệch; giữ project cũ.
+- Geometry: 16 kiểu render pixel khác nhau, phản ứng với vector mức đo số so với 0, kiểm vị trí/màu/alpha và 3 tỷ lệ; đối chiếu cùng lệnh hình học JS/Python. Mẫu hình không phải bản thu.
+- GUI: duyệt bốn nhóm, đổi từng kiểu, kiểm nguồn đo trên PCM im lặng, đổi Bass Pulse màu/vị trí/kích thước, mở lại bản nháp, xuất landscape TriTon/5. Kiểm pixel ring trên 30 frame MP4, hai tỷ lệ portrait giữ thiết kế S12; giữ dip/stripe S13, title, cue và codec. Phục hồi backup trong profile sạch không có kho gốc.
+- Cần nghiệm thu tiếp bằng bài thu được cấp phép, stereo đối pha, các thể loại, MV 4–5 phút, 4K, tốc độ và sai khác canvas/Pillow trên Windows vật lý.
+
 ## S13 · Animation
 
 - Xác minh schema và từ chối TriTon/2 hoặc /3 chứa animation; giữ project S12 cũ.

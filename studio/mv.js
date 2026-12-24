@@ -192,6 +192,7 @@ function movieConfig(cfg) {
   if(d.composition) cfg.mv.composition=copyData(d.composition)
   if(d.sequence) cfg.mv.sequence=copyData(d.sequence)
   if(d.animation) cfg.mv.animation=copyData(d.animation)
+  if(d.visualizer) cfg.mv.visualizer=copyData(d.visualizer)
   cfg.record={id:tr().id,song:tr().song,audio:tr().audio,source:tr().filename,
     version:tr().label,project:projectName,preset:presets[d.preset].name,
     artist:tr().artist===undefined?'TriTon Studio':tr().artist}
@@ -282,6 +283,7 @@ function applyPreset(index) {
   if(old.composition) d.composition=copyData(old.composition)
   if(old.sequence) d.sequence=copyData(old.sequence)
   if(old.animation) d.animation=copyData(old.animation)
+  if(old.visualizer) d.visualizer=copyData(old.visualizer)
   tr().design=d
   setTheme(p.theme)
   mode=p.mode

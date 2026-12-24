@@ -349,7 +349,28 @@ function measure(t) {
   return levels
 }
 
+// Raw normalized measurements for S14, no aesthetic taper/amplification.
+function measureAdvanced(t,v) {
+  const buf=tr().buffer,levels=new Uint8Array(154)
+  if(!buf)return levels
+  const a=buf.getChannelData(0),b=buf.numberOfChannels===2?buf.getChannelData(1):a
+  const sr=buf.sampleRate,at=Math.floor(t*sr),width=sr*.8/154
+  if(v.source==='spectrum'){
+    // Analyze each channel independently so opposite phases cannot cancel.
+    let f=spectrum(a,a,at,sr)
+    for(let i=0;i<154;i++)levels[i]=Math.round(f(i)*255)
+    if(b!==a){f=spectrum(b,b,at,sr);for(let i=0;i<154;i++)levels[i]=Math.max(levels[i],Math.round(f(i)*255))}
+  } else for(let i=0;i<154;i++){
+    const start=Math.max(0,at+Math.floor((i-77)*width)),end=Math.min(a.length,at+Math.floor((i-76)*width))
+    let peak=0
+    for(let j=start;j<end;j++)peak=Math.max(peak,Math.abs(a[j]),Math.abs(b[j]))
+    levels[i]=Math.round(Math.min(1,peak)*255)
+  }
+  return levels
+}
 function drawBars(a,time) {
+  const v=design().visualizer
+  if(v){drawAdvancedVisualizer(a,v,measureAdvanced(time,v),a.canvas.height);return}
   a.save(); a.translate(0,(a.canvas.height-810)/2)
   a.fillStyle = colors[tint]
   measure(time).forEach((h, i) => {
@@ -491,10 +512,15 @@ function paintControls() {
 function settings() {
   paintControls()
   setGroup('fps', [24, 30, 60].indexOf(fps));
-  setGroup('modes', mode);
+  const activeViz=design().visualizer
+  setGroup('modes', activeViz?(activeViz.source==='spectrum'?1:0):mode);
+  for(const b of all('#modes button')){b.disabled=!!activeViz;b.title=activeViz?'Chọn nguồn đo trong Audio Visualizer':' '}
   setGroup('swatches', tint);
   setGroup('themes', design().sequence || tr().media && tr().media.background ? -1 : theme)
   $('backgroundMedia').textContent=design().sequence?sequenceLabel(design().sequence):'Video nền / Slideshow'
+  const v=design().visualizer
+  $('visualizerLibrary').textContent=v?'Visualizer · '+vizRegistry.find(r=>r[0]===v.style)[1]:'Thư viện 16 Visualizer'
+  $('legacyWaveControls').hidden=!!v
   $('level').textContent = $('amp').value + '%';
   $('size').textContent = size();
   poster();
@@ -511,6 +537,7 @@ function syncExport() {
   $('images').disabled = importing || !tr().buffer
   $('backgroundMedia').disabled=importing||!tr().buffer
   $('backgroundAnimation').disabled=importing||!tr().buffer
+  $('visualizerLibrary').disabled=importing||!tr().buffer
   $('images').title = tr().buffer ? 'Hình nền, logo, ảnh bìa' : 'Nhập âm thanh để thêm ảnh'
 }
 
@@ -1028,7 +1055,7 @@ async function exportVideo(keep=!!($('keepBuild') && $('keepBuild').checked)) {
     for (let base = 0; base < frames; base += 80) {
       const n = Math.min(80, frames - base),
         pack = new Uint8Array(n * 154)
-      for (let i = 0; i < n; i++) pack.set(measure((base + i) / fps), i * 154)
+      for (let i = 0; i < n; i++) pack.set(cfg.mv.visualizer?measureAdvanced((base+i)/fps,cfg.mv.visualizer):measure((base+i)/fps), i * 154)
       await writeChunk('heights.bin', pack)
       updateProgress(Math.round((base + n) * 100 / frames), 'Đang phân tích hình ảnh')
     }
@@ -1116,6 +1143,7 @@ async function testStudio() {
   await testProjects(good)
   await testSlidesBackground()
   await testAnimation()
+  await testVisualizer()
   seek(.5)
   if (pos !== .5) throw Error('Seek failed')
   mode = 1;

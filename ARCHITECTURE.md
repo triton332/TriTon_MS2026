@@ -1,5 +1,9 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## S14 · Visualizer V1 (TriTon/5)
+
+`studio/visualizer.js` và `visualizer.py` dùng registry 16 style, geometry trên khung rộng chuẩn 1440. `measureAdvanced` đo 154 mức uint8: peak tuyệt đối lớn nhất của 2 kênh trong cửa sổ 0,8s hoặc FFT Hann 2048 điểm, dải log, lấy max giữa hai kênh để tránh triệt tiêu pha; đo tại từng frame. Sensitivity áp dụng khi dựng hình. Exporter nhận heights.bin theo frame đã đo từ UI, dựng primitive line/poly/circle bằng Pillow qua callback composition; canvas vẽ cùng geometry. Gradient nội suy theo primitive; glow là lớp viền alpha, không Gaussian. Alpha riêng nhân với opacity/fade lớp; vị trí và kích thước theo tỉ lệ khung. Đường cũ giữ nguyên nếu không có visualizer. TriTon/5 bắt buộc khi có visualizer; validator giới hạn kiểu/nguồn, màu hex, tham số nguyên trong miền, schema chặt; snapshot so sánh thiết kế với config. Không thêm asset ref, không đổi master. Chỉ một lớp visualizer mỗi bản thu. Chưa có beat detection, smoothing theo thời gian hoặc GPU.
+
 ## S13 · Animation V1 (TriTon/4)
 
 `studio/animation.py` và `animation.js` định nghĩa schema {version,camera,fades,transition}, không chứa đường dẫn hay ref mới. Key tuyệt đối mili giây, zoom/x/y nguyên, nội suy theo easing của key trước; dùng thời điểm output frame (index × 1000/fps). Crop affine giữ khung phủ đầy, theo X/Y phần crop dư; không ảnh hưởng text. Fade từng lớp = opacity × min(progress in, progress out, 1), giới hạn bởi clip và thời lượng master. Dip trên hai phía đường cắt ảnh, mỗi phía tối đa nửa số frame clip, không dip ở đầu bài hoặc ảnh cuối giữ nguyên. Không thay đổi schedule S12. Preview giữ proxy S12; chỉ lấy mẫu video, áp dụng biến đổi và dip trên canvas. Renderer áp dụng biến đổi native trên nguồn đã xác minh rồi ghép lớp. TriTon/4 chặn S12 mở thiết kế mới; snapshot kiểm tra animation trùng với config export, backup/catalog dùng validator chung.
