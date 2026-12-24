@@ -1,4 +1,15 @@
-TriTon Music Studio 2026 | S12 Preview | Windows x64
+TriTon Music Studio 2026 | S13 Preview | Windows x64
+
+MOTION & ANIMATION — S13
+- Đóng S12, giữ backup .tritonbak ngoài kho trước khi thử. Animation lưu
+  TriTon/4, S12 không mở được; quay lại bằng backup trước S13 vào kho riêng.
+- MV Designer > Hình nền > Animation, chọn mẫu hoặc thêm keyframe tại playhead.
+  Chỉnh giây tăng dần, Zoom 100–200%, X/Y điểm crop, Linear/Smooth/Hold.
+  Áp dụng, bấm dấu kim cương timeline để tua; tối đa 32 keyframe.
+- Chọn bất kỳ lớp hình để chỉnh Fade In/Out, 0–30s. Với slideshow từ 2 ảnh,
+  chọn cắt trực tiếp hoặc Dip to black/white, 0,1–5s. Master audio không đổi.
+- Không crossfade chồng hai ảnh, chưa keyframe lớp khác ngoài nền/curve Bézier.
+  Preview video vẫn giảm mẫu theo S12; thử render ngắn trước MV dài.
 
 BACKGROUND & VIDEO — S12
 - Đóng S11, sao lưu .tritonbak và giữ bản .triton riêng. S12 dùng kho S11.
@@ -15,7 +26,7 @@ BACKGROUND & VIDEO — S12
   Khi dừng, tua để xem frame. Xuất video ở fps đã chọn. Cần FFmpeg/FFprobe.
 - Về nền tĩnh để dùng lại nền trước. Click mẫu nền hoặc chọn ảnh nền tĩnh
   cũng chuyển khỏi sequence. Chưa trộn nhiều video/ảnh trên một track,
-  chưa có chuyển cảnh hoặc crop tùy ý. Giới hạn dự án 512 MB / 30 phút.
+  S13 thêm dip và Zoom/Pan; chưa crossfade thật hoặc crop không giới hạn. Giới hạn dự án 512 MB / 30 phút.
 
 
 MV DESIGNER - S11

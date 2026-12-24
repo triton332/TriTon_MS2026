@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 13 · Motion & Animation, 24/12/2026
+
+- Editor keyframe nền Zoom/Pan X/Y, 4 mẫu, 3 kiểu nội suy, marker thời gian; opacity fade đầu/cuối mọi lớp hình, dip đen/trắng slideshow.
+- Cùng frame-domain preview/render; thêm TriTon/4, validator, snapshot; giữ TriTon/2 và /3.
+- Hồi quy và kiểm tra kết quả MP4 bằng pixel; Windows vật lý, crossfade và render MV dài chưa nghiệm thu. Nhánh S12 giữ nguyên.
+
 ## Sprint 12 · Background & Video, 24/12/2026
 
 - Chọn video nền MP4/MOV/WebM/MKV, trim, lặp hoặc giữ khung cuối, slideshow tối đa 12 ảnh có thời lượng/thứ tự riêng và độ tối. Preview nền FFmpeg/Pillow giảm mẫu; output đọc source đã xác minh, không lấy soundtrack video.

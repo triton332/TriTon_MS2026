@@ -1,6 +1,6 @@
-# TriTon Music Studio 2026 · Sprint 12
+# TriTon Music Studio 2026 · Sprint 13
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint12/background-video`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint13/motion-animation`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
 
 ## Chạy bản thử từ mã nguồn
 
@@ -18,19 +18,27 @@ $py = ".\.venv\Scripts\python.exe"
 - **Hồ sơ & bản thu** quản lý phiên bản, bản chính và tình trạng quyền, duyệt, đăng trên YouTube và Facebook. Đây là ghi nhận thủ công.
 - **Ảnh & logo** và tỷ lệ 16:9, 4:5, 9:16 áp dụng cho bản đang chọn. **Xuất loạt** dựng tuần tự, có thể hủy và xem kết quả từng bản.
 
+## Motion & Animation · S13
+
+Trong MV Designer, chọn Hình nền rồi **Animation · Keyframe / Fade / Chuyển cảnh** (hoặc nút Animation nền ở Thiết lập). Có 4 mẫu: Cinematic push in, Slow pull out, Pan trái → phải, Pan dưới → trên. Tua playhead trước khi mở để thêm keyframe tại mốc đó; chỉnh giây, Zoom 100–200%, X/Y vị trí vùng cắt 0–100% và Linear, Smooth hoặc Hold (áp dụng từ key hiện tại đến key sau). Tối đa 32 mốc, thứ tự tăng dần, mốc tuyệt đối theo bài nhạc. Bấm Áp dụng rồi chọn dấu kim cương trên timeline để xem. Keyframe thay thế preset chuyển động nền cũ; xóa keyframe để dùng lại preset.
+
+Mỗi lớp hình có Fade In/Out 0–30 giây tính từ đầu/cuối lớp, giữ opacity gốc; khi chồng lấn dùng bao nhỏ hơn. Chuyển cảnh slideshow cắt trực tiếp, Dip to black hoặc Dip to white (0,1–5 giây tổng danh nghĩa; mỗi phía tối đa nửa clip). Không đổi thời lượng ảnh hoặc audio master. Có thể xóa animation riêng từng lớp. Chưa có crossfade chồng ảnh, tuỳ chỉnh curve Bézier, xoay, keyframe các lớp ngoài nền hay nhiều clip video.
+
+Có animation lưu TriTon/4; TriTon/2 và /3 cũ vẫn đọc được. **S12 không mở TriTon/4.** Sao lưu toàn kho trước khi thử, giải nén thư mục riêng, không chạy đồng thời các bản. Khi quay lại S12 dùng backup giữ trước S13 và phục hồi vào kho riêng.
+
 ## Background & Video · S12
 
 Chọn **Video nền / Slideshow** trong Thiết lập hoặc chọn track Hình nền trong MV Designer. Chọn một video (MP4/MOV dạng ftyp, WebM/MKV) tối đa 120 MB, hoặc tối đa 12 ảnh PNG/JPEG/WebP tĩnh, 10 MB/ảnh. Kéo thả nguồn vào vùng nhận tệp. Video có điểm vào/ra theo giây, tối thiểu 0,1 giây; ảnh có thời lượng và nút lên/xuống. Chọn lặp đoạn hoặc giữ khung cuối, độ tối nền 0–75%, rồi bấm Áp dụng. Chọn Về nền tĩnh để quay về nguồn cũ. Click mẫu nền hoặc nhập ảnh nền tĩnh cũng sẽ chuyển khỏi chế độ S12.
 
-Nền giữ nguyên thời lượng bài nhạc, bắt đầu ở mốc bắt đầu của lớp nền; nguồn âm thanh từ video nền bị loại bỏ hoàn toàn. Khung được crop giữa, giữ tỷ lệ; preview dùng ảnh JPEG từ FFmpeg/Pillow ở kích thước giảm và khoảng 5 khung/giây khi phát, tua khi dừng theo frame đầu ra. Xuất sử dụng nguồn gốc, decoder FFmpeg theo fps xuất, không dùng preview proxy. Hình ảnh có thể khác nhẹ vì nội suy và lấy mẫu; chưa hỗ trợ chuyển cảnh giữa clip, ghép video với slideshow, chỉnh crop riêng hoặc tăng tốc GPU.
+Nền giữ nguyên thời lượng bài nhạc, bắt đầu ở mốc bắt đầu của lớp nền; nguồn âm thanh từ video nền bị loại bỏ hoàn toàn. Khung được crop giữa, giữ tỷ lệ; preview dùng ảnh JPEG từ FFmpeg/Pillow ở kích thước giảm và khoảng 5 khung/giây khi phát, tua khi dừng theo frame đầu ra. Xuất sử dụng nguồn gốc, decoder FFmpeg theo fps xuất, không dùng preview proxy. Hình ảnh có thể khác nhẹ vì nội suy và lấy mẫu; S13 có dip cho slideshow và crop bằng Zoom/Pan; chưa ghép video với slideshow hoặc tăng tốc GPU.
 
-Dữ liệu có sequence dùng TriTon/3; dự án chỉ dùng thiết kế cũ vẫn lưu TriTon/2. **Không mở TriTon/3 bằng S11.** Trước khi nâng cấp, tạo .tritonbak bằng S11 và giữ ngoài kho. S12 giữ nguyên file nguồn theo SHA-256 và bao gồm chúng trong .triton/bản dựng/sao lưu, health scan. Tối đa 512 MB toàn dự án và 30 phút; các nguồn chưa dùng được giữ nguyên như S10.
+Dữ liệu có sequence dùng TriTon/3 nếu không có animation; dự án chỉ dùng thiết kế cũ vẫn lưu TriTon/2. **Không mở TriTon/3 bằng S11.** Trước khi nâng cấp, tạo .tritonbak bằng S11 và giữ ngoài kho. S12 giữ nguyên file nguồn theo SHA-256 và bao gồm chúng trong .triton/bản dựng/sao lưu, health scan. Tối đa 512 MB toàn dự án và 30 phút; các nguồn chưa dùng được giữ nguyên như S10.
 
 ## MV Designer V2.0 · nền tảng S11
 
 Mở một bản thu, chọn **MV Designer** cạnh tỷ lệ khung. Timeline có 7 lớp hình và track master âm thanh. Chọn tên lớp hoặc clip; kéo hai mép để chỉnh thời gian, kéo thân để di chuyển, dùng inspector để đặt mốc chính xác đến mili giây, ẩn/hiện, chỉnh độ rõ và đổi thứ tự các lớp hình trên nền. Nhấp vùng trống hoặc track master để định vị. Chữ có X/Y, cỡ, phông, màu độc lập theo tỷ lệ; có thể kéo chữ trực tiếp trong khung. Mốc kết thúc trống nghĩa là đến hết bài. **Xong** trở về Studio cũ; **Thiết kế** giữ các preset S10.
 
-Thời gian, độ rõ và thứ tự lớp dùng chung các tỷ lệ. Mỗi lớp hiện chỉ có một clip; nền nằm dưới cùng, âm thanh không bị cắt/mix, các vị trí ảnh bìa/logo cố định như S10. LRC cũ vẫn dùng được. Video nền và slideshow được thêm ở S12; compositing tuỳ ý, keyframe, thư viện visualizer và text animation còn trong S13–S18. Không có AI tạo âm nhạc/video trong S11.
+Thời gian, độ rõ và thứ tự lớp dùng chung các tỷ lệ. Mỗi lớp hiện chỉ có một clip; nền nằm dưới cùng, âm thanh không bị cắt/mix, các vị trí ảnh bìa/logo cố định như S10. LRC cũ vẫn dùng được. Video nền và slideshow được thêm ở S12; compositing tuỳ ý, thư viện visualizer và text animation còn trong các sprint tiếp theo. Không có AI tạo âm nhạc/video trong S11.
 
 Nháp, .triton và bản dựng giữ thiết kế mở rộng. Trước khi thử S11, sao lưu kho S10 bằng .tritonbak và lưu dự án riêng. S10 có thể đọc tệp TriTon/2 nhưng sẽ bỏ qua hiệu ứng timeline S11; không dùng S10 để xuất lại dự án đã dựng trên S11. Giữ nhánh S10 nguyên trạng.
 
@@ -89,7 +97,7 @@ Kho gốc của S06 đến S11 nằm tại `%LOCALAPPDATA%\TriTonStudioS06`. B�
 
 ## Kiểm tra và khôi phục
 
-[Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Hồ sơ riêng TriTonStudioS12-test kiểm tra số liệu, Excel, sao lưu, phục hồi và chuyển kho. Quy trình mở lại EXE trong hồ sơ trống thứ hai với duy nhất tệp sao lưu sau khi đổi tên kho nguồn. EXE kiểm tra truy vấn tiếng Việt, mở lịch sử duyệt, hủy nhập, từ chối tệp thay đổi và ghi bốn bản thu theo hai mã bài. Bài thử sức khỏe kho tạo một nguồn thiếu, một nguồn hỏng cùng kích thước và một MP4 đổi vị trí. Kiểm tra hủy, từ chối tệp sai và phục hồi qua thư mục mới. Không đưa dữ liệu thử vào gói tải xuống.
+[Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Hồ sơ riêng TriTonStudioS13-test kiểm tra số liệu, Excel, sao lưu, phục hồi và chuyển kho. Quy trình mở lại EXE trong hồ sơ trống thứ hai với duy nhất tệp sao lưu sau khi đổi tên kho nguồn. EXE kiểm tra truy vấn tiếng Việt, mở lịch sử duyệt, hủy nhập, từ chối tệp thay đổi và ghi bốn bản thu theo hai mã bài. Bài thử sức khỏe kho tạo một nguồn thiếu, một nguồn hỏng cùng kích thước và một MP4 đổi vị trí. Kiểm tra hủy, từ chối tệp sai và phục hồi qua thư mục mới. Không đưa dữ liệu thử vào gói tải xuống.
 
 [Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S09](https://github.com/triton332/TriTon_MS2026/tree/acfc764f429a06428e0f02d2804e17e8503dd860), đóng S11 và sao chép riêng thư mục dữ liệu nếu muốn giữ các tệp chưa dùng. S09 có thể dọn tệp không còn tham chiếu khi khởi động. Hai bản dùng chung dữ liệu. Muốn xem trạng thái trước khi sửa, phục hồi bản sao trước đó vào kho riêng.
 

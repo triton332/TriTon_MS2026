@@ -115,13 +115,13 @@ function paintBase(canvas,time,output=false) {
   if(design().sequence && !output){paintSequence(canvas,time);return}
   if(!output){bgWanted=null;$('bgState').hidden=true}
   const base=m.background?m.background.img:output?landscape(theme,Math.max(canvas.width,k?2560:0)):scenes[theme]
-  const [zoom,crop]=cameraAt(output?0:design().motion,time)
+  const [zoom,crop,cropY]=output?[1,.5,.5]:animatedCamera(time)
   a.setTransform(scale,0,0,scale,0,0)
   a.clearRect(0,0,1440,H)
   a.fillStyle='#101114'
   a.fillRect(0,0,1440,H)
   a.save()
-  a.translate(-(zoom-1)*1440*crop,-(zoom-1)*H/2)
+  a.translate(-(zoom-1)*1440*crop,-(zoom-1)*H*cropY)
   a.scale(zoom,zoom)
   if(k && !m.background && design().preset) {
     const cropBox=sceneCrop(H,!!m.cover), ratio=base.width/1440
@@ -191,6 +191,7 @@ function movieConfig(cfg) {
   }
   if(d.composition) cfg.mv.composition=copyData(d.composition)
   if(d.sequence) cfg.mv.sequence=copyData(d.sequence)
+  if(d.animation) cfg.mv.animation=copyData(d.animation)
   cfg.record={id:tr().id,song:tr().song,audio:tr().audio,source:tr().filename,
     version:tr().label,project:projectName,preset:presets[d.preset].name,
     artist:tr().artist===undefined?'TriTon Studio':tr().artist}
@@ -280,6 +281,7 @@ function applyPreset(index) {
   d.cues=old.cues
   if(old.composition) d.composition=copyData(old.composition)
   if(old.sequence) d.sequence=copyData(old.sequence)
+  if(old.animation) d.animation=copyData(old.animation)
   tr().design=d
   setTheme(p.theme)
   mode=p.mode

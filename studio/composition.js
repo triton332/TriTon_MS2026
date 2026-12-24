@@ -10,7 +10,7 @@ const layerInfo=key=>layerDefs.find(x=>x[0]===key)
 const defaultComposition=()=>({version:1,layers:layerDefs.map(([id])=>({id,enabled:true,start:0,end:null,opacity:100}))})
 const composition=()=>design().composition||defaultComposition()
 const layerById=key=>composition().layers.find(x=>x.id===key)
-const layerOpacity=(row,time)=>row.enabled && time*1000>=row.start && (row.end===null||time*1000<row.end)?row.opacity/100:0
+const layerOpacity=(row,time)=>animatedOpacity(row,time)
 const textLayer=key=>['title','artist','caption'].includes(key)
 let designerOpen=false, designerSelected='title', timelineDrag=null
 const timelineDuration=()=>Math.min(1800000,Math.max(1,Math.ceil(dur()*1000)))
@@ -80,6 +80,7 @@ function syncDesigner(){
     $('designerText').hidden=!textLayer(row.id)
     $('designerMotion').hidden=!['background','logo'].includes(row.id)
     $('designerBackground').hidden=row.id!=='background'
+    $('designerAnimation').textContent='Animation · '+(row.id==='background'?'Keyframe / Fade / Chuyển cảnh':'Fade In / Out')
     $('designerBackground').textContent=design().sequence?sequenceLabel(design().sequence):'Video nền / Slideshow'
     $('designerMedia').hidden=!['background','logo','cover'].includes(row.id)
     $('designerLyrics').hidden=row.id!=='caption'
@@ -150,11 +151,17 @@ function renderDesignerTimeline(){
       clip.prepend(waveform)
     }else drawClip(clip,r)
     clip.dataset.id=r.id
-    lane.append(clip);wrap.append(name,lane);box.append(wrap)
+    lane.append(clip)
+    if(r.id==='background'&&design().animation) for(const k of design().animation.camera){
+      if(k.time>d)continue
+      const mark=document.createElement('button');mark.className='motionMark';mark.style.left=(k.time/d*100)+'%';mark.title='Keyframe '+sec(k.time)+' s';mark.setAttribute('aria-label',mark.title);mark.onclick=e=>{e.stopPropagation();seek(k.time/1000);designerSelect('background')};lane.append(mark)
+    }
+    wrap.append(name,lane);box.append(wrap)
   }
 }
 function designerPointer(e){
   if(!designerOpen||!tr().buffer||busy||importing||projectBusy||e.button!==0) return
+  if(e.target.closest('.motionMark'))return
   const lane=e.target.closest('.advLane')
   if(!lane) return
   const clip=e.target.closest('.advClip'), key=lane.dataset.id, rect=lane.getBoundingClientRect()

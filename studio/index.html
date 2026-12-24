@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S12</b>
+<b id="version">S13</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -136,6 +136,7 @@
 </div>
 <section>
 <div class="row spread"><div class="label">Hình nền</div><button class="outline compact" id="images" data-i="plus">Ảnh &amp; logo</button></div>
+<button class="outline" id="backgroundAnimation">Animation nền</button>
 <button class="outline" id="backgroundMedia">Video nền / Slideshow</button>
 <div id="themes" class="themes">
 </div>
@@ -197,6 +198,7 @@
       <label>Màu chữ<select id="designerInk"><option value="0">Kem</option><option value="1">Trắng</option><option value="2">Lục</option><option value="3">Vàng</option><option value="4">Tím</option><option value="5">Lam</option></select></label>
     </div>
     <div id="designerMotion" hidden><label>Chuyển động<select id="designerMotionSelect"></select></label></div>
+    <button id="designerAnimation" class="outline">Animation</button>
     <button id="designerBackground" class="outline" hidden>Video nền / Slideshow</button>
     <button id="designerMedia" class="outline" hidden>Ảnh &amp; logo</button>
     <button id="designerLyrics" class="outline" hidden>Chỉnh lời &amp; phụ đề</button>
@@ -375,6 +377,7 @@
 <script src="qrc:///qtwebchannel/qwebchannel.js">
 </script>
 <script src="background.js"></script>
+<script src="animation.js"></script>
 <script src="composition.js"></script>
 <script src="mv.js"></script>
 <script src="studio.js">

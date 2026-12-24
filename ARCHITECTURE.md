@@ -1,5 +1,9 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## S13 · Animation V1 (TriTon/4)
+
+`studio/animation.py` và `animation.js` định nghĩa schema {version,camera,fades,transition}, không chứa đường dẫn hay ref mới. Key tuyệt đối mili giây, zoom/x/y nguyên, nội suy theo easing của key trước; dùng thời điểm output frame (index × 1000/fps). Crop affine giữ khung phủ đầy, theo X/Y phần crop dư; không ảnh hưởng text. Fade từng lớp = opacity × min(progress in, progress out, 1), giới hạn bởi clip và thời lượng master. Dip trên hai phía đường cắt ảnh, mỗi phía tối đa nửa số frame clip, không dip ở đầu bài hoặc ảnh cuối giữ nguyên. Không thay đổi schedule S12. Preview giữ proxy S12; chỉ lấy mẫu video, áp dụng biến đổi và dip trên canvas. Renderer áp dụng biến đổi native trên nguồn đã xác minh rồi ghép lớp. TriTon/4 chặn S12 mở thiết kế mới; snapshot kiểm tra animation trùng với config export, backup/catalog dùng validator chung.
+
 ## S12 · Background Sequence V1 (TriTon/3)
 
 `studio/background.py` kiểm tra sequence {version,clips,repeat,shade}; một clip video (ref, name, duration, in, out) hoặc 1–12 clip ảnh (ref, name, duration). Mỗi clip lấy số frame ceil(duration_ms × fps / 1000), bắt đầu ở frame ceil(layer.start × fps / 1000). End giữ cuối hoặc lặp; scale cover và crop tâm, độ tối blend. `ProjectBridge.backgroundFrame` dùng worker độc lập trả JPEG 640×360 hoặc portrait tương ứng; preview phát giảm mẫu ~5 fps, giữ frame trong cùng nguồn khi đợi decoder; seek dừng theo frame. Renderer `BackgroundReader` chạy decoder cục bộ đã whitelist demuxer/protocol, không audio, cache một frame, restart theo loop; copy và đối chiếu SHA-256 trước khi render. Cùng quy tắc thời gian JS/Python. TriTon/3 ngăn S11 bỏ qua ref của asset mới; snapshot/catalog/health/portable/backup đều nhận ref mới, dự án cũ dùng TriTon/2.

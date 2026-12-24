@@ -1,5 +1,9 @@
 # Lộ trình phát triển
 
+## S13 · Motion & Animation
+
+Kế thừa S12 commit 3facc35bdcd345431858a6b48b0fd54ca6e9e8ed. Animation V1 thêm 32 keyframe nền, 4 preset, 3 easing, fade lớp và dip đen/trắng ảnh; lưu TriTon/4. Crossfade thật, keyframe toàn lớp, curve tuỳ chỉnh, nhiều clip và GPU còn mở. Tiếp theo S14 visualizer.
+
 ## S12 · Background & Video
 
 Kế thừa S11 commit 245dfd57ce1caf0777b7ae4c84451592707727f8. S12 thêm nguồn video và slideshow, preview giảm mẫu; phần transition, mixed clip và animation keyframe thuộc S13 hoặc sau. Giữ nghiệm thu Windows vật lý và MV dài ở S18.

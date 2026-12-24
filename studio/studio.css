@@ -1725,3 +1725,14 @@ main.advanced #editMV{border-color:var(--edge);color:var(--txt)}
 .bgOptions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bgOptions label{display:grid;gap:4px;font-size:12px;color:#b3bac4}
 .bgOptions input,.bgOptions select{width:100%;box-sizing:border-box;border:1px solid #454b54;background:#171b21;color:#eef2f6;border-radius:5px;padding:7px;color-scheme:dark}
+
+/* Motion settings: compact, scrollable keyframe list. */
+.motionEditor {display:grid;gap:12px;min-width:0}
+.motionHelp {color:#b9c1cf;font-size:12px;line-height:1.6}
+.motionTools,.motionFields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.motionKeys {max-height:238px;overflow:auto;display:grid;gap:8px;color:#aab3c0;font-size:12px}
+.motionKey {display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(70px,1.2fr) 26px;gap:6px;align-items:end;padding:8px;border-radius:8px;background:#22262e;border:1px solid #343a45}
+.motionKey label,.motionFields label{min-width:0;display:grid;gap:5px;color:#b1b9c5;font-size:12px}
+.motionKey input,.motionKey select,.motionFields input,.motionFields select {width:100%;min-width:0;padding:7px 5px;box-sizing:border-box}
+.motionKey button {padding:6px;min-height:32px}
+.motionMark {position:absolute;top:50%;width:10px;height:10px;min-width:0;min-height:0;padding:0;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);background:#effce0;border:1px solid #35461f;z-index:5}

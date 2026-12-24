@@ -12,6 +12,7 @@ from PIL import Image
 from . import releases
 from .composition import validate_composition, opacity
 from .background import validate_sequence
+from .animation import validate_animation, camera_pose, layer_alpha, dip_amount
 
 
 def require(flag):
@@ -41,6 +42,9 @@ def validate_design(design):
         validate_sequence(design["sequence"])
     if "composition" in design:
         validate_composition(design["composition"])
+    if "animation" in design:
+        require("composition" in design)
+        validate_animation(design["animation"])
     cues = design.get("cues")
     require(type(cues) is list and len(cues) <= 1000)
     previous = -1
@@ -60,6 +64,9 @@ def layer_names(config):
     require(integer(mv.get("logo"), 0, 2) and type(mv.get("hasLogo")) is bool)
     cues = mv.get("cues")
     require(type(cues) is list and len(cues) <= 1000 and integer(mv.get("top"), 0, 4096))
+    if "animation" in mv:
+        require("composition" in mv)
+        validate_animation(mv["animation"])
     if "sequence" in mv:
         validate_sequence(mv["sequence"])
     if "composition" in mv:
@@ -113,6 +120,8 @@ class Compositor:
         self.folder, self.size = folder, size
         self.mv, self.fps = config["mv"], config["fps"]
         self.layers = self.mv.get("composition")
+        self.animation = self.mv.get("animation", {})
+        self.duration = config.get("samples", 1800*48000)*1000/config.get("hz",48000)
         self.parts = {}
         if self.layers is not None:
             for key in ("cover", "title", "artist"):
@@ -126,15 +135,25 @@ class Compositor:
     def background(self, source, index):
         w, h = self.size
         z, fraction = camera(self.mv["motion"], index / self.fps)
-        alpha = opacity(self.layers["layers"][0], index, self.fps) if self.layers else 1
+        yfraction=.5
+        pose=camera_pose(self.animation.get("camera",[]), index,self.fps)
+        if pose is not None:
+            z,fraction,yfraction=pose
+        alpha = layer_alpha(self.layers["layers"][0],index,self.fps,self.animation,self.duration) if self.layers else 1
         if alpha == 0:
             return Image.new("RGB", self.size, "#101114")
         if z == 1:
             frame = source.copy()
         else:
-            matrix = (1/z, 0, w*(1-1/z)*fraction, 0, 1/z, h*(1-1/z)*.5)
+            matrix = (1/z, 0, w*(1-1/z)*fraction, 0, 1/z, h*(1-1/z)*yfraction)
             frame = source.transform(self.size, Image.Transform.AFFINE, matrix,
                                      Image.Resampling.BILINEAR)
+        if self.animation:
+            t=self.animation["transition"]
+            dip=dip_amount(self.mv.get("sequence"),t,index,self.fps,
+                           self.layers["layers"][0]["start"])
+            if dip:
+                frame=Image.blend(frame,Image.new("RGB",self.size,t["kind"]),dip)
         return frame if alpha == 1 else Image.blend(Image.new("RGB", self.size, "#101114"), frame, alpha)
 
     def overlay(self, frame, index, draw_visualizer=None):
@@ -155,7 +174,7 @@ class Compositor:
             paste(frame, self.caption)
             return
         for row in self.layers["layers"][1:]:
-            alpha = opacity(row, index, self.fps)
+            alpha = layer_alpha(row,index,self.fps,self.animation,self.duration)
             if alpha == 0:
                 continue
             key = row["id"]

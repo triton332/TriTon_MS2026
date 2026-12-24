@@ -20,9 +20,10 @@ def capture(cfg, library):
         notes="", channels=[dict(rights=0, state=0, url="") for _ in range(2)],
     )
     name = "Bản dựng · " + (track["title"].strip() or record["project"])
-    doc = dict(format="TriTon/3" if "sequence" in track["design"] else "TriTon/2", name=name[:100], selected=track["id"], millis=0, tracks=[track])
+    doc = dict(format="TriTon/4" if "animation" in track["design"] else "TriTon/3" if "sequence" in track["design"] else "TriTon/2", name=name[:100], selected=track["id"], millis=0, tracks=[track])
     raw = dump(doc)
     design, mv = track["design"], cfg["mv"]
+    check(design.get("animation") == mv.get("animation"))
     check(design.get("sequence") == mv.get("sequence"))
     check(design.get("composition") == mv.get("composition"))
     check(design["motion"] == mv["motion"] and design["logo"] == mv["logo"])
@@ -36,7 +37,7 @@ def reopen(history, key, library):
     """Verify all media on a worker before staging a new project."""
     try:
         doc = unpack(history.snapshot(key))
-        check(doc["format"] in ("TriTon/2", "TriTon/3") and len(doc["tracks"]) == 1)
+        check(doc["format"] in ("TriTon/2", "TriTon/3", "TriTon/4") and len(doc["tracks"]) == 1)
         sizes = library.check_files(doc)
         for ref in sizes:
             digest = hashlib.sha256()

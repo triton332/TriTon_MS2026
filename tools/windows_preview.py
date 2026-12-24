@@ -16,7 +16,7 @@ RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
 SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS12-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS13-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -346,7 +346,10 @@ class ProjectBridge(QObject):
                         images=[]
                         for n,color in enumerate(("#604018","#185040")):
                             path=root/f"slide-{n}.png"
-                            Image.new("RGB",(320,180),color).save(path)
+                            img=Image.new("RGB",(320,180),color)
+                            if n==1:
+                                img.paste("#087a19",(0,0,23,180))
+                            img.save(path)
                             images.append(path)
                         rows=[]
                         for path in [video]+images:
@@ -721,7 +724,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS12-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS13-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():

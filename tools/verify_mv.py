@@ -124,9 +124,12 @@ def verify(folder):
             layers = {r["id"]:r for r in comp["layers"]}
             check(layers["title"]["start"] == 100 and layers["title"]["end"] == 600 and layers["artist"]["opacity"] == 75, "Composition snapshot mismatch")
             seq=track["design"]["sequence"]
-            check(saved["format"]=="TriTon/3","Wrong new project format")
+            check(saved["format"]==("TriTon/4" if row["aspect"]==0 else "TriTon/3"),"Wrong new project format")
             if row["aspect"]==0:
                 check(len(seq["clips"])==2 and not seq["repeat"],"Slideshow snapshot mismatch")
+                anim=track["design"]["animation"]
+                check(anim["camera"]==[dict(time=0,zoom=100,x=50,y=50,ease="smooth"),dict(time=1000,zoom=125,x=50,y=50,ease="smooth")],"Camera snapshot mismatch")
+                check(anim["transition"]==dict(kind="black",ms=200) and anim["fades"]==dict(artist={"in":300,"out":200}),"Animation snapshot mismatch")
             else:
                 check(len(seq["clips"])==1 and seq["repeat"] and seq["clips"][0]["in"]==100 and seq["clips"][0]["out"]==500,"Video snapshot mismatch")
             for ref in (track["audio"], track["cover"], track["logo"], *(c["ref"] for c in seq["clips"])):
@@ -211,7 +214,10 @@ def verify(folder):
             check(np.array_equal(red,expected),f"Video trim/loop wrong {red.tolist()}")
         else:
             orange=colors[:,0]>colors[:,1]
-            check(np.array_equal(orange,np.array([i<12 for i in range(30)])),f"Slideshow hold wrong {orange.tolist()}")
+            check(np.all(orange[:9]) and not np.any(orange[15:]),f"Slideshow hold wrong {orange.tolist()}")
+            check(colors[11].max()<12 and colors[12].max()<12 and colors[9].max()>colors[10].max()>colors[11].max() and colors[12].max()<colors[13].max()<colors[14].max(),"S13 dip timing")
+            check(colors[15,1]>colors[29,1]+25,"S13 zoom does not move the image stripe")
+            print("S13 animation snapshot, zoom stripe motion and MP4 dip frames 11/12 verified")
         print(f"S12 background frame sequence OK {width}x{height}")
         print(f"Advanced timeline MP4 title timing OK {width}x{height}, frames 3-17")
         print(f"Caption timing OK {width}x{height}, frames 6-20")

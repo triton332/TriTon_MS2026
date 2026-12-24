@@ -1,5 +1,11 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 13
+
+- **P0 · S13** Keyframe nền Zoom/Pan X/Y, 3 nội suy, 4 preset, marker, fade từng lớp, dip đen/trắng cho slideshow, TriTon/4 và hồi quy.
+- **P1** Bổ sung crossfade chồng nguồn, timeline nhiều clip ảnh/video, keyframe transform cho lớp khác, đồ thị easing, undo/redo. Chưa cam kết production.
+- **P1 · S14** Registry 16 visualizer theo thể loại, điều chỉnh màu/độ nhạy và đối chiếu preview/output.
+
 ## Nhánh thử Sprint 12
 
 - **P0 · S12** Video nền trim/loop/hold, slideshow ảnh, mức tối, preview, export và lưu ref nguồn trong TriTon/3. Chờ kiểm thử Windows vật lý.

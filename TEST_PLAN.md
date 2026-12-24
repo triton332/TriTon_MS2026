@@ -1,5 +1,12 @@
 # Kế hoạch kiểm thử v13.2
 
+## S13 · Animation
+
+- Xác minh schema và từ chối TriTon/2 hoặc /3 chứa animation; giữ project S12 cũ.
+- Camera tại đầu/cuối, Linear/Smooth/Hold ở fps 24/30/60; kiểm tra crop pixel theo X/Y, layer fade và clip end exclusive.
+- Kiểm tra dip tại frame trước/sau cắt, giới hạn nửa clip, lặp và giữ khung cuối; mẫu trắng/đen.
+- GUI self-test thao tác preset, marker, dip, fade và save. Xuất 3 tỷ lệ từ PCM im lặng; hai video trim/loop S12, một slideshow S13. Đọc pixel kiểm tra dip, stripe zoom, timing title/lyrics cùng snapshot. Kiểm tra backup/restore hồ sơ sạch. Không thay thế nghiệm thu Windows vật lý.
+
 **Trạng thái** · Chưa nghiệm thu. Các bước bên dưới mô tả cách xác minh ứng viên phát hành.
 
 ## Mốc đối chiếu v13.1

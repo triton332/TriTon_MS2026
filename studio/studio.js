@@ -360,7 +360,7 @@ function drawBars(a,time) {
   a.restore()
 }
 function visual() {
-  if(design().sequence || design().motion || backgroundAlphaPreview!==(design().composition?layerOpacity(layerById('background'),pos):1)) paintBase($('art'),pos)
+  if(design().sequence || design().animation || design().motion || backgroundAlphaPreview!==(design().composition?layerOpacity(layerById('background'),pos):1)) paintBase($('art'),pos)
   let a = $('visual').getContext('2d')
   a.clearRect(0, 0, 1440, a.canvas.height)
   if(design().composition) {
@@ -510,6 +510,7 @@ function syncExport() {
   $('editLyrics').disabled = importing || !tr().buffer
   $('images').disabled = importing || !tr().buffer
   $('backgroundMedia').disabled=importing||!tr().buffer
+  $('backgroundAnimation').disabled=importing||!tr().buffer
   $('images').title = tr().buffer ? 'Hình nền, logo, ảnh bìa' : 'Nhập âm thanh để thêm ảnh'
 }
 
@@ -1114,6 +1115,7 @@ async function testStudio() {
   if (failures.length) throw Error(failures.join(', '))
   await testProjects(good)
   await testSlidesBackground()
+  await testAnimation()
   seek(.5)
   if (pos !== .5) throw Error('Seek failed')
   mode = 1;

@@ -59,11 +59,14 @@ function paintSequence(canvas,time){
   a.fillStyle='#101114';a.fillRect(0,0,1440,H)
   backgroundAlphaPreview=design().composition?layerOpacity(layerById('background'),time):1
   if(bgFrame&&bgFrame.owner===params.owner&&backgroundAlphaPreview){
-    const [z,x]=cameraAt(design().motion,time)
-    a.save();a.globalAlpha=backgroundAlphaPreview
-    a.translate(-(z-1)*1440*x,-(z-1)*H/2);a.scale(z,z)
+    const [z,x,y]=animatedCamera(time)
+    a.save();a.globalAlpha=1
+    a.translate(-(z-1)*1440*x,-(z-1)*H*y);a.scale(z,z)
     a.drawImage(bgFrame.img,0,0,1440,H)
     a.restore()
+    const [dip,color]=animatedDip(seq,time)
+    if(dip){a.globalAlpha=dip;a.fillStyle=color;a.fillRect(0,0,1440,H);a.globalAlpha=1}
+    if(backgroundAlphaPreview<1){a.fillStyle="#101114";a.globalAlpha=1-backgroundAlphaPreview;a.fillRect(0,0,1440,H);a.globalAlpha=1}
   }
   const status=$('bgState')
   status.hidden=false

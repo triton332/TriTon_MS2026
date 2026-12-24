@@ -1,7 +1,7 @@
 name: Windows preview
 on:
   push:
-    branches: [sprint12/background-video]
+    branches: [sprint13/motion-animation]
 permissions:
   contents: read
 jobs:
@@ -37,7 +37,7 @@ jobs:
       - run: python tools/run_tests.py
       - name: Freeze the integrated studio
         run: |
-          python -m PyInstaller --noconfirm --onedir --windowed --noupx --name TriTonStudio --paths . --add-data "studio/index.html:studio" --add-data "studio/studio.css:studio" --add-data "studio/studio.js:studio" --add-data "studio/projects.js:studio" --add-data "studio/mv.js:studio" --add-data "studio/composition.js:studio" --add-data "studio/background.js:studio" --add-data "studio/designer-init.js:studio" --add-data "studio/releases.js:studio" --add-data "studio/analytics.js:studio" --add-data "studio/backup.js:studio" --add-data "studio/music_library.js:studio" --add-data "studio/health.js:studio" --add-data "studio/*.woff:studio" --add-data "studio/*-OFL.txt:studio" tools/windows_preview.py
+          python -m PyInstaller --noconfirm --onedir --windowed --noupx --name TriTonStudio --paths . --add-data "studio/index.html:studio" --add-data "studio/studio.css:studio" --add-data "studio/studio.js:studio" --add-data "studio/projects.js:studio" --add-data "studio/mv.js:studio" --add-data "studio/composition.js:studio" --add-data "studio/background.js:studio" --add-data "studio/animation.js:studio" --add-data "studio/designer-init.js:studio" --add-data "studio/releases.js:studio" --add-data "studio/analytics.js:studio" --add-data "studio/backup.js:studio" --add-data "studio/music_library.js:studio" --add-data "studio/health.js:studio" --add-data "studio/*.woff:studio" --add-data "studio/*-OFL.txt:studio" tools/windows_preview.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item tools/HUONG_DAN.txt dist/TriTonStudio/
           git archive -o dist/TriTonStudio/source.zip HEAD studio tools/windows_preview.py tools/HUONG_DAN.txt requirements-preview.txt
@@ -62,14 +62,14 @@ jobs:
             Get-ChildItem -Path $env:LOCALAPPDATA -Recurse -File -Include '*.log','triton-test-error.txt' | ForEach-Object { Get-Content $_.FullName -Tail 35 -ErrorAction SilentlyContinue }
             throw "EXE self-test failed ($($p.ExitCode))"
           }
-          Get-Content "$env:LOCALAPPDATA/TriTonStudioS12-test/passed.txt" -ErrorAction Stop
-          $movie = "$env:LOCALAPPDATA/TriTonStudioS12-test/smoke.mp4"
+          Get-Content "$env:LOCALAPPDATA/TriTonStudioS13-test/passed.txt" -ErrorAction Stop
+          $movie = "$env:LOCALAPPDATA/TriTonStudioS13-test/smoke.mp4"
           $data = ffprobe -v error -show_streams -of json $movie | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $video = $data.streams | Where-Object codec_type -eq video
           $audio = $data.streams | Where-Object codec_type -eq audio
           if ($video.width -ne 1280 -or $video.height -ne 720 -or $video.codec_name -ne 'h264' -or $audio.codec_name -ne 'aac' -or $video.nb_frames -ne '30') { throw 'Bad video' }
-          $state = "$env:LOCALAPPDATA/TriTonStudioS12-test"
+          $state = "$env:LOCALAPPDATA/TriTonStudioS13-test"
           $projects = @(Get-ChildItem -Path $state -Filter *.triton -File)
           if ($projects.Count -ne 1) { throw 'Project archive missing' }
           foreach ($kind in @('4x5','9x16')) {
@@ -94,7 +94,7 @@ jobs:
           $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'New Studio State'
           New-Item -ItemType Directory -Path $env:LOCALAPPDATA
           Copy-Item -LiteralPath "$origin/Kiểm thử kho.tritonbak" -Destination $env:LOCALAPPDATA -ErrorAction Stop
-          Rename-Item -LiteralPath "$origin/TriTonStudioS12-test" -NewName 'Original offline' -ErrorAction Stop
+          Rename-Item -LiteralPath "$origin/TriTonStudioS13-test" -NewName 'Original offline' -ErrorAction Stop
           $exe = Join-Path $target 'TriTonStudio.exe'
           $p = Start-Process -FilePath $exe -RedirectStandardError "$env:LOCALAPPDATA/stderr.log" -ArgumentList '--restore-test' -WorkingDirectory $target -PassThru
           if (!$p.WaitForExit(180000)) { throw 'Second profile test timed out' }
@@ -102,13 +102,13 @@ jobs:
             Get-ChildItem -Path $env:LOCALAPPDATA -Recurse -File -Include '*.log','triton-test-error.txt' | ForEach-Object { Get-Content $_.FullName -Tail 35 -ErrorAction SilentlyContinue }
             throw "Restore test failed ($($p.ExitCode))"
           }
-          $state = "$env:LOCALAPPDATA/TriTonStudioS12-test"
+          $state = "$env:LOCALAPPDATA/TriTonStudioS13-test"
           Get-Content "$state/passed.txt" -ErrorAction Stop
           python tools/verify_mv.py "$state" "$origin/Original offline"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: TriTonStudio-S12-Windows-x64
+          name: TriTonStudio-S13-Windows-x64
           path: dist/TriTonStudio/
           if-no-files-found: error
           retention-days: 30
