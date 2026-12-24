@@ -1,5 +1,11 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 17
+
+- P0: 8 template, preview 3 tỷ lệ, apply bảo toàn nguồn và lyric/timeline; Brand Kit hai màu, lưu/nhập/xuất mẫu và strict schema. Test UI, persistence, native branded MP4.
+- P1: S18 benchmark render dài, 4K/GPU/CPU, đồng bộ và nghiệm thu Windows máy thật; sau đó mở rộng template assets, đa brand kit và backup mẫu.
+
+
 ## Nhánh thử Sprint 16
 
 - **P0 · S16** Typography Studio, 6 preset, 20 motion, schema mới, native parity và hồi quy. Nghiệm thu Windows vật lý/mẫu bài thật còn mở.

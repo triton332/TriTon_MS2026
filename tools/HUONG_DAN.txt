@@ -1,4 +1,13 @@
-TriTon Music Studio 2026 | S16 Preview | Windows x64
+TriTon Music Studio 2026 | S17 Preview | Windows x64
+MV TEMPLATE LIBRARY — S17
+- Chọn bản thu → Mẫu MV → chọn template, lọc thể loại, xem thử 3 tỷ lệ.
+- Brand Kit: hai màu LYRAVONA hoặc màu riêng; giữ logo/tên nghệ sĩ.
+- Áp dụng thay bố cục và style; không thay media, lyric, timeline, camera keyframe,
+  master, độ phân giải/fps/bitrate. Đổi tỷ lệ là lựa chọn riêng.
+- Lưu mẫu hiện tại (tối đa 48), xuất .tritontemplate sang tệp mới, nhập lại;
+  tên trùng bị từ chối. Xuất mẫu riêng trước chuyển máy: backup kho không gồm
+  thư viện mẫu toàn profile. Project đã áp dụng vẫn TriTon/6 và S16 đọc được.
+- Preview mẫu là minh họa; xem khung MV thật trước xuất. Giữ backup và S16.
 
 TYPOGRAPHY STUDIO — S16
 - Đóng S15, sao lưu .tritonbak trước khi thử. TriTon/6 mới không mở ở S15.

@@ -1809,3 +1809,32 @@ dialog.wide.typeWide{width:min(840px,95vw);max-height:94vh}
 .typeTabs button,.typeMotions button{font-size:12px;padding:7px;white-space:normal}
 .typeTabs button[aria-pressed=true],.typeMotions button[aria-pressed=true]{color:var(--hi);border-color:var(--hi);background:#333e2a}
 @media(max-width:650px){.typeFields{grid-template-columns:repeat(2,minmax(0,1fr))}.typeMotions{grid-template-columns:repeat(2,minmax(0,1fr))}.typePresets .typePreset{font-size:13px}}
+
+/* S17 visual template gallery: preview is illustrative, apply is explicit. */
+dialog.wide.tplWide{width:min(1050px,96vw);max-height:94vh}
+.tplEditor{display:grid;gap:14px}
+.tplToolbar{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px}
+.tplToolbar label,.tplSave label,.tplBrand label{display:grid;gap:4px;color:#b8c2cc;font-size:12px}
+.tplBody{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}
+.tplGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;max-height:510px;overflow:auto;padding:2px}
+.tplCard{min-width:0;display:grid;text-align:left;gap:6px;padding:7px;background:#171d27;border:1px solid #3a4656;border-radius:9px;color:#e5e9ef;cursor:pointer}
+.tplCard[aria-pressed=true]{border-color:#bdf57b;background:#293427;box-shadow:0 0 0 1px #bdf57b inset}
+.tplCard canvas{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:5px;background:#10151e}
+.tplCard span{font-size:12px;overflow-wrap:anywhere;padding:1px 3px}
+.tplDetail{display:grid;align-content:start;gap:10px;min-width:0}
+.tplPreview{display:flex;justify-content:center;align-items:center;background:#111722;border:1px solid #303b4c;border-radius:9px;min-height:190px;height:215px;overflow:hidden}
+.tplPreview canvas{max-height:100%;max-width:100%;object-fit:contain}
+.tplBrand{display:grid;gap:9px;border:1px solid #414b65;border-radius:9px;background:#1b2030;padding:12px}
+.tplBrand .row{display:flex;align-items:center;gap:12px}
+.tplBrand input[type=color]{width:82px;height:30px}
+.tplSave{display:flex;gap:10px;align-items:end;border-top:1px solid #3b4350;padding-top:12px}
+.tplSave label{flex:1}
+.tplEditor input[type=checkbox]{width:auto}
+@media(max-width:750px){.tplBody{grid-template-columns:1fr}.tplGrid{max-height:350px}}
+@media(min-width:1100px){.tplGrid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:435px}.tplPreview{height:190px;min-height:190px}.tplDetail{gap:7px}.tplBrand{padding:9px;gap:6px}}
+.tplBrand input[type=color]{padding:3px 5px!important}
+.tplBrand input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.tplBrand input[type=color]::-webkit-color-swatch{border:1px solid #77818e;border-radius:3px}
+.tplBrand label span{display:inline;color:#d3dbea;font-size:11px}
+.tplBrand .row label{grid-template-columns:auto auto;column-gap:7px;align-items:center}
+.tplBrand .row label input{grid-column:1/-1}

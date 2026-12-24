@@ -1,5 +1,13 @@
 # Kế hoạch kiểm thử v13.2
 
+## S17 · Template Library
+
+- Unit: roundtrip save/reload/delete/import/export, từ chối trùng, invalid content/range/oversize, không ghi đè và không đổi store khi nhập lỗi; giới hạn 48.
+- Qt self-test: validate 8 mẫu, chọn EDM, phối màu, apply, kiểm cues/sequence/composition/animation/media, giữ aspect/res/fps/rate, movieConfig ba tỷ lệ, lưu/đọc/xuất/nhập/xóa template Unicode. Khôi phục fixture trước regression S16. 
+- Profile riêng --template-test: xuất MP4 1 giây PCM im lặng, kiểm snapshot TriTon/6, layout, lyric, màu magenta/cyan title/viz, stream H.264/AAC 1280×720 30 frames. Không dùng nguồn nhạc cụ thể.
+- Kiểm hồi quy S16 và clean backup như trước. Còn mở: máy Windows vật lý, bài thật, 4K dài, preview mẫu không phản ánh toàn bộ media, thư viện template không nằm trong backup kho.
+
+
 ## S16 · Typography Studio
 
 - Schema/anchor, TriTon/6, snapshot mismatch, short cue, blank cue và layer transform pixel native. 20 motion × 6 progress × 3 strength = 360 phép đối chiếu JS/Python.

@@ -1,5 +1,10 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## S17 · Template / Brand Kit
+
+`templates.js` xây 8 recipe visual-only từ registry S14/S16, 3 bố cục x/y theo tỷ lệ. `mergeTemplate` sao chép design và whitelist preset/motion/logo/layouts/typography/visualizer, chỉ tạo composition mặc định nếu chưa có, không ghi cues, asset ref, sequence, animation, thời điểm clip hoặc master. Settings whitelist theme/tint/mode/amp và tùy chọn aspect. Brand Kit đổi title/artist fill và visualizer palette, không ghi logo/tên. `templates.py` kiểm tra schema TriTonTemplate/1 và validator S16, stores atomic `mv-templates.json` trong profile máy, không thuộc archive kho; xuất/import một template JSON <=256 KiB, từ chối trùng tên, không ghi đè. Không đổi schema project/snapshot, dữ liệu đã áp dụng tương thích S16. Preview template dùng stock scene và mức minh họa tĩnh, không phải full live composite; xác minh output bằng native renderer. Tên template không theo project; lịch sử dùng legacy preset.
+
+
 ## S16 · Typography V1 (TriTon/6)
 
 `typography.js` / `typography.py` registry 20 transform (dx/dy theo đơn vị 1440, scale x/y, alpha). Cấu hình `typography={version:1,layers:{title|artist|caption: style}}` tuỳ chọn, mỗi style có font 0–2, fill/second/outline hex, gradient bool, stroke/shadow, case, motion, ms, strength. Tất cả tỷ lệ dùng cùng style/motion; layout x/y/size riêng. Render Qt tạo plate tĩnh có font/gradient/outline/shadow; caption strip mở rộng vùng đệm. `mv.textAnchors` lấy x/y từng lớp từ layout xuất, snapshot đối chiếu. Python crop plate, transform quanh anchor, resize bicubic, paste với alpha motion × alpha lớp. JS dùng canvas transform cùng anchor và công thức. P=(ms−start)/min(ms cấu hình, nửa khoảng hiển thị), clamp [0,1]. Caption reset khi cue mới, blank cue ẩn. UI preview giữa khung độc lập; actual MV dùng playhead. Không thêm ref, không đổi trường layout cũ. TriTon/6 bắt buộc khi xuất hiện typography; giữ validator 1–5. Native resize mỗi frame khác chút antialias canvas, chưa benchmark MV 4K dài.

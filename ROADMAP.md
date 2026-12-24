@@ -1,5 +1,10 @@
 # Lộ trình phát triển
 
+## S17 · Professional MV Templates & Branding
+
+Kế thừa S16 commit aca45921a6aad8c6d5e39f0e779841268b1b7f0e. 8 recipe, 3 layout/tỷ lệ, phối màu LYRAVONA, mẫu riêng, trao đổi tệp không chứa media. Hồi quy giữ schema S16. Bước kế S18 Render Quality & Performance (Full HD/2K/4K, log thời gian, kiểm tra A/V sync, nghiệm thu Windows vật lý).
+
+
 ## S16 · Advanced Typography & Text Animation
 
 Kế thừa S15 commit 708b68af7d334a05be9b79918ed274cca6b868f0. 6 preset, 20 animation vào, typography theo lớp, TriTon/6. Kiểm tra parity JS/Python, snapshot và MP4; chưa nghiệm thu Windows vật lý. Tiếp theo S17 Templates & Branding.

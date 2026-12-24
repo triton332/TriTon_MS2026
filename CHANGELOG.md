@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## Sprint 17 — Professional MV Templates & Branding
+
+- Thư viện 8 template, bộ lọc, preview tỷ lệ, Brand Kit LYRAVONA phối hai màu tùy chỉnh và lưu mẫu độc lập. Native JSON TriTonTemplate/1 chặt, giới hạn 48 mẫu/256 KiB, ghi atomic, nhập kiểm tra và xuất tệp mới.
+- Giữ lại media, cue, timeline, keyframe và thông số chất lượng; áp dụng style từ mẫu lên cấu hình S16, không đổi project schema. Thêm self-test UI và phép thử MP4 branded trong profile riêng. Giữ nhánh S16/S10 nguyên vẹn.
+- Phần mở: ảnh/video mẫu theo chủ đề, nhiều brand kit/asset, backup thư viện mẫu tự động, Windows vật lý và MV 4K dài.
+
+
 ## Sprint 16 · Typography & Text Animation, 25/12/2026
 
 - 6 preset kiểu chữ, 3 phông đóng gói, gradient, viền, bóng, case, cho title/artist/caption; hộp thoại preview motion và thông số.

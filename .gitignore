@@ -26,3 +26,7 @@ app-ui/user_config.json
 *.xlsx
 *.tritonbak
 *.tritonbak.*
+
+*.tritontemplate
+mv-templates.json
+.mv-templates-*

@@ -13,10 +13,11 @@ from uuid import uuid4
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))
 RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
-SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
+TEMPLATE_TEST = sys.argv[1:] == ["--template-test"]
+SMOKE = RESTORE_TEST or TEMPLATE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS16-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS17-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -45,6 +46,7 @@ from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
 from studio.projects import Library
 from studio import backup, music_library, background
+from studio.templates import Templates, validate_template
 from studio.snapshots import capture, reopen
 from studio.health import Health
 from studio.exporter import Cancelled, encode, validate, size_for
@@ -147,7 +149,7 @@ class ProjectBridge(QObject):
 
     def update_title(self):
         suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
-        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 14" + suffix)
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 17" + suffix)
 
     @pyqtSlot()
     def cancelBackup(self):
@@ -171,6 +173,36 @@ class ProjectBridge(QObject):
             return json.dumps({"error": str(exc) or "Không thể xử lý dữ liệu."})
 
     def run_request(self, action, data):
+        if action.startswith("template"):
+            library = Templates(STATE)
+            if action == "templateList":
+                return library.list()
+            if action == "templateValidate":
+                validate_template(data)
+                return True
+            if action == "templateSave":
+                return library.add(data)
+            if action == "templateDelete":
+                if not SMOKE and QMessageBox.question(
+                        self.window, "Xóa mẫu", "Xóa mẫu cá nhân? Dự án hiện có không thay đổi.",
+                        QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                    return None
+                return library.remove(data)
+            if action == "templateImport":
+                path = str(STATE / "Mẫu QA.tritontemplate") if SMOKE else QFileDialog.getOpenFileName(
+                    self.window, "Nhập mẫu MV", str(Path.home()), "TriTon Template (*.tritontemplate)")[0]
+                return library.import_file(path) if path else None
+            if action == "templateExport":
+                validate_template(data)
+                path = str(STATE / "Mẫu QA.tritontemplate") if SMOKE else QFileDialog.getSaveFileName(
+                    self.window, "Xuất mẫu MV (tệp mới)", str(Path.home() / "Mẫu MV.tritontemplate"),
+                    "TriTon Template (*.tritontemplate)")[0]
+                if not path:
+                    return False
+                if not Path(path).suffix:
+                    path += ".tritontemplate"
+                return library.export_file(data, path)
+            raise ValueError("Thao tác mẫu không hợp lệ.")
         if action == "healthFixture" and RESTORE_TEST and self.space.root == STATE:
             # Only the disposable --restore-test profile created by this process.
             doc, _ = self.db.snapshot(self.db.active)
@@ -617,6 +649,9 @@ class Bridge(QObject):
         if SMOKE and not self.cfg.get("batch"):
             if error:
                 fail(error)
+            elif TEMPLATE_TEST:
+                (STATE / "template-passed.txt").write_text("Template MP4 rendered", encoding="utf-8")
+                QTimer.singleShot(250, QApplication.instance().quit)
             else:
                 QTimer.singleShot(250, lambda: self.window.page().runJavaScript(
                     "testBackup().catch(e=>console.error(String(e)))"))
@@ -677,7 +712,7 @@ class Studio(QWebEngineView):
             else:
                 QMessageBox.critical(self, "TriTon", "Không thể tải giao diện.")
         elif SMOKE:
-            script = "testBackup(true)" if RESTORE_TEST else "testStudio()"
+            script = "testBackup(true)" if RESTORE_TEST else "testTemplateExport()" if TEMPLATE_TEST else "testStudio()"
             self.page().runJavaScript(script + ".catch(e=>console.error(String(e)))")
 
     def closeEvent(self, event):
@@ -724,7 +759,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS16-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS17-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():

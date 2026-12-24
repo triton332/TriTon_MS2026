@@ -920,7 +920,7 @@ $('save').onclick = () => {
 }
 
 function modal(title, html) {
-  $('modal').classList.remove('music','health','lyricsWide','typeWide')
+  $('modal').classList.remove('music','health','lyricsWide','typeWide','tplWide')
   $('dialogtitle').textContent = title;
   $('dialogbody').innerHTML = html;
   if (!$('modal').open) $('modal').showModal()
@@ -929,7 +929,7 @@ $('close').onclick = () => $('modal').close()
 $('modal').addEventListener('close',()=>{
   if($('modal').open) return
   if($('modal').classList.contains('music')) $('dialogbody').textContent=''
-  $('modal').classList.remove('wide','music','health','lyricsWide','typeWide')
+  $('modal').classList.remove('wide','music','health','lyricsWide','typeWide','tplWide')
 })
 $('song').oninput = () => {
   tr().title = $('song').value;
@@ -1146,6 +1146,7 @@ async function testStudio() {
   await testVisualizer()
   await testLyricsEditor()
   await testTypography()
+  await testTemplates()
   seek(.5)
   if (pos !== .5) throw Error('Seek failed')
   mode = 1;

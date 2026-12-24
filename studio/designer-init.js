@@ -8,3 +8,5 @@ initVisualizer()
 initLyricsEditor()
 
 initTypography()
+
+initTemplates()

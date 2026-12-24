@@ -1,6 +1,11 @@
-# TriTon Music Studio 2026 · Sprint 16
+# TriTon Music Studio 2026 · Sprint 17
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint16/typography-animation`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+## MV Template Library · S17
+
+Mở bản thu → **Mẫu MV** → chọn 8 template Ballad, Bolero, Pop, EDM, Acoustic, Cinematic, LYRAVONA Signature, Reels Focus. Lọc theo thể loại, xem bố cục 16:9 / 4:5 / 9:16 với minh họa tĩnh, chọn đổi tỷ lệ hoặc giữ tỷ lệ hiện tại. Brand Kit phối màu trắng bạc / deep indigo hoặc hai màu riêng cho title, artist và visualizer; logo và metadata của Anh giữ nguyên. Áp dụng mới thay đổi thiết kế; xem MV chính. Mẫu thay layout 3 tỷ lệ, typography, visualizer, chuyển động nền mặc định và màu; giữ media, lyric, timeline, keyframe, chất lượng xuất và master. Mẫu lưu trong profile cục bộ, tối đa 48; lưu hiện tại, nhập/xuất .tritontemplate (không kèm asset, không overwrite). Tệp project vẫn TriTon/6, S16 mở được; template riêng không thuộc backup kho, xuất từng mẫu trước chuyển máy. Lịch sử dùng nhãn preset legacy, không giữ tên template sau áp dụng. Nền minh họa là stock của ứng dụng và mức visualizer giả lập hình ảnh, MV thật dùng media/mức đo của nguồn được cấp quyền. Chưa có import font/logo brand kit riêng, template video asset hoặc quản lý brand kit đa thương hiệu.
+
+
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint17/mv-templates-branding`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
 
 ## Typography Studio · S16
 
