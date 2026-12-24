@@ -147,6 +147,7 @@ async function testAnimation(){
   if($('motionApply').disabled)throw Error('Animation controls invalid')
   $('motionApply').click()
   if(!design().animation||design().animation.camera.length!==2)throw Error('Animation not saved')
+  if($('version').textContent!=='S13'||!$('designerMotionSelect').disabled||$('designerMotionSelect').selectedIndex!==4)throw Error('Animation version or active state label')
   if(all('.motionMark').length!==2)throw Error('Missing timeline key markers')
   const pose=animatedCamera(.5)
   if(Math.abs(pose[0]-1.125)>.002)throw Error('Smooth camera interpolation '+pose)

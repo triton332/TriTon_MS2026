@@ -80,16 +80,20 @@ function syncDesigner(){
     $('designerText').hidden=!textLayer(row.id)
     $('designerMotion').hidden=!['background','logo'].includes(row.id)
     $('designerBackground').hidden=row.id!=='background'
-    $('designerAnimation').textContent='Animation · '+(row.id==='background'?'Keyframe / Fade / Chuyển cảnh':'Fade In / Out')
+    $('designerAnimation').textContent=row.id==='background'?'Motion & Animation':'Fade In / Out'
     $('designerBackground').textContent=design().sequence?sequenceLabel(design().sequence):'Video nền / Slideshow'
     $('designerMedia').hidden=!['background','logo','cover'].includes(row.id)
     $('designerLyrics').hidden=row.id!=='caption'
     $('designerWave').hidden=row.id!=='visualizer'
     $('designerMotionSelect').textContent=''
+    $('designerMotionSelect').disabled=false
     if(row.id==='logo'||row.id==='background'){
       const opts=row.id==='logo'?['Đứng yên','Nâng hạ','Mờ dần']:['Đứng yên','Tiến gần','Lùi xa','Trượt ngang']
       for(const name of opts) $('designerMotionSelect').add(new Option(name))
       $('designerMotionSelect').selectedIndex=row.id==='logo'?design().logo:design().motion
+      if(row.id==='background'&&design().animation&&design().animation.camera.length){
+        $('designerMotionSelect').add(new Option('Keyframe đang dùng'));$('designerMotionSelect').selectedIndex=4;$('designerMotionSelect').disabled=true
+      }
     }
     if(textLayer(row.id)){
       $('designerContentLabel').hidden=row.id==='caption'
@@ -154,7 +158,7 @@ function renderDesignerTimeline(){
     lane.append(clip)
     if(r.id==='background'&&design().animation) for(const k of design().animation.camera){
       if(k.time>d)continue
-      const mark=document.createElement('button');mark.className='motionMark';mark.style.left=(k.time/d*100)+'%';mark.title='Keyframe '+sec(k.time)+' s';mark.setAttribute('aria-label',mark.title);mark.onclick=e=>{e.stopPropagation();seek(k.time/1000);designerSelect('background')};lane.append(mark)
+      const mark=document.createElement('button');mark.className='motionMark';mark.style.left='calc('+(k.time/d*100)+'% + '+(6-12*k.time/d)+'px)';mark.title='Keyframe '+sec(k.time)+' s';mark.setAttribute('aria-label',mark.title);mark.onclick=e=>{e.stopPropagation();seek(k.time/1000);designerSelect('background')};lane.append(mark)
     }
     wrap.append(name,lane);box.append(wrap)
   }

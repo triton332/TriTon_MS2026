@@ -480,7 +480,10 @@ function syncMV() {
   $('typeSize').value=style.size
   $('typeSize').style.setProperty('--fill', (style.size-14)*100/126+'%')
   $('sizeNumber').textContent=String(style.size)
-  $('bgMotion').selectedIndex=d.motion
+  const hasKeys=!!(d.animation&&d.animation.camera.length)
+  $('bgMotion').options[4].hidden=!hasKeys
+  $('bgMotion').selectedIndex=hasKeys?4:d.motion
+  $('bgMotion').disabled=hasKeys
   $('markMotion').selectedIndex=d.logo
   $('markMotion').disabled=!(tr().media&&tr().media.logo)
   $('markMotion').title=$('markMotion').disabled?'Thêm logo ở mục Ảnh & logo':''

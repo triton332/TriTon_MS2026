@@ -16,7 +16,7 @@ function applyWorkspace(meta,reset=false) {
   }
   $('projects').title=workspaceKey?'Kho phục hồi · '+meta.name:'Quản lý dự án (Ctrl+O)'
   $('projects').classList.toggle('copyActive',!!workspaceKey)
-  $('version').textContent=workspaceKey?'S12 · Bản sao':'S12'
+  $('version').textContent=workspaceKey?'S13 · Bản sao':'S13'
 }
 async function initWorkspace() {
   projectApi.backupProgress.connect((phase,pct)=>{

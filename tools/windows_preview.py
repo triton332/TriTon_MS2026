@@ -147,7 +147,7 @@ class ProjectBridge(QObject):
 
     def update_title(self):
         suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
-        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 12" + suffix)
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 13" + suffix)
 
     @pyqtSlot()
     def cancelBackup(self):
