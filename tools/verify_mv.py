@@ -55,6 +55,27 @@ def verify_backup(folder, original=None):
     print("Backup and restore OK: drafts, media, three MP4 links, snapshots, releases, analytics and original store")
 
 
+def verify_music(folder):
+    drafts = list((folder / "Projects" / "drafts").glob("*.json"))
+    check(len(drafts) == 1, "Cancelled import or append created another project")
+    doc = json.loads(drafts[0].read_bytes())
+    before = json.loads(drafts[0].with_suffix(".bak").read_bytes())
+    tracks = doc["tracks"]
+    check(doc["name"] == "Thư viện thử" and len(tracks) == 4, "Batch size/name mismatch")
+    check(before["tracks"] == tracks[:2], "Previous draft not preserved")
+    check([r["label"] for r in tracks] == ["V1", "V2", "V3", "V1"], "Wrong version labels")
+    check([r["master"] for r in tracks] == [True, False, False, True], "Wrong master")
+    check(len({r["song"] for r in tracks[:3]}) == 1 and tracks[0]["song"] != tracks[3]["song"],
+          "Same-name works were merged")
+    check(len({r["audio"] for r in tracks}) == 4, "Unexpected duplicate")
+    for track in tracks:
+        file = folder / "Projects" / "media" / track["audio"]
+        check(hashlib.sha256(file.read_bytes()).hexdigest() == track["audio"], "Bad import bytes")
+        check(not track["notes"] and not track["design"]["cues"] and track["channels"] == [
+              dict(rights=0, state=0, url="") for _ in range(2)], "Stale approvals")
+    print("Music library OK: search, isolation, release audit, preview, cancellation, versions and atomic import")
+
+
 def verify(folder):
     verify_backup(folder)
     files = list(folder.glob("*.mp4"))
@@ -150,6 +171,7 @@ if __name__ == "__main__":
     folder = Path(sys.argv[1]).resolve()
     if len(sys.argv) == 3:
         verify_backup(folder, Path(sys.argv[2]).resolve())
+        verify_music(folder)
         print("Independent profile restore verified with only the backup file")
     else:
         verify(folder)

@@ -1,19 +1,20 @@
-TriTon Music Studio 2026 | S08 Preview | Windows x64
+TriTon Music Studio 2026 | S09 Preview | Windows x64
 
-CHUYỂN TỪ S06 HOẶC S07
+CHUYỂN TỪ S06, S07 HOẶC S08
 
-Đóng các bản cũ. Giữ một bản sao riêng của %LOCALAPPDATA%\TriTonStudioS06
-và các MP4 đang lưu ở ngoài. Giải nén S08 sang thư mục chương trình mới.
-Lần đầu S08 mở kho gốc dùng chung với S06 và S07. Chỉ mở một bản mỗi lần.
-Để tạo bản sao toàn kho, xem mục 36–42. S07 chỉ đọc kho gốc. Để quay lại,
-đóng S08 rồi mở S07. Các thay đổi trong kho phục hồi vẫn ở riêng.
+Đóng bản cũ. Giải nén S09 sang thư mục chương trình mới. Chỉ mở một
+bản mỗi lần. S09 dùng kho đang chọn của S08, hoặc kho gốc nếu chưa
+chuyển kho. Kho gốc nằm tại %LOCALAPPDATA%\TriTonStudioS06.
+Nên tạo tệp .tritonbak trước khi nhập nhiều tệp lần đầu, xem mục 36–42.
+Để quay lại S08, đóng S09 rồi mở S08. Các chỉnh sửa trong kho vẫn còn.
+Để so sánh với dữ liệu trước khi nhập, phục hồi bản sao vào kho riêng.
 Các đường dẫn ở mục 6, 17 và 29 mô tả kho gốc.
 
 CHUYỂN TỪ S03, S04 HOẶC S05
 
 Mở được tệp .triton của cả ba bản. Kho nháp và lịch sử S03–S05 nằm
 riêng trên từng máy và từng bản. Nếu chỉ có nháp, mở bản cũ rồi nhấn
-Ctrl+S. Trong S08, lưu sang tên mới để giữ tệp gốc. S08 dùng TriTon/2 như
+Ctrl+S. Trong S09, lưu sang tên mới để giữ tệp gốc. S09 dùng TriTon/2 như
 S04 và S05. S03 không đọc được TriTon/2. Muốn lập lịch cho MP4 đã xuất
 trước đây, vào Phát hành > Thêm MP4. Thao tác này không nhập nháp cũ.
 
@@ -227,7 +228,7 @@ SAO LƯU VÀ PHỤC HỒI
     Tệp đã có được giữ nguyên, hãy chọn tên mới. Giữ thêm một bản trên
     ổ khác. Bản sao không mã hóa, có thể chứa âm thanh, hình, lời, ghi
     chú, URL và thông tin quyền. Chỉ chia sẻ khi có quyền và cần thiết.
-39. Trên máy đích mở S08. Vào Dự án > Sao lưu và phục hồi > Kiểm tra
+39. Trên máy đích mở S09. Vào Dự án > Sao lưu và phục hồi > Kiểm tra
     tệp. Đối chiếu ngày, kích thước, số nháp, bản dựng, bản ghi thống
     kê và tỷ lệ MP4 đi kèm. Chỉ mở nguồn tin cậy. Việc kiểm tra đối
     chiếu nội dung và mã SHA-256, không xác thực danh tính người gửi.
@@ -237,7 +238,7 @@ SAO LƯU VÀ PHỤC HỒI
     mở. Video đi kèm nằm trong Videos của kho mới, tên vật lý dùng mã
     tệp. Tiêu đề và tên cũ vẫn hiện trong lịch sử. Đường dẫn gốc trên
     máy cũ không được dùng để mở video.
-41. Mỗi lần phục hồi tạo một kho độc lập. S08 ghi nhớ kho đang mở khi
+41. Mỗi lần phục hồi tạo một kho độc lập. S09 ghi nhớ kho đang mở khi
     thoát. Muốn trở về kho gốc, vào Dự án > Sao lưu và phục hồi, tìm
     dòng Kho gốc và bấm Mở kho. Khi đổi kho, dự án đang mở được lưu
     nháp tại kho cũ. Thay đổi giữa các kho không tự đồng bộ. Để đưa
@@ -248,5 +249,40 @@ SAO LƯU VÀ PHỤC HỒI
     khi phục hồi. Giới hạn 100.000 mục, danh mục lịch sử tối đa 4 GiB,
     mỗi MP4 tối đa 512 GiB. Nếu bản sao bị lỗi, kiểm tra lại bản gốc
     hoặc chọn bản sao khác. Không xóa kho gốc sau khi thử phục hồi.
+
+THƯ VIỆN TOÀN KHO
+
+43. Chọn Toàn kho ở cột Thư viện, hoặc Dự án > Thư viện toàn kho.
+    Tìm theo tên bài, nghệ sĩ, tệp, tên dự án, trạng thái hoặc tám
+    ký tự đầu của mã bài, mã bản thu, mã dự án. Có thể gõ không dấu.
+    Ví dụ, "dem thu" tìm được "Đêm thử". Mỗi trang tối đa 40 bài.
+    Danh sách chỉ đọc kho đang dùng. Tệp .triton rời phải được mở
+    trước. Dòng cuối báo nháp hỏng, mục bị bỏ qua hoặc dùng dự phòng.
+44. Mỗi mã bài là một nhóm. Cùng một mã bản thu xuất hiện ở nhiều
+    dự án chỉ tính một phiên bản. Trùng tên là gợi ý đối chiếu tên
+    đã bỏ dấu, kể cả tên cũ trong lịch sử. Trùng tệp cho biết nhiều
+    mã bản thu dùng chung mã SHA-256 của tệp nguồn. Tệp khác thẻ hoặc
+    đã mã hóa lại có thể cho mã khác. Không tự gộp hay xóa bản thu.
+45. Nhập hàng loạt mở bước kiểm tra WAV, MP3, FLAC, OGG trên máy.
+    Tệp lỗi không chọn được. Tệp trùng tên hoặc trùng dữ liệu với
+    thư viện hay dòng trước sẽ được bỏ chọn sẵn. Kiểm tra từng dòng
+    rồi đánh dấu lại nếu chủ động muốn giữ cả hai. Chọn Hủy để trở
+    về thư viện. Nút Nhập âm thanh ở màn hình chính vẫn nhập trực tiếp.
+46. Chọn Dự án đang mở hoặc đặt tên Dự án mới. Chọn Bài mới cho bài
+    độc lập. Để ghép nhiều bản thu mới, chọn dòng 1 và đặt các dòng
+    tiếp theo thành Cùng bài với dòng 1. Để thêm bản của bài đã có,
+    chọn Bản của… hoặc chọn bài trong Toàn kho rồi bấm Thêm phiên bản.
+    Mono hoặc stereo, tối đa 120 MB mỗi tệp. Tổng dự án tối đa 64 bản,
+    30 phút và 512 MB kể cả ảnh. Xem tổng rồi bấm Nhập. Nếu tệp nguồn
+    đã đổi, kiểm tra lại trước khi nhập. Ctrl+S để lưu bản di động mới.
+47. Hồ sơ mở đúng dự án và bản thu để đổi nhãn hoặc chọn bản chính.
+    Mỗi bài có một bản chính trong từng dự án. Khi thêm phiên bản ở
+    dự án mới, bản đầu tiên tại đó là bản chính. Quyền, ghi chú, phụ
+    đề và trạng thái duyệt cần nhập riêng cho phiên bản mới.
+48. Chọn Video để tới danh sách MP4. Bấm tên kênh để mở lịch sử duyệt
+    của đúng video. Số trong ngoặc là số lần lưu của kênh. Đã đăng là
+    trạng thái do người dùng ghi trong Phát hành. Nếu không còn nháp,
+    chọn Mở bản sao khi đã giữ bản dựng. Video nhập rời thiếu mã bài
+    chỉ xem được trong Phát hành. Ứng dụng không tự đăng lên mạng.
 
 source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.

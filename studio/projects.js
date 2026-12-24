@@ -88,12 +88,11 @@ function fitsProject(ref,bytes) {
   return [...sizes.values()].reduce((a,b)=>a+b,0)<=512*1024*1024
 }
 
-function manifest() {
-  const real=projectTracks()
+function manifest(real=projectTracks(),selected=tr(),name=projectName,at=pos) {
   if(!real.length) return null
   return {
-    format:'TriTon/2',name:projectName,selected:tr().id||real[0].id,
-    millis:tr().buffer?Math.round(pos*1000):0,
+    format:'TriTon/2',name,selected:selected.id||real[0].id,
+    millis:selected.buffer?Math.round(at*1000):0,
     tracks:real.map(t=>({
       id:t.id,song:t.song,master:t.master,label:t.label,filename:t.filename,
       title:t.title===undefined?t.n:t.title,artist:t.artist===undefined?'TriTon Studio':t.artist,
@@ -343,9 +342,10 @@ async function showProjects() {
     field('Tên dự án','renameProject',100)+
     '<div class="actions"><button id="rename" class="outline">Đổi tên</button><button id="newProject" class="outline">Tạo mới</button><button id="openProject" class="outline">Mở .triton</button><button id="archive" class="primary">Lưu thành…</button></div>'+
     '<p class="sub">Tệp .triton chứa cả bản thu và ảnh. Bản nháp tự lưu trên máy. Tạo mới hoặc mở dự án khác sẽ giữ lại bản nháp hiện tại.</p>'+
-    '<button class="outline" id="openBackup">Sao lưu và phục hồi</button>'+
+    '<div class="cols"><button class="outline" id="projectMusic">Thư viện toàn kho</button><button class="outline" id="openBackup">Sao lưu và phục hồi</button></div>'+
     '<div class="sectionTitle lined">Bản nháp trên máy</div><div id="recent" class="scroller"></div>')
   $('openBackup').onclick=showBackup
+  $('projectMusic').onclick=showMusic
   $('renameProject').value=projectName
   const rename=()=>{
     const value=$('renameProject').value.trim()

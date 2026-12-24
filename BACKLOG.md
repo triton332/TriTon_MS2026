@@ -1,10 +1,18 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 09
+
+- MS-05, MS-06 đã có Toàn kho, tìm không dấu theo dự án và mã, đối chiếu tên và tệp, quản lý phiên bản, chọn bản chính trong từng dự án và nhập nhiều tệp sau khi xem trước.
+- MS-08, MS-09 đã nối mã bài và bản thu với lượt xuất, bản dựng đã giữ và lịch sử từng kênh. Các MP4 nhập rời chưa có mã bài được giữ riêng.
+- **P1 · MS-06** Ưu tiên liên kết lại nguồn bị thiếu. Hiển thị nháp bị ảnh hưởng, xem trước đối chiếu mã tệp, kiểm tra thành công trước khi phục hồi và bảo toàn lịch sử.
+- **P1 · MS-10** Đo dung lượng theo kho, thử trên hai máy Windows với thư viện lớn và ổ rời, kiểm tra tệp nguồn thực tế và bản sao trước khi dọn dữ liệu.
+- **P2 · MS-05, MS-09** Bổ sung đối chiếu thủ công các bản mã hóa khác nhau, liên kết video nhập rời với bài sau khi xác nhận và ghi nhật ký chỉnh sửa.
+
 ## Nhánh thử Sprint 08
 
 - MS-10 đã có sao lưu kho đang mở, tùy chọn kèm video, kiểm tra trước khi phục hồi, phục hồi vào kho riêng và chuyển qua lại. Phép thử đã tách hồ sơ nguồn khỏi hồ sơ đích chỉ nhận tệp .tritonbak. Vẫn cần nghiệm thu trên hai máy Windows vật lý với dữ liệu lớn và ổ rời.
 - MS-10 còn thiếu lập lịch sao lưu và quản lý dung lượng theo từng kho. Chưa hỗ trợ gộp kho hoặc mã hóa tệp.
-- Ưu tiên tiếp theo của MS-05 và MS-06 là tìm bài trên nhiều dự án, nhận diện bản trùng và xem trước thay đổi trước khi nhập hàng loạt.
+- Phần tìm trên nhiều dự án và xem trước khi nhập được tiếp tục ở Sprint 09.
 
 ## Nhánh thử Sprint 07
 

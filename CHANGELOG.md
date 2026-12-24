@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 09 · Thư viện toàn kho, 24/12/2026
+
+- Thêm tìm tiếng Việt trên nháp và lịch sử xuất của kho đang mở. Tách đối chiếu mã bài, mã bản thu, tệp và tên. Mở đúng dự án, phiên bản, bản dựng hoặc lịch sử phát hành từng kênh.
+- Thêm bước xem trước khi nhập nhiều tệp. Bỏ chọn tệp nghi trùng, chặn tệp lỗi, kiểm tra lại trước khi lưu một lần, đặt lại quyền và trạng thái duyệt trên bản mới. Giữ định dạng .triton, .tritonbak và lựa chọn kho của S08.
+- Khi thử 1.000 bài, truy vấn tên có số 0384 khớp nhầm giữa mã bản thu. Tách tìm mã theo tiền tố từ tám ký tự và thêm kiểm tra hồi quy vào ứng dụng. Kiểm tra nhập trên hồ sơ trống, sao lưu S08 và dữ liệu thử im lặng. Kết quả Windows gắn với commit trong Actions.
+
 ## Sprint 08 · Sao lưu và phục hồi, 24/12/2026
 
 - Tạo tệp .tritonbak từ nháp, bản dự phòng, tệp nguồn, bản dựng, lịch sử xuất, phát hành, số liệu và mục tiêu. Hỗ trợ kèm MP4 đã liên kết. Đọc lại bản sao trước khi công bố, không ghi đè tệp cùng tên.

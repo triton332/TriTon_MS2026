@@ -1,6 +1,6 @@
-# TriTon Music Studio 2026 · Sprint 08
+# TriTon Music Studio 2026 · Sprint 09
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint08/backup-restore`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint09/music-library`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
 
 ## Chạy bản thử từ mã nguồn
 
@@ -18,13 +18,21 @@ $py = ".\.venv\Scripts\python.exe"
 - **Hồ sơ & bản thu** quản lý phiên bản, bản chính và tình trạng quyền, duyệt, đăng trên YouTube và Facebook. Đây là ghi nhận thủ công.
 - **Ảnh & logo** và tỷ lệ 16:9, 4:5, 9:16 áp dụng cho bản đang chọn. **Xuất loạt** dựng tuần tự, có thể hủy và xem kết quả từng bản.
 
+## Thư viện toàn kho
+
+1. Chọn **Toàn kho** ở cột Thư viện hoặc **Dự án → Thư viện toàn kho**. Tìm không dấu theo bài, nghệ sĩ, tệp, dự án hoặc tám ký tự đầu của mã. Danh sách được đọc từ nháp và lịch sử xuất trong kho đang mở. Muốn đưa dự án nằm ngoài kho vào danh sách, hãy mở tệp .triton trước.
+2. **Trùng tên** gợi ý kiểm tra hai mã bài có tên giống nhau sau khi bỏ dấu. **Trùng tệp** đối chiếu SHA-256 của dữ liệu gốc giữa các mã bản thu. Đổi tên tệp vẫn nhận ra. Thay đổi thẻ hoặc mã hóa lại có thể làm mã tệp khác. Ứng dụng giữ riêng các bài và phiên bản.
+3. **Nhập hàng loạt** kiểm tra WAV, MP3, FLAC, OGG trước khi ghi. Chọn dự án đích, kiểm tra các tệp bỏ chọn, gán phiên bản nếu cần và bấm **Nhập**. Nút **Nhập âm thanh** cũ vẫn nhập trực tiếp. Xem [hướng dẫn mục 43–48](tools/HUONG_DAN.txt).
+4. Chọn **Hồ sơ** ở dòng bản thu để đổi tên phiên bản hoặc chọn bản chính trong dự án đó. **Thêm phiên bản** cho phép dùng mã bài đang xem ngay cả khi tạo một dự án mới. Mỗi bản mới cần xác nhận quyền và duyệt riêng.
+5. Chọn **Video** và tên kênh để xem nhật ký phát hành của đúng MP4. Bộ lọc **Đã đăng** dựa vào trạng thái hiện tại trong hồ sơ phát hành. MP4 nhập rời thiếu liên kết bài vẫn xem trong **Phát hành**.
+
 ## Sao lưu và phục hồi toàn kho
 
-1. Đóng S06 và S07. Giải nén S08 vào thư mục chương trình riêng. Khi chưa đổi kho, S08 mở kho gốc dùng chung với S06 và S07. Mỗi thời điểm chỉ chạy một bản.
+1. Đóng các bản trước. Giải nén S09 vào thư mục chương trình riêng. S09 dùng lại kho đang chọn ở S08, mặc định là kho gốc. Mỗi thời điểm chỉ chạy một bản.
 2. Mở **Dự án → Sao lưu và phục hồi**. Kiểm tra tên kho đang dùng. **Tạo bản sao** ghi tệp `.tritonbak` mới rồi đọc lại và đối chiếu trước khi bàn giao. Nên giữ bản sao trên ổ khác. Tệp chứa dữ liệu riêng, không mã hóa. Chỉ mở bản sao từ nguồn tin cậy.
 3. Mặc định ứng dụng kèm các MP4 liên kết trong Phát hành. Nếu thiếu video, dùng **Phát hành → Chọn lại tệp** hoặc bỏ chọn **Kèm MP4 đã liên kết** để giữ hồ sơ và các dữ liệu còn lại. Tệp .triton rời, báo cáo Excel, video chưa liên kết và các kho khác cần lưu riêng.
-4. Chọn **Kiểm tra tệp** để xem ngày, dung lượng và số lượng từng nhóm dữ liệu. Chỉ khi chọn **Phục hồi vào kho mới** ứng dụng mới tạo bản phục hồi riêng. Nếu muốn chuyển máy, chỉ cần chép tệp sao lưu đã kiểm tra và mở bằng S08 trên máy đích.
-5. Chọn **Mở kho vừa phục hồi**, sau đó chọn nháp trong **Dự án**. S08 nhớ kho vừa mở. Trở về kho trước bằng **Dự án → Sao lưu và phục hồi → Kho trên máy → Mở kho**. Không có bước gộp hoặc ghi đè kho. Xem [hướng dẫn mục 36–42](tools/HUONG_DAN.txt).
+4. Chọn **Kiểm tra tệp** để xem ngày, dung lượng và số lượng từng nhóm dữ liệu. Chỉ khi chọn **Phục hồi vào kho mới** ứng dụng mới tạo bản phục hồi riêng. Nếu muốn chuyển máy, chỉ cần chép tệp sao lưu đã kiểm tra và mở bằng S09 trên máy đích.
+5. Chọn **Mở kho vừa phục hồi**, sau đó chọn nháp trong **Dự án**. S09 nhớ kho vừa mở. Trở về kho trước bằng **Dự án → Sao lưu và phục hồi → Kho trên máy → Mở kho**. Không có bước gộp hoặc ghi đè kho. Xem [hướng dẫn mục 36–42](tools/HUONG_DAN.txt).
 
 ## Theo dõi hiệu quả sau phát hành
 
@@ -45,7 +53,7 @@ $py = ".\.venv\Scripts\python.exe"
 - **Thiết kế** có bốn mẫu theo thể loại và mẫu nguyên bản. Chọn mẫu trước, rồi kéo chữ và chỉnh phông, cỡ hoặc màu theo từng tỷ lệ. Nền và logo có tùy chọn chuyển động.
 - **Lời & phụ đề** nhập LRC theo dòng hoặc chia đều thời gian cho văn bản TXT. Kiểm tra mốc trước khi xuất. Phụ đề được ghi vào hình.
 - **Xuất loạt** cho phép chọn một bản thu và nhiều tỷ lệ cùng lượt. **Lịch sử** lưu trên máy sau khi FFprobe kiểm tra đầu ra. Không đưa tệp dự án, lời, bản thu hay cơ sở dữ liệu lịch sử vào Git.
-- S08 dùng TriTon/2 và đọc được tệp .triton của S03 đến S07. Hãy lưu thành tệp mới để giữ khả năng quay lại S03.
+- S09 dùng TriTon/2 và đọc được tệp .triton của S03 đến S08. Hãy lưu thành tệp mới để giữ khả năng quay lại S03.
 
 ## Dựng lại từ lịch sử
 
@@ -53,13 +61,13 @@ $py = ".\.venv\Scripts\python.exe"
 2. Trong **Lịch sử**, bật **Chỉ hiện bản dựng đã giữ**, chọn **Mở bản sao**. Dự án hiện tại được lưu nháp trước. Dự án mới chứa một bản thu với đúng tỷ lệ, hình, chữ, hiệu ứng, lời và thiết lập đã xuất. Quyền, trạng thái duyệt và URL cần xác nhận lại.
 3. **Ctrl+S** lưu dự án di động. **Chi tiết → Bỏ bản dựng** yêu cầu xác nhận. Video, dòng lịch sử và dự án đã mở vẫn còn.
 
-Kho gốc của S06, S07 và S08 nằm tại `%LOCALAPPDATA%\TriTonStudioS06`. Bản dựng đã giữ bao gồm cả lời trong SQLite và tham chiếu đến tệp nguồn dùng chung trên máy. Dữ liệu không mã hóa. Xem [chi tiết lưu trữ](tools/HUONG_DAN.txt) trước khi dọn máy.
+Kho gốc của S06 đến S09 nằm tại `%LOCALAPPDATA%\TriTonStudioS06`. Bản dựng đã giữ bao gồm cả lời trong SQLite và tham chiếu đến tệp nguồn dùng chung trên máy. Dữ liệu không mã hóa. Xem [chi tiết lưu trữ](tools/HUONG_DAN.txt) trước khi dọn máy.
 
 ## Kiểm tra và khôi phục
 
-[Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Hồ sơ riêng TriTonStudioS08-test kiểm tra số liệu, Excel, sao lưu, phục hồi và chuyển kho. Quy trình mở lại EXE trong hồ sơ trống thứ hai với duy nhất tệp sao lưu sau khi đổi tên kho nguồn. Không đưa dữ liệu thử vào gói tải xuống.
+[Workflow Windows](.github/workflows/windows_preview.yml) chạy test, đóng gói EXE rồi mở bản sao ở thư mục khác. Phép kiểm tra tích hợp tạo hai phiên bản từ WAV im lặng, thử phục hồi nháp, mở tệp di động, xuất loạt dọc rồi xuất ngang. Hồ sơ riêng TriTonStudioS09-test kiểm tra số liệu, Excel, sao lưu, phục hồi và chuyển kho. Quy trình mở lại EXE trong hồ sơ trống thứ hai với duy nhất tệp sao lưu sau khi đổi tên kho nguồn. EXE kiểm tra truy vấn tiếng Việt, mở lịch sử duyệt, hủy nhập, từ chối tệp thay đổi và ghi bốn bản thu theo hai mã bài. Không đưa dữ liệu thử vào gói tải xuống.
 
-[Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S07](https://github.com/triton332/TriTon_MS2026/tree/3599e4c8e14d1d5dc35ff5a61de4eab329c6e603), đóng S08 rồi mở S07. Bản S07 chỉ dùng kho gốc. Các sửa đổi trực tiếp trong kho gốc vẫn còn. Nếu muốn chuyển một dự án từ kho phục hồi sang S07, lưu riêng dưới dạng .triton.
+[Bộ kiểm tra MP4](tools/verify_mv.py) giải mã từng khung để kiểm tra mốc bật và tắt phụ đề trên ba tỷ lệ, đối chiếu lịch sử và tệp dự án. Để quay lại [S08](https://github.com/triton332/TriTon_MS2026/tree/af70089d55283cc0346042f3f65139415937f4ac), đóng S09 và mở S08. Hai bản dùng chung dữ liệu. Việc đổi ứng dụng giữ nguyên các chỉnh sửa. Để xem lại dữ liệu trước lần nhập, phục hồi bản sao lưu cũ vào kho riêng.
 
 ## Hướng dẫn cũ dành cho v13.2
 

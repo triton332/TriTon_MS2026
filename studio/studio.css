@@ -1541,3 +1541,63 @@ dialog .keepOption input,dialog .onlyKept input {margin:0; flex:none}
 #vaultStatus {color:var(--hi)}
 #vaultProgress {height:12px}
 @media(max-height:710px){.vaultBox{padding:12px;gap:8px} #vaultGrid>div{padding:10px}}
+
+/* The cross-project library shares the editor's keyboard and modal guards. */
+#allMusic {padding:5px 7px;color:var(--hi);font-size:12px;background:#293329;white-space:nowrap}
+#allMusic:hover {background:#364433}
+#modal.music {width:min(1010px,95vw);padding:20px 23px;background:var(--bg);overflow:auto}
+#modal.music .stack {grid-template-columns:minmax(0,1fr);margin-top:12px;gap:12px}
+#modal.music .stack>* {min-width:0}
+.musicTools,.musicFooter {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.musicTools .primary,.musicFooter .primary {padding:11px 20px}
+#musicTabs {display:flex;flex-wrap:wrap}
+#dialogbody .stack .musicTab {font-size:12px;color:#bdc2cb;padding:8px 11px;margin-right:5px;white-space:pre}
+#dialogbody .stack .musicTab[aria-pressed=true] {background:#313d2b;color:var(--hi)}
+#musicBody {display:grid;grid-template-columns:33% minmax(0,1fr);height:clamp(285px,calc(86vh - 226px),545px);border-radius:10px;border:1px solid var(--edge);overflow:hidden}
+#musicLeft {min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#15171b;border-right:1px solid var(--edge)}
+.musicScroll {overflow:auto;min-height:0;min-width:0;scrollbar-gutter:stable}
+.musicScroll::-webkit-scrollbar {width:7px}
+.musicScroll::-webkit-scrollbar-thumb {border-radius:10px;background:#454950}
+#musicPages {padding:3px 9px;border-top:1px solid var(--edge)}
+#musicPages .musicPage {font-size:19px;padding:2px 12px}
+#musicList {padding:6px}
+#musicList .musicItem {display:grid;text-align:left;width:100%;gap:5px;padding:13px;grid-template-columns:minmax(0,1fr);justify-items:start}
+#musicList .musicItem>* {max-width:100%}
+#musicList .musicItem[aria-current=true] {background:#2a3129;box-shadow:inset 3px 0 var(--hi)}
+#musicList .musicItem[aria-current=true] strong {color:var(--hi)}
+#musicList small {font-size:12px;font-weight:400;color:#b4bac3}
+#musicList span {font-size:11px}
+#musicDetail {background:#1c1f24;padding:17px 20px}
+#musicDetail .entry,#musicPreview .entry {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:9px 0}
+#musicDetail .entry .name,#musicPreview .name {font-size:13px;margin-bottom:4px}
+#musicDetail .musicHeading {padding:0;grid-template-columns:minmax(0,1fr) auto}
+#musicDetail .musicShortcuts {display:grid;grid-auto-flow:column;gap:6px}
+#musicDetail .musicHeading .name {font-weight:700;font-size:18px;white-space:normal}
+#musicDetail .sectionTitle {border-top:1px solid #363a41;padding-top:14px;margin:15px 0 8px;font-size:13px}
+#musicDetail .musicProject {font-size:12px;color:#c0c6cf;margin-top:8px;padding:7px 10px;background:#262a30;border-radius:5px}
+#musicDetail .entry button {padding:7px 10px;font-size:12px}
+#musicDetail .musicVideo {padding:0 0 10px}
+#musicDetail .musicVideo+.musicVideo {border-top:1px solid #30343a}
+#musicDetail .musicVideo .entry {grid-template-columns:minmax(0,1fr) auto}
+.musicChannels {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#musicDetail .musicChannel {font-size:12px;background:#262a30;border:1px solid #3a3e46}
+#musicDetail .musicChannel:hover {border-color:var(--hi)}
+#musicDetail .musicHeading .sub {user-select:text}
+#modal .musicGood {color:var(--hi)}
+#modal .musicWarn {color:#f3c488}
+.musicNotice {margin-top:13px;background:#302b24;border-radius:7px;font-size:12px;line-height:1.5;padding:10px 12px}
+#musicDetail .musicNotice select {margin-top:8px;padding:6px}
+.musicEmpty {color:var(--dim);padding:14px}
+#musicPreview {height:min(420px,calc(86vh - 310px));min-height:180px;background:#191c20;border:1px solid var(--edge);border-radius:9px;padding:0 12px}
+#musicPreview .entry {grid-template-columns:22px minmax(0,1fr) minmax(0,31%);padding:14px 0}
+#musicPreview .entry+.entry {border-top:1px solid var(--edge)}
+#musicPreview input {margin-left:0}
+#musicPreview .name {white-space:normal}
+.musicFooter {grid-template-columns:minmax(0,1fr) auto auto;font-size:13px}
+@media(max-width:1050px){
+  #allMusic {font-size:11px;padding:5px}
+  aside>.row:first-child .titleicon {display:none}
+  #modal.music {padding:16px}
+  #dialogbody .stack .musicTab {padding:7px 9px}
+  #musicDetail {padding:14px}
+}

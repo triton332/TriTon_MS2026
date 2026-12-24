@@ -16,7 +16,7 @@ RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
 SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS08-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS09-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -44,7 +44,7 @@ from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
 from studio.projects import Library
-from studio import backup
+from studio import backup, music_library
 from studio.snapshots import capture, reopen, retained_media
 from sqlite3 import Error as SQLiteError
 from studio.exporter import Cancelled, encode, validate, size_for
@@ -110,7 +110,7 @@ class ProjectBridge(QObject):
 
     def update_title(self):
         suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
-        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 08" + suffix)
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 09" + suffix)
 
     @pyqtSlot()
     def cancelBackup(self):
@@ -174,6 +174,15 @@ class ProjectBridge(QObject):
                     self.window, "Xóa bản nháp", "Xóa bản nháp này trên máy? Tệp .triton đã lưu vẫn được giữ.",
                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
                 self.db.discard(data)
+        elif action == "musicOpen":
+            return self.stage(music_library.locate(self.db, data), data["key"])
+        elif action == "musicCommit":
+            count = music_library.commit(self.db, data)
+            self.pending = None
+            self.db.readable.clear()
+            return count
+        elif action == "musicAbort":
+            self.db.abort()
         elif action == "restore":
             doc, _ = self.db.snapshot(data)
             return self.stage(doc, data)
@@ -219,6 +228,9 @@ class ProjectBridge(QObject):
                 def operation():
                     self.db.save(target, doc)
                     return {"name": target.name}
+            elif action == "musicScan":
+                def operation():
+                    return music_library.scan(self.db)
             elif action in ("backupCreate", "backupInspect", "backupRestore", "workspaceSelect"):
                 if self.window.bridge.worker or self.window.bridge.temp or self.db.upload:
                     raise ValueError("Đợi nhập hoặc xuất tệp hoàn tất trước khi đổi kho.")
@@ -580,7 +592,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS08-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS09-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():
