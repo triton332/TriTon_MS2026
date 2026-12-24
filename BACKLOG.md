@@ -1,5 +1,13 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 11
+
+- **P0 · S11** Nền tảng composition: 7 lớp + master, track timing/alpha/order, kéo clip và chữ, inspector, live preview, lưu/xuất/khôi phục. Chờ nghiệm thu Windows vật lý.
+- **P1 · S12** Ảnh/video/slideshow, chọn nguồn, trim, loop; schema clip nhiều nguồn và tham chiếu nội dung trong kho.
+- **P1 · S13–S16** Keyframe và hiệu ứng, 16 visualizer, lyric/tap sync và 20 text animation. Mỗi sprint có kiểm thử preview/render.
+- **P1 · S17–S18** Templates/branding, render parity Full HD/2K/4K, kiểm tra MV 4–5 phút trên Windows; sau đó mới nghiệm thu V2.0.
+- Hoãn tự động sao lưu và dọn kho; các chức năng S10 tiếp tục giữ nguyên.
+
 ## Nhánh thử Sprint 10
 
 - MS-06 đã có kiểm tra mã nội dung, chỉ ra dự án bị ảnh hưởng, tìm lại từ tệp hoặc thư mục, xem trước, chọn lọc, kiểm tra lại và phục hồi nguồn. MP4 được liên kết lại theo hồ sơ. Bản hỏng được giữ riêng.

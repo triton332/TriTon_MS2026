@@ -23,6 +23,7 @@ def capture(cfg, library):
     doc = dict(format="TriTon/2", name=name[:100], selected=track["id"], millis=0, tracks=[track])
     raw = dump(doc)
     design, mv = track["design"], cfg["mv"]
+    check(design.get("composition") == mv.get("composition"))
     check(design["motion"] == mv["motion"] and design["logo"] == mv["logo"])
     check(bool(track["logo"]) == mv["hasLogo"])
     check([[t, bool(s)] for t, s in design["cues"]] == mv["cues"])

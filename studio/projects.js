@@ -708,6 +708,31 @@ async function testProjects(good) {
   await addPicture('logo',image)
   design().logo=1
   design().layouts[2].title.size=65
+  // Exercise the actual inspector, then carry the composition through all
+  // three exports, portable archive, snapshot, backup and clean restore.
+  openDesigner(true)
+  designerSelect('title')
+  $('designerStart').value='.100'
+  $('designerEnd').value='.600'
+  $('designerEnd').dispatchEvent(new Event('change'))
+  if(layerById('title').start!==100||layerById('title').end!==600) throw Error('Timeline timing')
+  designerSelect('artist')
+  $('designerOpacity').value='75'
+  $('designerOpacity').dispatchEvent(new Event('change'))
+  if(layerById('artist').opacity!==75) throw Error('Layer opacity')
+  designerSelect('visualizer')
+  $('designerEnabled').click()
+  if(layerById('visualizer').enabled) throw Error('Layer visibility')
+  $('designerEnabled').click()
+  designerSelect('cover')
+  $('designerUp').click()
+  if(composition().layers[4].id!=='cover') throw Error('Layer ordering')
+  $('designerDown').click()
+  if(composition().layers[3].id!=='cover') throw Error('Layer ordering reset')
+  designerSelect('title')
+  if(layerOpacity(layerById('title'),.099)!==0||layerOpacity(layerById('title'),.1)!==1||
+     layerOpacity(layerById('title'),.6)!==0) throw Error('Preview timing')
+  openDesigner(false)
   changed()
   if(!await flushDraft()) throw Error('MV draft failed')
   const savedDoc=manifest()

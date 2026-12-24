@@ -1,5 +1,20 @@
 # Lộ trình phát triển
 
+## Advanced MV Designer V2.0
+
+| Sprint | Phạm vi |
+| --- | --- |
+| S11 | Model lớp/timeline, thao tác, inspector và preview/render cơ sở |
+| S12 | Nền ảnh/video, slideshow, trim và loop |
+| S13 | Keyframe, chuyển động, transitions |
+| S14 | 16 audio visualizer |
+| S15 | Lyric editor, tap-to-sync, timeline và sửa hàng loạt |
+| S16 | Typography, 20 text animations |
+| S17 | Templates, branding |
+| S18 | Render Full HD/2K/4K, ba tỷ lệ, MV dài và nghiệm thu Windows |
+
+V2.0 production chỉ sau khi người dùng nghiệm thu output MV thực tế. V3 AI sync/storyboard/analysis là hướng sau V2.
+
 **Mục tiêu hiện hành** · [v13.2](PROJECT_MASTER_SPEC.md) ổn định ứng dụng desktop trên Windows. Các phiên bản sau là đề xuất để xác định thứ tự đầu tư. Chưa ấn định ngày phát hành.
 
 ## v13.2

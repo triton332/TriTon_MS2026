@@ -120,6 +120,9 @@ def verify(folder):
             check(not track["notes"] and track["channels"] == [
                 dict(rights=0, state=0, url="") for _ in range(2)], "Old approval or notes retained")
             check(track["design"]["cues"] == [[200, "Kiểm thử có dấu"], [700, ""]], "Bad subtitle data")
+            comp = track["design"]["composition"]
+            layers = {r["id"]:r for r in comp["layers"]}
+            check(layers["title"]["start"] == 100 and layers["title"]["end"] == 600 and layers["artist"]["opacity"] == 75, "Composition snapshot mismatch")
             for ref in (track["audio"], track["cover"], track["logo"]):
                 check(len(ref) == 64 and set(ref) <= set("0123456789abcdef"), "Bad reference")
                 source = folder / "Projects" / "media" / ref
@@ -185,6 +188,16 @@ def verify(folder):
         pixels = np.frombuffer(raw, dtype=np.uint8).reshape(30, 72, width//2)
         lit = np.flatnonzero((pixels > 190).sum(axis=(1, 2)) > 120).tolist()
         check(lit == list(range(6, 21)), f"Unexpected caption frames {lit}")
+        # Title is absent before frame 3 and from frame 18; the central
+        # title row has no other white layer. Inspect the actual encoded MP4.
+        centre = round(height * (447 + ( [810,1800,2560][aspect] - 810)/2) / [810,1800,2560][aspect])
+        raw = subprocess.check_output([
+            "ffmpeg", "-nostdin", "-v", "error", "-i", str(file), "-an",
+            "-vf", f"crop={width//2}:32:{width//4}:{centre-16}", "-pix_fmt", "gray", "-f", "rawvideo", "-"
+        ], timeout=45)
+        title_pixels = (np.frombuffer(raw,dtype=np.uint8).reshape(30,32,width//2)>220).sum(axis=(1,2))
+        check(min(title_pixels[3:18]) > max(np.r_[title_pixels[:3],title_pixels[18:]]) + 30, f"Title timing mismatch {title_pixels.tolist()}")
+        print(f"Advanced timeline MP4 title timing OK {width}x{height}, frames 3-17")
         print(f"Caption timing OK {width}x{height}, frames 6-20")
     print("One source, three history records, portable archive OK")
     print("Three retained builds verified with media, timing and fresh review states")

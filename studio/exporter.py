@@ -97,14 +97,22 @@ def encode(folder, dest, cfg, stop, progress):
                     if stop.is_set():
                         raise Cancelled
                     frame = compositor.background(background, index) if compositor else background.copy()
-                    draw = ImageDraw.Draw(frame)
-                    for x, level in zip(columns, row):
-                        length = max(1, round(int(level) * ratio))
-                        y = bottom - length if cfg["mode"] else center - length // 2
-                        draw.rounded_rectangle((x, y, x+width-1, y+length-1),
-                                               radius=width//2, fill=cfg["color"])
-                    if compositor:
-                        compositor.overlay(frame, index)
+                    def draw_visualizer(target, alpha=1):
+                        canvas = target if alpha == 1 else target.copy()
+                        draw = ImageDraw.Draw(canvas)
+                        for x, level in zip(columns, row):
+                            length = max(1, round(int(level) * ratio))
+                            y = bottom - length if cfg["mode"] else center - length // 2
+                            draw.rounded_rectangle((x, y, x+width-1, y+length-1),
+                                                   radius=width//2, fill=cfg["color"])
+                        if alpha < 1:
+                            target.paste(Image.blend(target, canvas, alpha))
+                    if compositor and compositor.layers is not None:
+                        compositor.overlay(frame, index, draw_visualizer)
+                    else:
+                        draw_visualizer(frame)
+                        if compositor:
+                            compositor.overlay(frame, index)
                     proc.stdin.write(frame.tobytes())
                     percent = min(99, int(100 * (index+1) / frames))
                     if last != percent:

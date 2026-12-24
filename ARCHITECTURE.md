@@ -1,5 +1,11 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## S11 · Composition V1 (trên nền TriTon/2)
+
+`studio/composition.js` gồm model phiên bản 1 và controller timeline. `studio/composition.py` kiểm tra nghiêm schema cố định; `studio/mv.js` tạo PNG riêng cho bìa, tiêu đề, nghệ sĩ, logo, cue; `studio/mv.py` ghép theo thứ tự đáy → đỉnh, truyền visualizer từ exporter qua callback. `composition.layers`: id ổn định, enabled, opacity nguyên 0–100, start/end mili giây, end null = hết bài. Âm thanh master không nằm trong visual stack. Background cố định dưới cùng. Mỗi lớp một clip; clip mới/asset ID, keyframe, visualizer registry, cue editor và template sẽ cần schema mới, migration và kiểm tra preview/render/backup đồng bộ. Dữ liệu S10 không có composition tiếp tục dùng type.png và đường dựng cũ. Không trực tiếp đọc đường dẫn từ project.
+
+Mốc nền S10 `ac76f6becc99b5ec976e6d26a35f7d77d176ef38`, nhánh riêng `feature/advanced-mv-designer`.
+
 ## Bản phát triển Sprint 01
 
 Giao diện khởi động trống và nạp tệp vào cùng một viewer. Cấu hình khôi phục độ phân giải. Worker báo trạng thái và log qua tín hiệu Qt. MoviePy 2.2.1 dựng trong thư mục tạm trước khi chuyển kết quả hoàn chỉnh sang tên MP4 riêng ở `dist/`. Gói nguồn gồm 10 tệp, không phụ thuộc WAV mặc định. Bảng dưới đây mô tả mốc khởi đầu v13.1 để đối chiếu.

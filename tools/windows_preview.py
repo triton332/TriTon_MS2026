@@ -16,7 +16,7 @@ RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
 SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS10-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS11-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -643,7 +643,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS10-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS11-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():
@@ -652,7 +652,7 @@ def main():
         return 1
     trace("Creating browser")
     window = Studio()
-    # S10 retains unreferenced media for review. Never discard it at startup.
+    # S11 retains unreferenced media for review. Never discard it at startup.
     trace("Showing window")
     window.show()
     if SMOKE:

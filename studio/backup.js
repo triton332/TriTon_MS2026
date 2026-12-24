@@ -16,7 +16,7 @@ function applyWorkspace(meta,reset=false) {
   }
   $('projects').title=workspaceKey?'Kho phục hồi · '+meta.name:'Quản lý dự án (Ctrl+O)'
   $('projects').classList.toggle('copyActive',!!workspaceKey)
-  $('version').textContent=workspaceKey?'S10 · Bản sao':'S10'
+  $('version').textContent=workspaceKey?'S11 · Bản sao':'S11'
 }
 async function initWorkspace() {
   projectApi.backupProgress.connect((phase,pct)=>{
@@ -145,7 +145,8 @@ async function runBackup(action,data={}) {
     lastDraftOK=true
     $('filter').value=''
     select(0)
-    setEditing(false)
+    if(designerOpen) openDesigner(false)
+    else setEditing(false)
     applyWorkspace(result,true)
     draftState('Chưa mở nháp')
     statsData=rel=null
@@ -195,6 +196,7 @@ async function testBackup(incoming=false) {
     await openBuild(history.rows[0].key)
     if(!projectTracks().length || !lastDraftOK || aspectNo()!==history.rows[0].aspect)
       throw Error('Restored snapshot could not be reopened')
+    if(!design().composition||layerById('title').start!==100||layerById('title').end!==600) throw Error('Composition restore failed')
     await testMusicHistory()
   }
   await runBackup('workspaceSelect',{key:''})

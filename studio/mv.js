@@ -108,6 +108,7 @@ function sceneCrop(H,hasCover) {
   return {left,width}
 }
 
+let backgroundAlphaPreview=1
 function paintBase(canvas,time,output=false) {
   const k=aspectNo(), H=heightsMV[k], scale=canvas.width/1440
   const a=canvas.getContext('2d'), m=tr().media||{}
@@ -134,6 +135,13 @@ function paintBase(canvas,time,output=false) {
   a.fillStyle=shade
   a.fillRect(0,0,1440,H)
   a.restore()
+  if(!output) {
+    backgroundAlphaPreview=design().composition?layerOpacity(layerById('background'),time):1
+    if(backgroundAlphaPreview<1) {
+      a.fillStyle='#101114'; a.globalAlpha=1-backgroundAlphaPreview;
+      a.fillRect(0,0,1440,H); a.globalAlpha=1
+    }
+  }
 }
 function drawLogo(a,time) {
   const logo=tr().media && tr().media.logo
@@ -141,11 +149,11 @@ function drawLogo(a,time) {
   const img=logo.img, f=Math.min(210/img.width,96/img.height)
   const phase=(1-Math.cos(time*Math.PI/3))/2
   a.save()
-  if(design().logo===2) a.globalAlpha=1-.45*phase
+  if(design().logo===2) a.globalAlpha*=1-.45*phase
   a.drawImage(img,1376-img.width*f,52+(design().logo===1?17*phase:0),img.width*f,img.height*f)
   a.restore()
 }
-function drawType(a,H,scale,preview) {
+function drawCover(a,H) {
   const m=tr().media||{}
   if(m.cover) {
     const side=H>810?Math.min((H-810)/2+110,580):232
@@ -157,6 +165,9 @@ function drawType(a,H,scale,preview) {
     coverImage(a,m.cover.img,720-side/2,top,side,side)
     a.restore()
   }
+}
+function drawType(a,H,scale,preview) {
+  drawCover(a,H)
   for(const key of ['artist','title']) {
     paintWords(a,key,labelFor(key,0),H,scale,preview&&editing&&key===selectedLayer)
   }
@@ -176,6 +187,7 @@ function movieConfig(cfg) {
     top:Math.max(0,Math.floor((y-1.25*cap.size-8)*scale)),
     cues:d.cues.map(c=>[c[0],!!c[1]])
   }
+  if(d.composition) cfg.mv.composition=copyData(d.composition)
   cfg.record={id:tr().id,song:tr().song,audio:tr().audio,source:tr().filename,
     version:tr().label,project:projectName,preset:presets[d.preset].name,
     artist:tr().artist===undefined?'TriTon Studio':tr().artist}
@@ -195,8 +207,17 @@ async function sendLayers(cfg) {
     const raw=layer.toDataURL('image/png').split(',')[1]
     if(!raw || !await call('addLayer',name,raw)) throw Error(cancelled?'Đã hủy.':'Không thể lưu lớp hình tạm. Kiểm tra dung lượng trống.')
   }
-  drawType(a,H,scale,false)
-  await push('type.png')
+  if(cfg.mv.composition) {
+    for(const key of ['cover','artist','title']) {
+      a.clearRect(0,0,1440,H)
+      if(key==='cover') drawCover(a,H)
+      else paintWords(a,key,labelFor(key,0),H,scale)
+      await push(key+'.png')
+    }
+  } else {
+    drawType(a,H,scale,false)
+    await push('type.png')
+  }
   if(cfg.mv.hasLogo) {
     a.clearRect(0,0,1440,H)
     drawLogo(a,0)
@@ -254,6 +275,7 @@ function applyPreset(index) {
   const p=presets[index], old=design()
   const d=defaultDesign(index)
   d.cues=old.cues
+  if(old.composition) d.composition=copyData(old.composition)
   tr().design=d
   setTheme(p.theme)
   mode=p.mode
@@ -287,14 +309,17 @@ function stageBounds() {
 }
 function beginType(e) {
   if(!editing || busy || importing || e.button!==0) return
+  if(typeof designerOpen!=='undefined' && designerOpen && !textLayer(designerSelected)) return
   const b=stageBounds(), H=heightsMV[aspectNo()]
   const x=(e.clientX-b.left)*1440/b.width,y=(e.clientY-b.top)*H/b.height
   for(const key of [selectedLayer,...['artist','title','caption'].filter(k=>k!==selectedLayer)]) {
+    if(design().composition&&!layerOpacity(layerById(key),pos)) continue
     const text=labelFor(key,pos)
     if(!text && (key!==selectedLayer || (key==='caption' && design().cues.length))) continue
     const rect=pose(layout()[key],text||'Vị trí phụ đề',H)
     if(Math.abs(x-rect.x)<=rect.width/2+14 && Math.abs(y-rect.y)<=rect.height/2+14) {
       selectedLayer=key
+      if(typeof designerOpen!=='undefined' && designerOpen) designerSelected=key
       dragType={dx:x-rect.x,dy:y-rect.y,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
       $('stage').setPointerCapture(e.pointerId)
       syncMV()
@@ -318,7 +343,7 @@ function endType(e) {
   if(e.type==='pointerup') moveType(e)
   const moved=dragType.moved
   dragType=null
-  if(moved) changed()
+  if(moved) {changed(); if(typeof syncDesigner==='function') syncDesigner()}
 }
 
 function showLyrics() {
@@ -457,6 +482,7 @@ function syncMV() {
   $('editLyrics').textContent='Lời & phụ đề'+(d.cues.length?' · '+d.cues.length+' mốc':'')
   setGroup('ink',style.ink)
   setGroup('looks',d.preset)
+  if(typeof syncDesigner==='function') syncDesigner()
 }
 function setEditing(value) {
   editing=value

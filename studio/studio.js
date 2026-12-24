@@ -349,19 +349,39 @@ function measure(t) {
   return levels
 }
 
-function visual() {
-  if(design().motion) paintBase($('art'),pos)
-  let a = $('visual').getContext('2d')
-  a.clearRect(0, 0, 1440, a.canvas.height);
+function drawBars(a,time) {
   a.save(); a.translate(0,(a.canvas.height-810)/2)
   a.fillStyle = colors[tint]
-  measure(pos).forEach((h, i) => {
+  measure(time).forEach((h, i) => {
     a.beginPath();
     a.roundRect(212 + i * 6.6, mode ? 678 - h : 614 - h / 2, 3.5, h, 2);
     a.fill()
   })
   a.restore()
-  showLayers(a)
+}
+function visual() {
+  if(design().motion || backgroundAlphaPreview!==(design().composition?layerOpacity(layerById('background'),pos):1)) paintBase($('art'),pos)
+  let a = $('visual').getContext('2d')
+  a.clearRect(0, 0, 1440, a.canvas.height)
+  if(design().composition) {
+    for(const row of design().composition.layers.slice(1)) {
+      const alpha=layerOpacity(row,pos)
+      if(!alpha) continue
+      a.save()
+      a.globalAlpha=alpha
+      const H=a.canvas.height
+      if(row.id==='visualizer') drawBars(a,pos)
+      else if(row.id==='logo') drawLogo(a,pos)
+      else if(row.id==='cover') drawCover(a,H)
+      else paintWords(a,row.id,labelFor(row.id,pos),H,1,
+         editing && row.id===selectedLayer && (!designerOpen || designerSelected===row.id))
+      a.restore()
+    }
+  } else {
+    drawBars(a,pos)
+    showLayers(a)
+  }
+  if(typeof designerCursor==='function') designerCursor()
 }
 
 function ruler() {

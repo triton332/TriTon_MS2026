@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S10</b>
+<b id="version">S11</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -69,6 +69,7 @@
 <button data-i="bars">Phổ tần</button>
 </div>
 <div class="row">
+<button id="advancedMV" class="outline compact" aria-pressed="false" title="Mở timeline nhiều lớp">MV Designer</button>
 <button id="editMV" title="Thiết kế MV" aria-pressed="false" class="compact outline" data-i="tune">Thiết kế</button>
 <select id="aspect" class="tiny" aria-label="Tỷ lệ video"><option>16:9</option><option>4:5</option><option>9:16</option></select>
 <button id="full" title="Toàn màn hình" data-i="full">
@@ -179,7 +180,37 @@
 <button id="save" class="outline" data-i="save">Lưu cấu hình</button>
 </section>
 </div>
+<section id="advancedPane" hidden>
+  <div class="row spread"><h2>Thuộc tính lớp</h2><button id="designerClose" class="outline">Xong</button></div>
+  <div id="designerLayerName"></div>
+  <div id="designerAudio" class="sub" hidden>Âm thanh gốc được giữ nguyên khi xuất. Thanh này dùng để định vị thời gian.</div>
+  <div id="designerControls">
+    <div class="advFields"><label>Độ rõ (%)<input id="designerOpacity" type="number" min="0" max="100" step="1"></label><label class="advCheck">Hiển thị<input id="designerEnabled" type="checkbox"></label></div>
+    <div class="advFields"><label>Bắt đầu (s)<input id="designerStart" type="number" min="0" step=".001"></label><label>Kết thúc (s)<input id="designerEnd" type="number" min="0" step=".001" placeholder="Hết bài"></label></div>
+    <div class="row spread"><button id="designerUp" class="outline">Lên lớp</button><button id="designerDown" class="outline">Xuống lớp</button><button id="designerReset" title="Đặt lại thời gian, độ rõ và hiển thị">Đặt lại</button></div>
+    <div id="designerText" hidden>
+      <label id="designerContentLabel">Nội dung<input id="designerContent" type="text" maxlength="68"></label>
+      <div class="advFields"><label>X (%)<input id="designerX" type="number" min="0" max="100" step=".1"></label><label>Y (%)<input id="designerY" type="number" min="0" max="100" step=".1"></label></div>
+      <div class="advFields"><label>Cỡ chữ<input id="designerSize" type="number" min="14" max="140"></label>
+      <label>Phông chữ<select id="designerFont"><option value="0">Studio Serif</option><option value="1">Inter</option><option value="2">Inter Bold</option></select></label></div>
+      <label>Màu chữ<select id="designerInk"><option value="0">Kem</option><option value="1">Trắng</option><option value="2">Lục</option><option value="3">Vàng</option><option value="4">Tím</option><option value="5">Lam</option></select></label>
+    </div>
+    <div id="designerMotion" hidden><label>Chuyển động<select id="designerMotionSelect"></select></label></div>
+    <button id="designerMedia" class="outline" hidden>Ảnh &amp; logo</button>
+    <button id="designerLyrics" class="outline" hidden>Chỉnh lời &amp; phụ đề</button>
+    <button id="designerWave" class="outline" hidden>Thiết lập sóng nhạc</button>
+  </div>
+  <div id="designerNotice" class="warning" role="status"></div>
+</section>
+<div id="advancedTimeline" hidden>
+  <div class="row spread advHead"><div><h2>Timeline nhiều lớp</h2><small id="designerSong"></small></div><span id="advancedTime"></span>
+    <label class="row">Thu phóng<select id="designerZoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+  </div>
+  <div id="designerScroll"><div id="designerTracks"></div></div>
+  <small class="advHint">Kéo thân clip để di chuyển, kéo hai mép để cắt thời gian hiển thị. Chọn lớp để chỉnh chính xác.</small>
+</div>
 <div id="timeline">
+<div id="classicTimeline">
 <div class="row spread timelineHead">
 <div class="row">
 <i data-i="waves" class="titleicon">
@@ -198,6 +229,7 @@
 </div>
 <canvas id="ruler" class="ruler" tabindex="0" role="slider" aria-label="Vị trí phát" aria-valuemin="0">
 </canvas>
+</div>
 </div>
 </main>
 <dialog id="modal">
@@ -340,6 +372,7 @@
 <div id="toast" role="status"></div>
 <script src="qrc:///qtwebchannel/qwebchannel.js">
 </script>
+<script src="composition.js"></script>
 <script src="mv.js"></script>
 <script src="studio.js">
 </script>
@@ -349,5 +382,6 @@
 <script src="backup.js"></script>
 <script src="music_library.js"></script>
 <script src="health.js"></script>
+<script src="designer-init.js"></script>
 </body>
 </html>

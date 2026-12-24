@@ -10,6 +10,7 @@ import sqlite3
 from PIL import Image
 
 from . import releases
+from .composition import validate_composition, opacity
 
 
 def require(flag):
@@ -35,6 +36,8 @@ def validate_design(design):
             for item, lo, hi in (("x", 0, 1000), ("y", 0, 1000), ("size", 14, 140),
                                  ("font", 0, 2), ("ink", 0, 5)):
                 require(integer(layer.get(item), lo, hi))
+    if "composition" in design:
+        validate_composition(design["composition"])
     cues = design.get("cues")
     require(type(cues) is list and len(cues) <= 1000)
     previous = -1
@@ -54,7 +57,11 @@ def layer_names(config):
     require(integer(mv.get("logo"), 0, 2) and type(mv.get("hasLogo")) is bool)
     cues = mv.get("cues")
     require(type(cues) is list and len(cues) <= 1000 and integer(mv.get("top"), 0, 4096))
-    names = {"type.png"}
+    if "composition" in mv:
+        validate_composition(mv["composition"])
+        names = {"cover.png", "title.png", "artist.png"}
+    else:
+        names = {"type.png"}
     if mv["hasLogo"]:
         names.add("logo.png")
     previous = -1
@@ -100,7 +107,13 @@ class Compositor:
     def __init__(self, folder, config, size):
         self.folder, self.size = folder, size
         self.mv, self.fps = config["mv"], config["fps"]
-        self.type = plate(folder, "type.png", *size, full=True)
+        self.layers = self.mv.get("composition")
+        self.parts = {}
+        if self.layers is not None:
+            for key in ("cover", "title", "artist"):
+                self.parts[key] = plate(folder, key + ".png", *size, full=True)
+        else:
+            self.type = plate(folder, "type.png", *size, full=True)
         self.logo = plate(folder, "logo.png", *size, full=True) if self.mv["hasLogo"] else None
         self.stamps = [c[0] * self.fps for c in self.mv["cues"]]
         self.active, self.caption = -1, None
@@ -108,26 +121,47 @@ class Compositor:
     def background(self, source, index):
         w, h = self.size
         z, fraction = camera(self.mv["motion"], index / self.fps)
+        alpha = opacity(self.layers["layers"][0], index, self.fps) if self.layers else 1
+        if alpha == 0:
+            return Image.new("RGB", self.size, "#101114")
         if z == 1:
-            return source.copy()
-        matrix = (1/z, 0, w*(1-1/z)*fraction, 0, 1/z, h*(1-1/z)*.5)
-        return source.transform(self.size, Image.Transform.AFFINE, matrix,
-                                Image.Resampling.BILINEAR)
+            frame = source.copy()
+        else:
+            matrix = (1/z, 0, w*(1-1/z)*fraction, 0, 1/z, h*(1-1/z)*.5)
+            frame = source.transform(self.size, Image.Transform.AFFINE, matrix,
+                                     Image.Resampling.BILINEAR)
+        return frame if alpha == 1 else Image.blend(Image.new("RGB", self.size, "#101114"), frame, alpha)
 
-    def overlay(self, frame, index):
+    def overlay(self, frame, index, draw_visualizer=None):
         seconds = index / self.fps
         wave = (1-math.cos(seconds*math.pi/3)) / 2
         style = self.mv["logo"]
         dy = round(self.size[0] / 1440 * 17 * wave) if style == 1 else 0
-        paste(frame, self.logo, dy, 1-.45*wave if style == 2 else 1)
-        paste(frame, self.type)
         current = bisect_right(self.stamps, index * 1000) - 1
         if self.active != current:
             self.active, self.caption = current, None
             if current >= 0 and self.mv["cues"][current][1]:
                 self.caption = plate(self.folder, f"cue-{current}.png", *self.size,
                                      top=self.mv["top"])
-        paste(frame, self.caption)
+        logo_alpha = 1-.45*wave if style == 2 else 1
+        if self.layers is None:
+            paste(frame, self.logo, dy, logo_alpha)
+            paste(frame, self.type)
+            paste(frame, self.caption)
+            return
+        for row in self.layers["layers"][1:]:
+            alpha = opacity(row, index, self.fps)
+            if alpha == 0:
+                continue
+            key = row["id"]
+            if key == "visualizer" and draw_visualizer is not None:
+                draw_visualizer(frame, alpha)
+            elif key == "logo":
+                paste(frame, self.logo, dy, alpha*logo_alpha)
+            elif key == "caption":
+                paste(frame, self.caption, alpha=alpha)
+            elif key in self.parts:
+                paste(frame, self.parts[key], alpha=alpha)
 
 
 class History:

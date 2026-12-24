@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 11 · Advanced MV Designer, 24/12/2026
+
+- Thêm workspace nhiều lớp, chỉnh thời gian hiển thị, độ rõ, thứ tự, X/Y và kiểu chữ. Giữ Studio S10, master âm thanh và định dạng TriTon/2.
+- Tách plate cover/title/artist khi có composition; renderer và preview dùng cùng quy tắc khoảng thời gian. Lưu composition trong nháp, tệp di động và bản dựng.
+- Kiểm tra tự động timeline, alpha, thứ tự, lỗi schema, ba tỷ lệ và phục hồi kho; chưa nghiệm thu trên Windows vật lý.
+
 ## Sprint 10 · Sức khỏe kho, 24/12/2026
 
 - Kiểm tra nháp chính, dự phòng, bản dựng, nguồn dùng chung và liên kết MP4 trong kho đang mở. Tính phần dung lượng dùng chung giữa dự án. Khi tham chiếu không đầy đủ, tạm ngừng phân loại tệp chưa dùng.

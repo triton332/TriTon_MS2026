@@ -1,12 +1,26 @@
-TriTon Music Studio 2026 | S10 Preview | Windows x64
+TriTon Music Studio 2026 | S11 Preview | Windows x64
+
+MV DESIGNER - S11
+- Đóng S10, tạo .tritonbak trước khi dùng S11. Giải nén vào thư mục mới.
+  S11 dùng kho mà S10 đang mở. Không chạy hai bản cùng lúc.
+- Nhập bản thu được phép sử dụng, bấm MV Designer cạnh tỷ lệ khung hình.
+- Chọn lớp hoặc clip; kéo thân clip để di chuyển, kéo mép để cắt khoảng
+  hiển thị. Inspector có giây bắt đầu/kết thúc (trống = hết bài), độ rõ,
+  ẩn/hiện, lên/xuống lớp. Nền ở dưới cùng; track âm thanh gốc chỉ định vị.
+- Chọn tiêu đề/nghệ sĩ/lời để chỉnh X/Y, phông, cỡ, màu hoặc kéo chữ.
+  Tỷ lệ chữ độc lập; timeline chung ba tỷ lệ. Bấm Xong về Studio.
+- S11 chỉ có một clip mỗi lớp, chưa có video nền, keyframe, hiệu ứng mới
+  hoặc nhiều clip/layer tự do. S10 bỏ qua phần timeline mới khi xuất lại.
+  Nếu cần quay về S10, dùng bản sao dữ liệu S10 đã giữ từ trước.
+- Các mục dưới kế thừa chức năng/hướng dẫn S10.
 
 CHUYỂN TỪ S06 ĐẾN S09
 
-Đóng bản cũ. Giải nén S10 sang thư mục chương trình mới. Chỉ mở một
-bản mỗi lần. S10 dùng kho đang chọn của S08 hoặc S09, hoặc kho gốc nếu chưa
+Đóng bản cũ. Giải nén S11 sang thư mục chương trình mới. Chỉ mở một
+bản mỗi lần. S11 dùng kho đang chọn của S08 hoặc S09, hoặc kho gốc nếu chưa
 chuyển kho. Kho gốc nằm tại %LOCALAPPDATA%\TriTonStudioS06.
 Nên tạo tệp .tritonbak trước khi nhập nhiều tệp lần đầu, xem mục 36–42.
-Để quay lại S09, đóng S10 rồi sao chép riêng thư mục dữ liệu trước
+Để quay lại S09, đóng S11 rồi sao chép riêng thư mục dữ liệu trước
 khi mở bản cũ. S09 có thể dọn tệp chưa dùng khi khởi động. Các chỉnh
 sửa trong kho vẫn còn khi chuyển phiên bản.
 Để so sánh với dữ liệu trước khi nhập, phục hồi bản sao vào kho riêng.
@@ -16,7 +30,7 @@ CHUYỂN TỪ S03, S04 HOẶC S05
 
 Mở được tệp .triton của cả ba bản. Kho nháp và lịch sử S03–S05 nằm
 riêng trên từng máy và từng bản. Nếu chỉ có nháp, mở bản cũ rồi nhấn
-Ctrl+S. Trong S10, lưu sang tên mới để giữ tệp gốc. S10 dùng TriTon/2 như
+Ctrl+S. Trong S11, lưu sang tên mới để giữ tệp gốc. S11 dùng TriTon/2 như
 S04 và S05. S03 không đọc được TriTon/2. Muốn lập lịch cho MP4 đã xuất
 trước đây, vào Phát hành > Thêm MP4. Thao tác này không nhập nháp cũ.
 
@@ -49,7 +63,7 @@ LƯU VÀ KHÔI PHỤC
    tệp .triton đã xuất.
 6. Nháp và bản sao dữ liệu ở %LOCALAPPDATA%\TriTonStudioS06\Projects.
    Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
-   S10 giữ các tệp chưa dùng khi mở lại. Xem mục 49–54 để kiểm tra.
+   S11 giữ các tệp chưa dùng khi mở lại. Xem mục 49–54 để kiểm tra.
    Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
    vẫn có thể khôi phục trong Dự án. Chỉ chạy một bản mỗi lần.
 
@@ -130,7 +144,7 @@ MỞ LẠI THIẾT KẾ TỪ VIDEO ĐÃ XUẤT
     lưu hoặc mang một bản dựng sang máy khác. Tệp này không kèm lịch sử.
 21. Lịch sử > Chi tiết > Bỏ bản dựng cần xác nhận. MP4, dòng lịch sử và các
     dự án đã mở vẫn còn. Tệp cục bộ không còn tham chiếu hiện trong
-    Chưa dùng. S10 giữ cả tệp này và nguồn gốc của người dùng. Khi
+    Chưa dùng. S11 giữ cả tệp này và nguồn gốc của người dùng. Khi
     nguồn bị mất hoặc sai, kiểm tra kho trước khi phục hồi từ bản sao.
 
 PHÁT HÀNH TRÊN YOUTUBE VÀ FACEBOOK
@@ -229,7 +243,7 @@ SAO LƯU VÀ PHỤC HỒI
     Tệp đã có được giữ nguyên, hãy chọn tên mới. Giữ thêm một bản trên
     ổ khác. Bản sao không mã hóa, có thể chứa âm thanh, hình, lời, ghi
     chú, URL và thông tin quyền. Chỉ chia sẻ khi có quyền và cần thiết.
-39. Trên máy đích mở S10. Vào Dự án > Sao lưu và phục hồi > Kiểm tra
+39. Trên máy đích mở S11. Vào Dự án > Sao lưu và phục hồi > Kiểm tra
     tệp. Đối chiếu ngày, kích thước, số nháp, bản dựng, bản ghi thống
     kê và tỷ lệ MP4 đi kèm. Chỉ mở nguồn tin cậy. Việc kiểm tra đối
     chiếu nội dung và mã SHA-256, không xác thực danh tính người gửi.
@@ -239,7 +253,7 @@ SAO LƯU VÀ PHỤC HỒI
     mở. Video đi kèm nằm trong Videos của kho mới, tên vật lý dùng mã
     tệp. Tiêu đề và tên cũ vẫn hiện trong lịch sử. Đường dẫn gốc trên
     máy cũ không được dùng để mở video.
-41. Mỗi lần phục hồi tạo một kho độc lập. S10 ghi nhớ kho đang mở khi
+41. Mỗi lần phục hồi tạo một kho độc lập. S11 ghi nhớ kho đang mở khi
     thoát. Muốn trở về kho gốc, vào Dự án > Sao lưu và phục hồi, tìm
     dòng Kho gốc và bấm Mở kho. Khi đổi kho, dự án đang mở được lưu
     nháp tại kho cũ. Thay đổi giữa các kho không tự đồng bộ. Để đưa
@@ -324,7 +338,7 @@ KIỂM TRA SỨC KHỎE KHO
 54. Chưa dùng liệt kê tệp nguồn và MP4 do ứng dụng lưu trong Videos
     không còn tham chiếu, không quét tệp cá nhân khác trên ổ đĩa.
     Khi nháp hoặc dữ liệu lịch sử bị lỗi, chưa thể kết luận tệp nào
-    không dùng. S10 không tự xóa. Không sửa trực tiếp thư mục media.
+    không dùng. S11 không tự xóa. Không sửa trực tiếp thư mục media.
     Tệp chưa dùng và Recovery không đi theo .tritonbak. Muốn giữ cả
     hai khi chuyển máy, lưu riêng một bản sao thư mục dữ liệu.
 
