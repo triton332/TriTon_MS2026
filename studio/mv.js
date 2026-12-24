@@ -415,7 +415,7 @@ async function showHistory(offset=0,keptOnly=false) {
       summary.textContent='Chi tiết'
       const text=document.createElement('div')
       text.className='sub status'
-      text.textContent=r.path+'\nNguồn · '+r.source+'\nMã bài · '+r.song+'\nMã bản thu · '+r.id+
+      text.textContent=(r.path||'Chưa kèm MP4')+'\nNguồn · '+r.source+'\nMã bài · '+r.song+'\nMã bản thu · '+r.id+
         '\nSHA-256 · '+r.audio+'\nMẫu · '+r.preset+' · '+formats[r.aspect]+' · '+r.bitrate+' Mbps · '+r.captions+' mốc'
       details.append(summary,text)
       row.firstChild.append(details)

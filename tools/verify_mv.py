@@ -15,7 +15,48 @@ def check(ok, message):
         raise RuntimeError(message)
 
 
+def verify_backup(folder, original=None):
+    stores = list((folder / "Restored").glob("*/library.json"))
+    check(len(stores) == 1, "Expected one restored store")
+    other = stores[0].parent
+    check((folder / "active-s08.txt").read_bytes() == b"", "Original store was not selected")
+    with ZipFile(folder.parent / "Kiểm thử kho.tritonbak") as archive:
+        check(archive.testzip() is None, "Backup integrity check failed")
+        manifest = json.loads(archive.read("manifest.json"))
+        check(manifest["format"] == "TriTonBackup/1", "Backup version mismatch")
+        check(archive.comment.decode() == hashlib.sha256(archive.read("manifest.json")).hexdigest(),
+              "Index checksum mismatch")
+        for name, entry in manifest["entries"].items():
+            data = archive.read(name)
+            check(hashlib.sha256(data).hexdigest() == entry["digest"], "Damaged member")
+            if name.startswith("media/"):
+                check((other/"Projects"/name).read_bytes() == data, "Media changed during restore")
+            if name.startswith("drafts/") and name.endswith(".json"):
+                check((other/"Projects"/name).is_file(), "Missing restored draft")
+    src = sqlite3.connect(((original or folder) / "exports.sqlite3").as_uri() + "?mode=ro", uri=True)
+    dst = sqlite3.connect((other / "exports.sqlite3").as_uri() + "?mode=ro", uri=True)
+    try:
+        check(dst.execute("PRAGMA integrity_check").fetchone() == ("ok",), "Damaged database")
+        check(not dst.execute("PRAGMA foreign_key_check").fetchall(), "Broken relationships")
+        for name in ("release_log", "snapshots", "view_counts", "audience_goals"):
+            query = f"SELECT * FROM {name} ORDER BY rowid"
+            check(src.execute(query).fetchall() == dst.execute(query).fetchall(), "Mismatch in " + name)
+        rows = dst.execute("SELECT v.digest, v.info, e.record FROM release_videos v "
+                           "JOIN exports e ON e.id=v.export_id").fetchall()
+        check(len(rows) == 3, "Missing restored exports")
+        for digest, info, record in rows:
+            path = other / "Videos" / (digest + ".mp4")
+            check(Path(json.loads(info)["path"]) == Path(json.loads(record)["path"]) == path,
+                  "Restored path was not rebound")
+            check(hashlib.sha256(path.read_bytes()).hexdigest() == digest, "Restored MP4 mismatch")
+    finally:
+        src.close()
+        dst.close()
+    print("Backup and restore OK: drafts, media, three MP4 links, snapshots, releases, analytics and original store")
+
+
 def verify(folder):
+    verify_backup(folder)
     files = list(folder.glob("*.mp4"))
     check(len(files) == 3, "Unexpected output count")
     db = sqlite3.connect((folder / "exports.sqlite3").as_uri() + "?mode=ro", uri=True)
@@ -106,4 +147,9 @@ def verify(folder):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]).resolve())
+    folder = Path(sys.argv[1]).resolve()
+    if len(sys.argv) == 3:
+        verify_backup(folder, Path(sys.argv[2]).resolve())
+        print("Independent profile restore verified with only the backup file")
+    else:
+        verify(folder)

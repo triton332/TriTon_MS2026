@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 08 · Sao lưu và phục hồi, 24/12/2026
+
+- Tạo tệp .tritonbak từ nháp, bản dự phòng, tệp nguồn, bản dựng, lịch sử xuất, phát hành, số liệu và mục tiêu. Hỗ trợ kèm MP4 đã liên kết. Đọc lại bản sao trước khi công bố, không ghi đè tệp cùng tên.
+- Kiểm tra toàn vẹn, phục hồi vào kho riêng, chuyển kho và ghi nhớ lựa chọn. S06 và S07 tiếp tục dùng kho gốc. Có thể hủy khi đang sao lưu hoặc phục hồi.
+- Đã kiểm tra bằng dữ liệu mô phỏng, mở lại sau khi thoát và thử hồ sơ đích trống chỉ có bản sao. Kết quả chạy EXE trên Windows gắn với commit trong Actions. Chưa nghiệm thu trên hai máy vật lý.
+
 ## Sprint 07 · Hiệu quả nội dung, 24/12/2026
 
 - Bổ sung Thống kê. Nhập giờ đăng thực tế và lượt xem ba mốc, ưu tiên mốc còn thiếu lâu nhất. So sánh YouTube và Facebook theo cùng định dạng và mốc. Xếp hạng riêng theo bài đăng và mã bài hát, lưu mục tiêu tăng trưởng theo kênh.

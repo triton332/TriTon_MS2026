@@ -1520,3 +1520,24 @@ dialog .keepOption input,dialog .onlyKept input {margin:0; flex:none}
 #statsModal .statRecord>span:not(:first-child) {overflow:hidden;text-overflow:ellipsis}
 #statsModal .statRecord>span[title]:hover {color:var(--hi)}
 @media(max-width:1000px) {#statUnit {display:none}}
+
+/* Whole-library backup and separate restored stores. */
+#projects.copyActive,#openBackup,#vaultIcon,#vaultBack {color:var(--hi)}
+#openBackup {padding:10px}
+.vaultBox {background:#16191d;border:1px solid #373d45;border-radius:11px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.vaultBox .grow {min-width:0}
+#vaultIcon {border-radius:8px;padding:10px;background:#293629}
+#vaultName {font-size:15px;margin-top:2px}
+#vaultFile {font-size:16px}
+.vaultCheck {display:flex;align-items:center;font-size:13px;gap:9px;cursor:pointer;border-top:1px solid var(--edge);padding-top:12px}
+.vaultBtns {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+#vaultGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#vaultGrid>div {display:grid;gap:6px;border-radius:8px;background:#21252b;padding:12px}
+#vaultGrid strong {color:var(--hi);font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+#vaultCopies {max-height:24vh}
+#vaultCopies .entry {padding:6px 3px}
+#vaultCopies button {white-space:nowrap}
+#vaultMessage {white-space:pre-wrap}
+#vaultStatus {color:var(--hi)}
+#vaultProgress {height:12px}
+@media(max-height:710px){.vaultBox{padding:12px;gap:8px} #vaultGrid>div{padding:10px}}

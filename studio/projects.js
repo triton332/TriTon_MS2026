@@ -343,7 +343,9 @@ async function showProjects() {
     field('Tên dự án','renameProject',100)+
     '<div class="actions"><button id="rename" class="outline">Đổi tên</button><button id="newProject" class="outline">Tạo mới</button><button id="openProject" class="outline">Mở .triton</button><button id="archive" class="primary">Lưu thành…</button></div>'+
     '<p class="sub">Tệp .triton chứa cả bản thu và ảnh. Bản nháp tự lưu trên máy. Tạo mới hoặc mở dự án khác sẽ giữ lại bản nháp hiện tại.</p>'+
+    '<button class="outline" id="openBackup">Sao lưu và phục hồi</button>'+
     '<div class="sectionTitle lined">Bản nháp trên máy</div><div id="recent" class="scroller"></div>')
+  $('openBackup').onclick=showBackup
   $('renameProject').value=projectName
   const rename=()=>{
     const value=$('renameProject').value.trim()
@@ -376,14 +378,6 @@ async function showProjects() {
 
 $('projects').onclick=showProjects
 $('saveProject').onclick=saveAs
-ready.then(async()=>{
-  const recent=await rpc('recent')
-  if(recent.length && !projectTracks().length) {
-    draftState(recent.length+' bản nháp')
-    note('Mở Dự án để khôi phục bản nháp gần nhất.')
-  }
-}).catch(()=>draftState('Không đọc được nháp',true))
-
 function fold(text) {
   return text.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')
 }

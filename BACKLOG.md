@@ -1,5 +1,11 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 08
+
+- MS-10 đã có sao lưu kho đang mở, tùy chọn kèm video, kiểm tra trước khi phục hồi, phục hồi vào kho riêng và chuyển qua lại. Phép thử đã tách hồ sơ nguồn khỏi hồ sơ đích chỉ nhận tệp .tritonbak. Vẫn cần nghiệm thu trên hai máy Windows vật lý với dữ liệu lớn và ổ rời.
+- MS-10 còn thiếu lập lịch sao lưu và quản lý dung lượng theo từng kho. Chưa hỗ trợ gộp kho hoặc mã hóa tệp.
+- Ưu tiên tiếp theo của MS-05 và MS-06 là tìm bài trên nhiều dự án, nhận diện bản trùng và xem trước thay đổi trước khi nhập hàng loạt.
+
 ## Nhánh thử Sprint 07
 
 - MS-11 đã có ghi nhận thủ công lượt xem 48 giờ, 7 ngày, 28 ngày cho liên kết đã đăng, danh sách đến hạn, so sánh cùng định dạng, xếp hạng bài đăng và bài hát, mục tiêu từng kênh và Excel. Chưa đồng bộ nền tảng. Cần thử dữ liệu kênh thực, xử lý URL rút gọn và lưu lịch sử điều chỉnh số liệu.

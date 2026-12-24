@@ -12,10 +12,11 @@ from uuid import uuid4
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT))
-SMOKE = sys.argv[1:] == ["--self-test"]
+RESTORE_TEST = sys.argv[1:] == ["--restore-test"]
+SMOKE = RESTORE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS07-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS08-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -43,6 +44,7 @@ from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PyQt5.QtWebChannel import QWebChannel
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage, QWebEngineSettings
 from studio.projects import Library
+from studio import backup
 from studio.snapshots import capture, reopen, retained_media
 from sqlite3 import Error as SQLiteError
 from studio.exporter import Cancelled, encode, validate, size_for
@@ -75,13 +77,16 @@ class Render(QThread):
 
 
 class ProjectIO(QThread):
-    def __init__(self, task):
+    progress = pyqtSignal(str, int)
+
+    def __init__(self, task, cancellable=False):
         super().__init__()
         self.task, self.result, self.error = task, None, ""
+        self.stop = Event() if cancellable else None
 
     def run(self):
         try:
-            self.result = self.task()
+            self.result = self.task(self.progress.emit, self.stop) if self.stop else self.task()
         except Exception as exc:
             self.error = str(exc) or "Không thể xử lý dự án."
 
@@ -93,12 +98,24 @@ def safe_label(title):
 
 class ProjectBridge(QObject):
     completed = pyqtSignal(str)
+    backupProgress = pyqtSignal(str, int)
 
     def __init__(self, window):
         super().__init__(window)
         self.window = window
-        self.db = Library(STATE / "Projects")
-        self.job = self.pending = None
+        self.space = backup.Workspaces(STATE)
+        self.db = Library(self.space.root / "Projects")
+        self.job = self.pending = self.checked = None
+        self.update_title()
+
+    def update_title(self):
+        suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 08" + suffix)
+
+    @pyqtSlot()
+    def cancelBackup(self):
+        if self.job and self.job.stop:
+            self.job.stop.set()
 
     def stage(self, doc, key=None):
         sizes = self.db.check_files(doc)
@@ -117,23 +134,29 @@ class ProjectBridge(QObject):
             return json.dumps({"error": str(exc) or "Không thể xử lý dữ liệu."})
 
     def run_request(self, action, data):
+        if action == "workspace":
+            return self.space.listing()
+        if action == "backupPassed" and SMOKE:
+            (STATE / "passed.txt").write_text("MV + analytics + backup + clean restore + original", encoding="utf-8")
+            QTimer.singleShot(150, QApplication.instance().quit)
+            return True
         if action == "releaseBoard":
-            return Planner(STATE).board()
+            return Planner(self.space.root).board()
         if action == "releaseInfo":
-            return Planner(STATE).details(data["key"], data["channel"], data.get("offset", 0))
+            return Planner(self.space.root).details(data["key"], data["channel"], data.get("offset", 0))
         if action == "releaseCopy":
             if not isinstance(data, str) or not data or len(data) > 14000:
                 raise ValueError("Chưa có nội dung phù hợp để sao chép.")
             QApplication.clipboard().setText(data)
             return True
         if action in ("history", "keptHistory"):
-            return History(STATE).page(data, action == "keptHistory")
+            return History(self.space.root).page(data, action == "keptHistory")
         if action == "forgetSnapshot":
             if not SMOKE and QMessageBox.question(
                     self.window, "Bỏ bản dựng", "Bỏ bản dựng đã lưu trên máy? Video MP4, lịch sử và "
                     "các dự án đã mở vẫn được giữ. Không thể hoàn tác.",
                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-                return History(STATE).forget_snapshot(data)
+                return History(self.space.root).forget_snapshot(data)
             return False
         if action == "store":
             if len(data["data"]) > 525000:
@@ -196,10 +219,48 @@ class ProjectBridge(QObject):
                 def operation():
                     self.db.save(target, doc)
                     return {"name": target.name}
+            elif action in ("backupCreate", "backupInspect", "backupRestore", "workspaceSelect"):
+                if self.window.bridge.worker or self.window.bridge.temp or self.db.upload:
+                    raise ValueError("Đợi nhập hoặc xuất tệp hoàn tất trước khi đổi kho.")
+                data = json.loads(payload)
+                target = STATE.parent / ("Kiểm thử kho" + backup.EXT)
+                if action == "workspaceSelect":
+                    def operation():
+                        return self.space.select(data["key"])
+                elif action == "backupCreate":
+                    if not SMOKE:
+                        default = "TriTon-" + backup.stamp()[:16].replace(":", "-") + backup.EXT
+                        name, _ = QFileDialog.getSaveFileName(
+                            self.window, "Tạo bản sao toàn kho", str(Path.home() / default),
+                            "TriTon Backup (*.tritonbak)", options=QFileDialog.DontConfirmOverwrite)
+                        if not name:
+                            return self.completed.emit("{}")
+                        target = Path(name if name.lower().endswith(backup.EXT) else name + backup.EXT)
+                    def operation(notify, stop):
+                        return backup.create(self.space.root, target, data["videos"],
+                                             data.get("prefs"), notify, stop)
+                elif action == "backupInspect":
+                    self.checked = None
+                    if not SMOKE:
+                        name, _ = QFileDialog.getOpenFileName(
+                            self.window, "Kiểm tra bản sao", "", "TriTon Backup (*.tritonbak)")
+                        if not name:
+                            return self.completed.emit("{}")
+                        target = Path(name)
+                    self.checking = target
+                    def operation(notify, stop):
+                        return backup.inspect_backup(target, STATE, notify, stop)
+                else:
+                    if not self.checked or self.checked[1] != data["token"]:
+                        raise ValueError("Hãy chọn và kiểm tra lại bản sao.")
+                    source, token = self.checked
+                    self.checked = None
+                    def operation(notify, stop):
+                        return backup.restore(source, STATE, token, notify, stop)
             elif action in ("stats", "saveViews", "saveGoal"):
                 data = json.loads(payload)
                 def operation():
-                    analytics = Analytics(STATE)
+                    analytics = Analytics(self.space.root)
                     if action == "saveViews":
                         analytics.save_views(data["entry"])
                     elif action == "saveGoal":
@@ -215,11 +276,11 @@ class ProjectBridge(QObject):
                         return self.completed.emit("{}")
                     target = Path(name if name.lower().endswith(".xlsx") else name + ".xlsx")
                 def operation():
-                    return write_report(target, Analytics(STATE).read())
+                    return write_report(target, Analytics(self.space.root).read())
             elif action == "releaseSave":
                 data = json.loads(payload)
                 def operation():
-                    return Planner(STATE).save(data["key"], data["channel"], data["revision"],
+                    return Planner(self.space.root).save(data["key"], data["channel"], data["revision"],
                                                data["data"], data["action"])
             elif action in ("releaseAdd", "releaseRelink"):
                 data = json.loads(payload)
@@ -228,12 +289,12 @@ class ProjectBridge(QObject):
                 if not name:
                     return self.completed.emit("{}")
                 def operation():
-                    planner = Planner(STATE)
+                    planner = Planner(self.space.root)
                     return planner.add_file(name) if action == "releaseAdd" else planner.relink(data["key"], name)
             elif action == "snapshot":
                 key = json.loads(payload)
                 def operation():
-                    return reopen(History(STATE), key, self.db)
+                    return reopen(History(self.space.root), key, self.db)
             elif action == "open":
                 if not SMOKE:
                     name, _ = QFileDialog.getOpenFileName(self.window, "Mở dự án", "", "TriTon (*.triton)")
@@ -245,7 +306,10 @@ class ProjectBridge(QObject):
             else:
                 raise ValueError("Thao tác không hợp lệ.")
             self.action = action
-            self.job = ProjectIO(operation)
+            cancellable = action in ("backupCreate", "backupInspect", "backupRestore")
+            self.job = ProjectIO(operation, cancellable)
+            if cancellable:
+                self.job.progress.connect(self.backupProgress)
             self.job.finished.connect(self.finished)
             self.job.start()
         except Exception as exc:
@@ -258,6 +322,13 @@ class ProjectBridge(QObject):
             if job.error:
                 raise ValueError(job.error)
             result = self.stage(job.result) if self.action in ("open", "snapshot") else job.result
+            if self.action == "backupInspect":
+                self.checked = (self.checking, result["token"])
+            if self.action == "workspaceSelect":
+                self.db, result = job.result
+                self.pending = self.checked = None
+                self.window.bridge.last_dir = self.window.bridge.batch_dir = None
+                self.update_title()
             self.completed.emit(json.dumps({"value": result}))
         except Exception as exc:
             self.completed.emit(json.dumps({"error": str(exc)}))
@@ -391,7 +462,7 @@ class Bridge(QObject):
                 try:
                     if not digest:
                         raise ValueError("Không đối chiếu được tệp MP4 sau khi xuất.")
-                    History(STATE).add(self.cfg, self.output, size_for(self.cfg), self.snapshot, digest)
+                    History(self.window.projects.space.root).add(self.cfg, self.output, size_for(self.cfg), self.snapshot, digest)
                 except Exception as exc:
                     self.historyError.emit(str(exc))
                     if SMOKE:
@@ -403,8 +474,8 @@ class Bridge(QObject):
             if error:
                 fail(error)
             else:
-                (STATE / "passed.txt").write_text("MV project + captions + batch + history -> FFmpeg -> ffprobe", encoding="utf-8")
-                QTimer.singleShot(150, QApplication.instance().quit)
+                QTimer.singleShot(250, lambda: self.window.page().runJavaScript(
+                    "testBackup().catch(e=>console.error(String(e)))"))
 
 
 def trace(message):
@@ -431,7 +502,6 @@ class Studio(QWebEngineView):
     def __init__(self):
         super().__init__()
         self.setPage(LocalPage(self))
-        self.setWindowTitle("TriTon Music Studio 2026 | Sprint 07")
         self.resize(1366, 768)
         self.setMinimumSize(920, 620)
         self.setContextMenuPolicy(Qt.NoContextMenu)
@@ -463,7 +533,8 @@ class Studio(QWebEngineView):
             else:
                 QMessageBox.critical(self, "TriTon", "Không thể tải giao diện.")
         elif SMOKE:
-            self.page().runJavaScript("testStudio().catch(e=>console.error(String(e)))")
+            script = "testBackup(true)" if RESTORE_TEST else "testStudio()"
+            self.page().runJavaScript(script + ".catch(e=>console.error(String(e)))")
 
     def closeEvent(self, event):
         if self.ready_to_exit or SMOKE:
@@ -509,7 +580,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS07-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS08-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():
@@ -519,13 +590,13 @@ def main():
     trace("Creating browser")
     window = Studio()
     try:
-        window.projects.db.collect(retained_media(History(STATE)))
+        window.projects.db.collect(retained_media(History(window.projects.space.root)))
     except (OSError, SQLiteError, ValueError, TypeError, RecursionError) as exc:
         trace(str(exc))
     trace("Showing window")
     window.show()
     if SMOKE:
-        QTimer.singleShot(110000, lambda: fail("No successful export within 110 seconds"))
+        QTimer.singleShot(140000, lambda: fail("Self-test did not complete within 140 seconds"))
     return app.exec_()
 
 

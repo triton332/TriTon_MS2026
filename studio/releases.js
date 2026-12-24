@@ -193,7 +193,7 @@ function setPlan(info,reset=true) {
   $('planVideo').textContent=v.file
   $('planVideo').title=v.path
   $('planInfo').textContent=[channelNames[relChannel],v.size.join(' × '),v.artist,v.version,info.revision?'V'+info.revision:''].filter(Boolean).join(' · ')
-  $('planIdentity').textContent=[v.path,'SHA-256 · '+v.digest,v.project,
+  $('planIdentity').textContent=[v.path||'Chưa kèm MP4 · Dùng Chọn lại tệp.','SHA-256 · '+v.digest,v.project,
     v.sourceId?'Mã bản thu · '+v.sourceId:'MP4 thêm từ máy'].filter(Boolean).join('\n')
   $('planState').textContent=phases[rel.state]
   $('planState').dataset.phase=rel.state

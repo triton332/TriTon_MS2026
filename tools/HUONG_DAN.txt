@@ -1,19 +1,19 @@
-TriTon Music Studio 2026 | S07 Preview | Windows x64
+TriTon Music Studio 2026 | S08 Preview | Windows x64
 
-CHUYỂN TỪ S06
+CHUYỂN TỪ S06 HOẶC S07
 
-Đóng S06 rồi sao lưu %LOCALAPPDATA%\TriTonStudioS06 cùng các MP4 ở ngoài
-thư mục này. Giải nén S07 sang thư mục chương trình riêng. S07 đọc lại
-nháp, lịch sử và lịch phát hành S06 trên cùng máy và tài khoản Windows.
-Kho dùng chung nên chỉ mở một trong hai bản. S06 bỏ qua hai bảng thống kê
-mới. Để quay lại, đóng S07 rồi mở S06. Những chỉnh sửa dự án hay lịch
-phát hành đã lưu vẫn còn. Dữ liệu thống kê không nằm trong tệp .triton.
+Đóng các bản cũ. Giữ một bản sao riêng của %LOCALAPPDATA%\TriTonStudioS06
+và các MP4 đang lưu ở ngoài. Giải nén S08 sang thư mục chương trình mới.
+Lần đầu S08 mở kho gốc dùng chung với S06 và S07. Chỉ mở một bản mỗi lần.
+Để tạo bản sao toàn kho, xem mục 36–42. S07 chỉ đọc kho gốc. Để quay lại,
+đóng S08 rồi mở S07. Các thay đổi trong kho phục hồi vẫn ở riêng.
+Các đường dẫn ở mục 6, 17 và 29 mô tả kho gốc.
 
 CHUYỂN TỪ S03, S04 HOẶC S05
 
 Mở được tệp .triton của cả ba bản. Kho nháp và lịch sử S03–S05 nằm
 riêng trên từng máy và từng bản. Nếu chỉ có nháp, mở bản cũ rồi nhấn
-Ctrl+S. Trong S07, lưu sang tên mới để giữ tệp gốc. S07 dùng TriTon/2 như
+Ctrl+S. Trong S08, lưu sang tên mới để giữ tệp gốc. S08 dùng TriTon/2 như
 S04 và S05. S03 không đọc được TriTon/2. Muốn lập lịch cho MP4 đã xuất
 trước đây, vào Phát hành > Thêm MP4. Thao tác này không nhập nháp cũ.
 
@@ -48,7 +48,7 @@ LƯU VÀ KHÔI PHỤC
    Tạo mới hoặc mở dự án khác trước khi xóa nháp bằng nút Xóa có xác nhận.
    Dữ liệu không còn được tham chiếu được dọn khi mở lại ứng dụng.
    Gỡ một bản thu không xóa tệp nguồn. Nếu gỡ bản cuối, nháp trước đó
-   vẫn có thể khôi phục trong Dự án. Mỗi lần chỉ mở S06 hoặc S07.
+   vẫn có thể khôi phục trong Dự án. Chỉ chạy một bản mỗi lần.
 
 THƯ VIỆN VÀ QUYỀN THEO KÊNH
 
@@ -134,7 +134,7 @@ MỞ LẠI THIẾT KẾ TỪ VIDEO ĐÃ XUẤT
 PHÁT HÀNH TRÊN YOUTUBE VÀ FACEBOOK
 
 22. Mở Phát hành trên thanh công cụ hoặc Lịch sử > Chi tiết > Phát hành.
-    MP4 do S06 hoặc S07 xuất có hồ sơ riêng ngay cả khi không chọn giữ bản dựng.
+    MP4 xuất từ S06 trở đi có hồ sơ riêng ngay cả khi không chọn giữ bản dựng.
     Thêm MP4 cho phép dùng video đã có trên máy. Ứng dụng chỉ đọc thông tin
     tệp và ghi đường dẫn, không tải video lên mạng hay tạo thêm bản MP4.
 23. Chọn YouTube hoặc Facebook rồi chọn video. Có thể tìm theo tên tệp,
@@ -207,5 +207,46 @@ THỐNG KÊ HIỆU QUẢ NỘI DUNG
     để đối chiếu trong cùng tệp. Chọn tên mới vì ứng dụng không ghi đè.
     Đây là bản chụp số liệu. Sửa Excel không cập nhật ứng dụng. Thống kê
     lưu cùng lịch phát hành cục bộ. Không kết nối tài khoản mạng xã hội.
+
+SAO LƯU VÀ PHỤC HỒI
+
+36. Vào Dự án > Sao lưu và phục hồi. Xem tên kho đang dùng. Bản sao
+    gồm nháp hiện tại cùng phiên bản dự phòng, nguồn âm thanh và ảnh của
+    nháp và bản dựng đã giữ, thiết lập đã lưu, lịch sử xuất, hồ sơ MP4,
+    nhật ký duyệt, lịch đăng, số liệu và mục tiêu. Dữ liệu được lấy từ
+    kho đang mở. Tạo bản sao riêng cho từng kho cần giữ.
+37. Kèm MP4 đã liên kết được bật sẵn. Tệp trùng nội dung chỉ chiếm một
+    bản. Số MP4 trên màn hình là số video khác nội dung. Nếu thiếu video
+    hoặc tệp đã thay đổi, vào Phát hành > Chọn lại tệp. Có thể bỏ chọn
+    Kèm MP4 để sao lưu phần còn lại. Khi đó lưu MP4 riêng và liên kết
+    lại từng tệp sau khi phục hồi. Các tệp .triton lưu ngoài, Excel và
+    video chưa có hồ sơ phát hành không tự đi theo. Cần sao lưu riêng.
+38. Chọn Tạo bản sao và chọn nơi lưu tệp .tritonbak mới. Giữ đủ chỗ
+    cho dữ liệu và tệp tạm. Ứng dụng ghi theo từng phần rồi đọc lại
+    toàn bộ để kiểm tra. Hủy trong lúc xử lý sẽ bỏ phần đang làm.
+    Tệp đã có được giữ nguyên, hãy chọn tên mới. Giữ thêm một bản trên
+    ổ khác. Bản sao không mã hóa, có thể chứa âm thanh, hình, lời, ghi
+    chú, URL và thông tin quyền. Chỉ chia sẻ khi có quyền và cần thiết.
+39. Trên máy đích mở S08. Vào Dự án > Sao lưu và phục hồi > Kiểm tra
+    tệp. Đối chiếu ngày, kích thước, số nháp, bản dựng, bản ghi thống
+    kê và tỷ lệ MP4 đi kèm. Chỉ mở nguồn tin cậy. Việc kiểm tra đối
+    chiếu nội dung và mã SHA-256, không xác thực danh tính người gửi.
+40. Bấm Phục hồi vào kho mới. Chương trình đọc lại bản sao và kiểm tra
+    các liên kết trước khi đưa kho mới vào danh sách. Chờ thông báo đã
+    phục hồi. Bấm Mở kho vừa phục hồi rồi chọn Khôi phục cạnh dự án muốn
+    mở. Video đi kèm nằm trong Videos của kho mới, tên vật lý dùng mã
+    tệp. Tiêu đề và tên cũ vẫn hiện trong lịch sử. Đường dẫn gốc trên
+    máy cũ không được dùng để mở video.
+41. Mỗi lần phục hồi tạo một kho độc lập. S08 ghi nhớ kho đang mở khi
+    thoát. Muốn trở về kho gốc, vào Dự án > Sao lưu và phục hồi, tìm
+    dòng Kho gốc và bấm Mở kho. Khi đổi kho, dự án đang mở được lưu
+    nháp tại kho cũ. Thay đổi giữa các kho không tự đồng bộ. Để đưa
+    một dự án sang kho khác, lưu tệp .triton rồi mở từ kho đích.
+42. Các kho phục hồi nằm trong %LOCALAPPDATA%\TriTonStudioS06\Restored.
+    Không di chuyển hoặc sửa các thư mục bên trong. Nếu thiếu chỗ, chọn
+    ổ khác để lưu bản sao hoặc giải phóng dung lượng ổ hệ thống trước
+    khi phục hồi. Giới hạn 100.000 mục, danh mục lịch sử tối đa 4 GiB,
+    mỗi MP4 tối đa 512 GiB. Nếu bản sao bị lỗi, kiểm tra lại bản gốc
+    hoặc chọn bản sao khác. Không xóa kho gốc sau khi thử phục hồi.
 
 source.zip chứa mã nguồn giao diện, bộ lưu, bộ xuất và danh sách thư viện.

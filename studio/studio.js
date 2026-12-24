@@ -858,9 +858,10 @@ $('reset').onclick = () => {
   settings(); changed()
   note('Đã khôi phục mặc định. Bấm Lưu để ghi nhớ.')
 }
+let settingsKey='triton_s06'
 $('save').onclick = () => {
   try {
-    localStorage.setItem('triton_s06', JSON.stringify(options()));
+    localStorage.setItem(settingsKey, JSON.stringify(options()));
     note('Đã lưu cấu hình trên máy này.')
   } catch {
     note('Trình duyệt đang chặn lưu cục bộ. Vui lòng kiểm tra quyền ghi.')
@@ -884,7 +885,7 @@ $('artist').oninput = () => {
   tr().artist = $('artist').value; changed()
   poster(); visual()
 }
-$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Thiết kế cho phép kéo chữ, đặt phông, hiệu ứng nền và logo. Nhập lời từ LRC hoặc TXT. Mỗi tỷ lệ có bố cục chữ riêng. Lịch sử ghi lại các MP4 đã xuất trên máy. Chọn Giữ bản dựng trên máy khi xuất để mở lại thiết kế trong dự án riêng.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phát hành lưu lịch và URL của từng MP4. Thống kê cho phép ghi lượt xem thủ công sau 48 giờ, 7 ngày và 28 ngày với bài đã xác nhận đăng. Chọn kênh và bấm vào bài để nhập số.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
+$('guide').onclick = () => modal('TriTon Music Studio', '<p>Nhập tệp WAV, MP3, FLAC hoặc OGG từ máy. Tối đa 120 MB mỗi tệp mono hoặc stereo. Mỗi dự án tối đa 64 bản thu, 30 phút và 512 MB. Ba mẫu chỉ dùng để xem bố cục.</p><p>Thiết kế cho phép kéo chữ, đặt phông, hiệu ứng nền và logo. Nhập lời từ LRC hoặc TXT. Mỗi tỷ lệ có bố cục chữ riêng. Lịch sử ghi lại các MP4 đã xuất trên máy. Chọn Giữ bản dựng trên máy khi xuất để mở lại thiết kế trong dự án riêng.</p><p>Dự án (Ctrl+O) mở tệp hoặc khôi phục nháp. Lưu (Ctrl+S) tạo tệp .triton có cả nhạc và ảnh. Nháp lưu cục bộ sau mỗi lần chỉnh sửa. Vào Dự án → Sao lưu và phục hồi để chuyển trọn kho sang máy khác.</p><p>Chọn Hồ sơ &amp; bản thu để thêm phiên bản, chọn bản chính và ghi quyền theo kênh. Xuất loạt mặc định chọn các bản chính.</p><p>Phát hành lưu lịch và URL của từng MP4. Thống kê cho phép ghi lượt xem thủ công sau 48 giờ, 7 ngày và 28 ngày với bài đã xác nhận đăng. Chọn kênh và bấm vào bài để nhập số.</p><p>Phím cách để phát hoặc dừng, phím mũi tên để tua 5 giây. Bấm lên dòng thời gian để đổi vị trí. Có thể xóa tên bài và nghệ sĩ nếu muốn ẩn chữ.</p><p>Xuất toàn bộ bài với nền, chữ và dạng sóng hoặc phổ tần đã chọn. Âm lượng nghe thử không thay đổi âm thanh xuất. Cần FFmpeg và FFprobe trên máy.</p>')
 $('modal').oncancel = e => {
   if (busy || projectBusy || batchActive) e.preventDefault()
 }

@@ -1,7 +1,7 @@
 name: Windows preview
 on:
   push:
-    branches: [sprint07/analytics]
+    branches: [sprint08/backup-restore]
 permissions:
   contents: read
 jobs:
@@ -37,7 +37,7 @@ jobs:
       - run: python tools/run_tests.py
       - name: Freeze the integrated studio
         run: |
-          python -m PyInstaller --noconfirm --onedir --windowed --noupx --name TriTonStudio --paths . --add-data "studio/index.html:studio" --add-data "studio/studio.css:studio" --add-data "studio/studio.js:studio" --add-data "studio/projects.js:studio" --add-data "studio/mv.js:studio" --add-data "studio/releases.js:studio" --add-data "studio/analytics.js:studio" --add-data "studio/*.woff:studio" --add-data "studio/*-OFL.txt:studio" tools/windows_preview.py
+          python -m PyInstaller --noconfirm --onedir --windowed --noupx --name TriTonStudio --paths . --add-data "studio/index.html:studio" --add-data "studio/studio.css:studio" --add-data "studio/studio.js:studio" --add-data "studio/projects.js:studio" --add-data "studio/mv.js:studio" --add-data "studio/releases.js:studio" --add-data "studio/analytics.js:studio" --add-data "studio/backup.js:studio" --add-data "studio/*.woff:studio" --add-data "studio/*-OFL.txt:studio" tools/windows_preview.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item tools/HUONG_DAN.txt dist/TriTonStudio/
           git archive -o dist/TriTonStudio/source.zip HEAD studio tools/windows_preview.py tools/HUONG_DAN.txt requirements-preview.txt
@@ -48,7 +48,7 @@ jobs:
             $folder = New-Item -Type Directory -Path (Join-Path $licenses.FullName $_.Name)
             Get-ChildItem -Path $_.FullName -Filter "LICEN*" | Copy-Item -Destination $folder.FullName -Recurse
           }
-      - name: Open EXE and check H.264 and AAC outside checkout
+      - name: Run EXE, verify all video ratios and restore the library outside checkout
         run: |
           $target = Join-Path $env:RUNNER_TEMP 'Studio portable'
           Copy-Item dist/TriTonStudio $target -Recurse
@@ -57,19 +57,19 @@ jobs:
           $exe = Join-Path $target 'TriTonStudio.exe'
           Get-ChildItem -Path $target -Recurse -File -Include QtWebEngineProcess.exe,icudtl.dat,qtwebengine_resources.pak | Select-Object -ExpandProperty FullName
           $p = Start-Process -FilePath $exe -RedirectStandardError "$env:LOCALAPPDATA/stderr.log" -ArgumentList '--self-test' -WorkingDirectory $target -PassThru
-          if (!$p.WaitForExit(150000)) { throw 'EXE self-test timed out' }
+          if (!$p.WaitForExit(180000)) { throw 'EXE self-test timed out' }
           if ($p.ExitCode -ne 0) {
             Get-ChildItem -Path $env:LOCALAPPDATA -Recurse -File -Include '*.log','triton-test-error.txt' | ForEach-Object { Get-Content $_.FullName -Tail 35 -ErrorAction SilentlyContinue }
             throw "EXE self-test failed ($($p.ExitCode))"
           }
-          Get-Content "$env:LOCALAPPDATA/TriTonStudioS07-test/passed.txt" -ErrorAction Stop
-          $movie = "$env:LOCALAPPDATA/TriTonStudioS07-test/smoke.mp4"
+          Get-Content "$env:LOCALAPPDATA/TriTonStudioS08-test/passed.txt" -ErrorAction Stop
+          $movie = "$env:LOCALAPPDATA/TriTonStudioS08-test/smoke.mp4"
           $data = ffprobe -v error -show_streams -of json $movie | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $video = $data.streams | Where-Object codec_type -eq video
           $audio = $data.streams | Where-Object codec_type -eq audio
           if ($video.width -ne 1280 -or $video.height -ne 720 -or $video.codec_name -ne 'h264' -or $audio.codec_name -ne 'aac' -or $video.nb_frames -ne '30') { throw 'Bad video' }
-          $state = "$env:LOCALAPPDATA/TriTonStudioS07-test"
+          $state = "$env:LOCALAPPDATA/TriTonStudioS08-test"
           $projects = @(Get-ChildItem -Path $state -Filter *.triton -File)
           if ($projects.Count -ne 1) { throw 'Project archive missing' }
           foreach ($kind in @('4x5','9x16')) {
@@ -83,13 +83,32 @@ jobs:
             if ($v.width -ne 720 -or $v.height -ne $h -or $v.nb_frames -ne '30' -or $v.codec_name -ne 'h264' -or $a.codec_name -ne 'aac') { throw "Bad $kind streams" }
             Write-Host "Verified portrait $kind H.264 AAC"
           }
-          if (Get-ChildItem dist/TriTonStudio -Recurse -File -Include *.wav,*.mp3,*.mp4,*.flac,*.ogg,*.triton,*.lrc,*.sqlite3,*.xlsx,*.bak,user_config.json,render_log.txt) { throw 'Unexpected media or local state' }
+          if (Get-ChildItem dist/TriTonStudio -Recurse -File -Include *.wav,*.mp3,*.mp4,*.flac,*.ogg,*.triton,*.tritonbak,*.lrc,*.sqlite3,*.xlsx,*.bak,user_config.json,render_log.txt) { throw 'Unexpected media or local state' }
           python tools/verify_mv.py "$state"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-FileHash dist/TriTonStudio/TriTonStudio.exe | Format-List
+      - name: Restore using only the backup in a second clean Windows profile
+        run: |
+          $origin = Join-Path $env:RUNNER_TEMP 'StudioState'
+          $target = Join-Path $env:RUNNER_TEMP 'Studio portable'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'New Studio State'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA
+          Copy-Item -LiteralPath "$origin/Kiểm thử kho.tritonbak" -Destination $env:LOCALAPPDATA -ErrorAction Stop
+          Rename-Item -LiteralPath "$origin/TriTonStudioS08-test" -NewName 'Original offline' -ErrorAction Stop
+          $exe = Join-Path $target 'TriTonStudio.exe'
+          $p = Start-Process -FilePath $exe -RedirectStandardError "$env:LOCALAPPDATA/stderr.log" -ArgumentList '--restore-test' -WorkingDirectory $target -PassThru
+          if (!$p.WaitForExit(180000)) { throw 'Second profile test timed out' }
+          if ($p.ExitCode -ne 0) {
+            Get-ChildItem -Path $env:LOCALAPPDATA -Recurse -File -Include '*.log','triton-test-error.txt' | ForEach-Object { Get-Content $_.FullName -Tail 35 -ErrorAction SilentlyContinue }
+            throw "Restore test failed ($($p.ExitCode))"
+          }
+          $state = "$env:LOCALAPPDATA/TriTonStudioS08-test"
+          Get-Content "$state/passed.txt" -ErrorAction Stop
+          python tools/verify_mv.py "$state" "$origin/Original offline"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: TriTonStudio-S07-Windows-x64
+          name: TriTonStudio-S08-Windows-x64
           path: dist/TriTonStudio/
           if-no-files-found: error
           retention-days: 30

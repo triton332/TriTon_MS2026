@@ -24,3 +24,5 @@ app-ui/user_config.json
 *.lrc
 *.sqlite3*
 *.xlsx
+*.tritonbak
+*.tritonbak.*
