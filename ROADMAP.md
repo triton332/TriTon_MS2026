@@ -1,5 +1,9 @@
 # Lộ trình phát triển
 
+## S16 · Advanced Typography & Text Animation
+
+Kế thừa S15 commit 708b68af7d334a05be9b79918ed274cca6b868f0. 6 preset, 20 animation vào, typography theo lớp, TriTon/6. Kiểm tra parity JS/Python, snapshot và MP4; chưa nghiệm thu Windows vật lý. Tiếp theo S17 Templates & Branding.
+
 ## S15 · Advanced Lyrics Editor
 
 Kế thừa S14 commit 8629a0e3a6ca282d35531c4e3cd5bc6b2a01269e. Editor dòng lời và mốc được tách draft, import, tap, kéo mốc, shift và undo. Giữ cue schema hiện có. Vẫn cần nghiệm thu bài thật và Windows vật lý. Tiếp theo S16 Typography và 20 text animation.

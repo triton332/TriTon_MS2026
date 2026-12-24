@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Sprint 16 · Typography & Text Animation, 25/12/2026
+
+- 6 preset kiểu chữ, 3 phông đóng gói, gradient, viền, bóng, case, cho title/artist/caption; hộp thoại preview motion và thông số.
+- 20 hiệu ứng vào theo lớp/cue, cùng công thức JS/Python, cap thời lượng nửa đoạn, phối hợp alpha S13. Render text plate Qt rồi transform native theo frame; không đổi audio.
+- TriTon/6, giữ định dạng cũ khi không có typography. Snapshot kiểm tra typography và anchor. Hồi quy và đọc pixel MP4; nghiệm thu MV dài/Windows vật lý còn mở.
+
 ## Sprint 15 · Advanced Lyrics Editor, 24/12/2026
 
 - Lyrics Studio nạp LRC/TXT hoặc dán lời, cue chưa gắn mốc, Tap-to-Sync theo master clock, preview dòng hiện tại/kế tiếp, waveform marker kéo được, chỉnh ms, thêm/xóa/mốc ẩn, dịch mốc và Undo 50 thao tác.

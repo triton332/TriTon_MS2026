@@ -1,5 +1,12 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 16
+
+- **P0 · S16** Typography Studio, 6 preset, 20 motion, schema mới, native parity và hồi quy. Nghiệm thu Windows vật lý/mẫu bài thật còn mở.
+- **P1 · S17** MV templates và branding, áp dụng bundle background/visualizer/typography/layout có thể tái sử dụng.
+- **P1 · S18** Benchmark MV 4–5 phút, 4K và sync, tối ưu render/preview, nghiệm thu.
+- **P2** Font tùy chọn có kiểm tra license, ngắt dòng, tracking đa ngôn ngữ, animation từng từ/ký tự và exit motion.
+
 ## Nhánh thử Sprint 15
 
 - **P0 · S15** Lyrics Studio: LRC/TXT, text paste, tap, vị trí waveform, chỉnh mốc, shift, undo, draft/Apply, cue markers và kiểm tra MP4. Chờ nghiệm thu bài thu thật và Windows vật lý.

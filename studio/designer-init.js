@@ -6,3 +6,5 @@ initAnimation()
 initVisualizer()
 
 initLyricsEditor()
+
+initTypography()

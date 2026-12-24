@@ -124,9 +124,11 @@ def verify(folder):
             layers = {r["id"]:r for r in comp["layers"]}
             check(layers["title"]["start"] == 100 and layers["title"]["end"] == 600 and layers["artist"]["opacity"] == 75, "Composition snapshot mismatch")
             seq=track["design"]["sequence"]
-            check(saved["format"]==("TriTon/5" if row["aspect"]==0 else "TriTon/3"),"Wrong new project format")
+            check(saved["format"]==("TriTon/6" if row["aspect"]==0 else "TriTon/3"),"Wrong new project format")
             if row["aspect"]==0:
                 check(len(seq["clips"])==2 and not seq["repeat"],"Slideshow snapshot mismatch")
+                typ=track["design"]["typography"]
+                check(set(typ["layers"])=={"artist"} and typ["layers"]["artist"]["motion"]=="slide_left" and typ["layers"]["artist"]["fill"]=="#ff00ff" and typ["layers"]["artist"]["ms"]==400,"Typography snapshot mismatch")
                 viz=track["design"]["visualizer"]
                 check(viz["style"]=="bass" and viz["source"]=="spectrum" and viz["primary"]=="#ff00ff" and viz["x"]==20 and viz["y"]==22 and viz["size"]==34 and viz["stroke"]==8 and viz["glow"]==0,"Visualizer snapshot mismatch")
                 anim=track["design"]["animation"]
@@ -226,9 +228,20 @@ def verify(folder):
             magenta=(pixels[:,:,0]>165)&(pixels[:,:,1]<105)&(pixels[:,:,2]>165)
             check(np.all(magenta.sum(axis=1)>80),"S14 Bass Pulse not present in every frame")
             print("S14 Bass Pulse snapshot and MP4 pixels verified")
+            raw=subprocess.check_output(["ffmpeg","-nostdin","-v","error","-i",str(file),"-an","-vf","crop=1040:48:120:292","-pix_fmt","rgb24","-f","rawvideo","-"],timeout=45)
+            px=np.frombuffer(raw,dtype=np.uint8).reshape(30,48,1040,3).astype(np.int16)
+            mask=(px[:,:,:,0]-px[:,:,:,1]>30)&(px[:,:,:,2]-px[:,:,:,1]>30)&(px[:,:,:,0]>70)&(px[:,:,:,2]>70)
+            def centre(i):
+                coords=np.where(mask[i])[1]
+                check(len(coords)>100,"S16 artist color missing")
+                return float(coords.mean())
+            a,b,c=centre(6),centre(9),centre(15)
+            check(a+35<b and b+15<c and abs(centre(20)-c)<10 and not mask[0].any(),"S16 Slide Left motion/fade mismatch")
+            print("S16 Typography snapshot and MP4 Slide Left motion verified")
+
         print(f"S12 background frame sequence OK {width}x{height}")
         print(f"Advanced timeline MP4 title timing OK {width}x{height}, frames 3-17")
-        print(f"Caption timing OK {width}x{height}, frames 6-20")
+        print(f"Caption timing OK {width}x{height}, frames {7 if aspect==0 else 6}-{21 if aspect==0 else 20}")
     print("One source, three history records, portable archive OK")
     print("Three retained builds verified with media, timing and fresh review states")
 

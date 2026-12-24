@@ -14,6 +14,7 @@ from .composition import validate_composition, opacity
 from .background import validate_sequence
 from .animation import validate_animation, camera_pose, layer_alpha, dip_amount
 from .visualizer import validate_visualizer
+from .typography import validate_typography, animate_plate
 
 
 def require(flag):
@@ -49,6 +50,9 @@ def validate_design(design):
     if "visualizer" in design:
         require("composition" in design)
         validate_visualizer(design["visualizer"])
+    if "typography" in design:
+        require("composition" in design)
+        validate_typography(design["typography"])
     cues = design.get("cues")
     require(type(cues) is list and len(cues) <= 1000)
     previous = -1
@@ -68,6 +72,15 @@ def layer_names(config):
     require(integer(mv.get("logo"), 0, 2) and type(mv.get("hasLogo")) is bool)
     cues = mv.get("cues")
     require(type(cues) is list and len(cues) <= 1000 and integer(mv.get("top"), 0, 4096))
+    if "typography" in mv:
+        require("composition" in mv)
+        validate_typography(mv["typography"])
+        anchors=mv.get("textAnchors")
+        require(type(anchors) is dict and set(anchors)==set(mv["typography"]["layers"]))
+        for xy in anchors.values():
+            require(type(xy) is list and len(xy)==2 and all(integer(v,0,1000) for v in xy))
+    else:
+        require("textAnchors" not in mv)
     if "visualizer" in mv:
         require("composition" in mv)
         validate_visualizer(mv["visualizer"])
@@ -138,6 +151,7 @@ class Compositor:
         self.logo = plate(folder, "logo.png", *size, full=True) if self.mv["hasLogo"] else None
         self.stamps = [c[0] * self.fps for c in self.mv["cues"]]
         self.active, self.caption = -1, None
+        self.typography=self.mv.get("typography",{}).get("layers",{})
 
     def background(self, source, index):
         w, h = self.size
@@ -189,10 +203,16 @@ class Compositor:
                 draw_visualizer(frame, alpha)
             elif key == "logo":
                 paste(frame, self.logo, dy, alpha*logo_alpha)
-            elif key == "caption":
-                paste(frame, self.caption, alpha=alpha)
-            elif key in self.parts:
-                paste(frame, self.parts[key], alpha=alpha)
+            elif key == "caption" or key in self.parts:
+                item=self.caption if key=="caption" else self.parts[key]
+                if key in self.typography and item:
+                    start=row["start"];end=min(self.duration,row["end"] if row["end"] is not None else self.duration)
+                    if key=="caption" and current>=0:
+                        start=max(start,self.mv["cues"][current][0])
+                        if current+1<len(self.mv["cues"]):end=min(end,self.mv["cues"][current+1][0])
+                    item,extra=animate_plate(item,self.typography[key],self.mv["textAnchors"][key],self.size,index*1000/self.fps,start,end)
+                    alpha*=extra
+                paste(frame,item,alpha=alpha)
 
 
 class History:

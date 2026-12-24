@@ -1790,3 +1790,22 @@ dialog.wide.lyricsWide{width:min(980px,96vw);max-height:94vh}
 
 .lyricTrackMark{position:absolute;z-index:5;top:3px;height:20px;width:8px;padding:0!important;min-width:0;border:1px solid #fce0a5!important;background:#f6e1ac!important;border-radius:3px!important;transform:translateX(-50%)}
 .lyricTrackMark.blank{background:#66778c!important;border-color:#c3cedc!important}
+
+/* S16 typography palette and motion library */
+dialog.wide.typeWide{width:min(840px,95vw);max-height:94vh}
+.typeEditor{display:grid;gap:10px;min-width:0}
+.typePresets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.typePresets .typePreset{background:#17202c;border:1px solid #445064;border-radius:8px;min-height:42px;font-size:17px;padding:8px}
+.typePreview{position:relative;background:#151d29;border:1px solid #3b4656;border-radius:8px;overflow:hidden}
+.typePreview canvas{width:100%;height:auto;display:block}
+.typePreview button{position:absolute;right:8px;bottom:8px;font-size:11px}
+.typeFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:end}
+.typeFields label{display:grid;gap:4px;font-size:11px;color:#c1cbd9;min-width:0}
+.typeFields input,.typeFields select{width:100%;min-width:0;box-sizing:border-box;padding:6px;font-size:12px}
+.typeFields input[type=color]{height:31px;padding:2px}
+.typeFields input[type=checkbox]{width:auto;justify-self:start}
+.typeTabs,.typeMotions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.typeMotions{grid-template-columns:repeat(5,minmax(0,1fr))}
+.typeTabs button,.typeMotions button{font-size:12px;padding:7px;white-space:normal}
+.typeTabs button[aria-pressed=true],.typeMotions button[aria-pressed=true]{color:var(--hi);border-color:var(--hi);background:#333e2a}
+@media(max-width:650px){.typeFields{grid-template-columns:repeat(2,minmax(0,1fr))}.typeMotions{grid-template-columns:repeat(2,minmax(0,1fr))}.typePresets .typePreset{font-size:13px}}

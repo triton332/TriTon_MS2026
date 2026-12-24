@@ -1,4 +1,14 @@
-TriTon Music Studio 2026 | S15 Preview | Windows x64
+TriTon Music Studio 2026 | S16 Preview | Windows x64
+
+TYPOGRAPHY STUDIO — S16
+- Đóng S15, sao lưu .tritonbak trước khi thử. TriTon/6 mới không mở ở S15.
+- MV Designer > Tiêu đề / Nghệ sĩ / Lời bài hát > Typography & Animation.
+  Chọn 6 preset, chỉnh font, case, màu/gradient, viền và bóng. 20 motion;
+  thời lượng 100–3000 ms, cường độ 0–100%. X/Y/cỡ chữ ở inspector.
+- Motion bắt đầu theo lớp hoặc cue, rút ngắn với đoạn ngắn để còn thời gian đọc.
+  Preview cận cảnh minh họa; Áp dụng rồi tua đầu lớp/cue để xem MV chính.
+- Dùng chữ cũ để bỏ kiểu S16 cho lớp. Chưa có motion từng chữ, font ngoài,
+  karaoke từng từ, nhiều dòng hay exit ngoài Fade S13.
 
 LYRICS STUDIO — S15
 - Đóng S14, sao lưu .tritonbak trước khi dùng; không chạy đồng thời.

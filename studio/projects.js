@@ -94,7 +94,7 @@ function fitsProject(ref,bytes,extra={}) {
 function manifest(real=projectTracks(),selected=tr(),name=projectName,at=pos) {
   if(!real.length) return null
   return {
-    format:real.some(t=>t.design&&t.design.visualizer)?'TriTon/5':real.some(t=>t.design&&t.design.animation)?'TriTon/4':real.some(t=>t.design&&t.design.sequence)?'TriTon/3':'TriTon/2',name,selected:selected.id||real[0].id,
+    format:real.some(t=>t.design&&t.design.typography)?'TriTon/6':real.some(t=>t.design&&t.design.visualizer)?'TriTon/5':real.some(t=>t.design&&t.design.animation)?'TriTon/4':real.some(t=>t.design&&t.design.sequence)?'TriTon/3':'TriTon/2',name,selected:selected.id||real[0].id,
     millis:selected.buffer?Math.round(at*1000):0,
     tracks:real.map(t=>({
       id:t.id,song:t.song,master:t.master,label:t.label,filename:t.filename,

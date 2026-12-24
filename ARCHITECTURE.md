@@ -1,5 +1,9 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## S16 · Typography V1 (TriTon/6)
+
+`typography.js` / `typography.py` registry 20 transform (dx/dy theo đơn vị 1440, scale x/y, alpha). Cấu hình `typography={version:1,layers:{title|artist|caption: style}}` tuỳ chọn, mỗi style có font 0–2, fill/second/outline hex, gradient bool, stroke/shadow, case, motion, ms, strength. Tất cả tỷ lệ dùng cùng style/motion; layout x/y/size riêng. Render Qt tạo plate tĩnh có font/gradient/outline/shadow; caption strip mở rộng vùng đệm. `mv.textAnchors` lấy x/y từng lớp từ layout xuất, snapshot đối chiếu. Python crop plate, transform quanh anchor, resize bicubic, paste với alpha motion × alpha lớp. JS dùng canvas transform cùng anchor và công thức. P=(ms−start)/min(ms cấu hình, nửa khoảng hiển thị), clamp [0,1]. Caption reset khi cue mới, blank cue ẩn. UI preview giữa khung độc lập; actual MV dùng playhead. Không thêm ref, không đổi trường layout cũ. TriTon/6 bắt buộc khi xuất hiện typography; giữ validator 1–5. Native resize mỗi frame khác chút antialias canvas, chưa benchmark MV 4K dài.
+
 ## S15 · Lyric editor (không đổi schema)
 
 `studio/lyrics.js` giữ draft {time:null hoặc integer ms,text}; tất cả thao tác chỉ trên draft, undo snapshot tối đa 50. Chuyển LRC bằng parser S04 hiện có, UTF-8 1 MB; TXT không tạo mốc giả. Apply duy nhất ghi cue [ms,text] đã kiểm tra, gọi changed/sync/preview. Cues vẫn tuyệt đối theo master, blank cue ẩn lời. Tap khi phát đọc AudioContext clock (currentTime − stamp), khi pause lấy pos; không sửa audio. Markers trong editor lấy tọa độ waveform và clamp với mốc gần nhất; click marker trên timeline chính chỉ seek. Preview dòng trong editor tìm last cue tại ms; render MV cũ đọc cue qua binary search và compositor theo frame-domain. S15 không thêm schema/asset ref và giữ compatibility S14. Không đồng bộ từng chữ, AI hoặc karaoke. Khi kéo marker, độ chính xác hình học tùy chiều rộng timeline; nhập số giây .001 để tinh chỉnh.

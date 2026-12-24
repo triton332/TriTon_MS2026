@@ -84,6 +84,8 @@ function syncDesigner(){
     $('designerBackground').textContent=design().sequence?sequenceLabel(design().sequence):'Video nền / Slideshow'
     $('designerMedia').hidden=!['background','logo','cover'].includes(row.id)
     $('designerLyrics').hidden=row.id!=='caption'
+    $('designerTypography').hidden=!textLayer(row.id)
+    $('designerTypography').textContent=typeRow(row.id)?'Typography · Đang áp dụng':'Typography & Animation'
     $('designerWave').hidden=row.id!=='visualizer'
     $('designerWave').textContent=design().visualizer?vizRegistry.find(r=>r[0]===design().visualizer.style)[1]:'Audio Visualizer'
     $('designerMotionSelect').textContent=''
@@ -102,7 +104,8 @@ function syncDesigner(){
       $('designerContent').value=row.id==='title'?(tr().title===undefined?tr().n:tr().title):(tr().artist===undefined?'TriTon Studio':tr().artist)
       const style=layout()[row.id]
       $('designerX').value=style.x/10; $('designerY').value=style.y/10
-      $('designerSize').value=style.size; $('designerFont').selectedIndex=style.font
+      $('designerSize').value=style.size; $('designerFont').selectedIndex=typeRow(row.id)?.font??style.font
+      $('designerFont').disabled=$('designerInk').disabled=!!typeRow(row.id)
       $('designerInk').selectedIndex=style.ink
     }
   }

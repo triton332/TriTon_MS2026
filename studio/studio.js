@@ -395,7 +395,7 @@ function visual() {
       else if(row.id==='logo') drawLogo(a,pos)
       else if(row.id==='cover') drawCover(a,H)
       else paintWords(a,row.id,labelFor(row.id,pos),H,1,
-         editing && row.id===selectedLayer && (!designerOpen || designerSelected===row.id))
+         editing && row.id===selectedLayer && (!designerOpen || designerSelected===row.id),pos)
       a.restore()
     }
   } else {
@@ -920,7 +920,7 @@ $('save').onclick = () => {
 }
 
 function modal(title, html) {
-  $('modal').classList.remove('music','health','lyricsWide')
+  $('modal').classList.remove('music','health','lyricsWide','typeWide')
   $('dialogtitle').textContent = title;
   $('dialogbody').innerHTML = html;
   if (!$('modal').open) $('modal').showModal()
@@ -929,7 +929,7 @@ $('close').onclick = () => $('modal').close()
 $('modal').addEventListener('close',()=>{
   if($('modal').open) return
   if($('modal').classList.contains('music')) $('dialogbody').textContent=''
-  $('modal').classList.remove('wide','music','health','lyricsWide')
+  $('modal').classList.remove('wide','music','health','lyricsWide','typeWide')
 })
 $('song').oninput = () => {
   tr().title = $('song').value;
@@ -1145,6 +1145,7 @@ async function testStudio() {
   await testAnimation()
   await testVisualizer()
   await testLyricsEditor()
+  await testTypography()
   seek(.5)
   if (pos !== .5) throw Error('Seek failed')
   mode = 1;

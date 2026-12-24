@@ -49,7 +49,7 @@ function pose(style,text,H) {
 function labelFor(key,time) {
   if(key==='artist') {
     const name=tr().artist===undefined?'TriTon Studio':tr().artist
-    return Array.from(name.toUpperCase()).join(' ')
+    return typeRow('artist')?name:Array.from(name.toUpperCase()).join(' ')
   }
   if(key==='title') return tr().title===undefined?tr().n:tr().title
   const cues=design().cues
@@ -61,12 +61,18 @@ function labelFor(key,time) {
   }
   return left ? cues[left-1][1] : ''
 }
-function paintWords(a,key,text,H,scale,outline=false) {
+function paintWords(a,key,text,H,scale,outline=false,time=null) {
   if(!text && !outline) return
   const placeholder=!text
   if(placeholder && key==='caption' && design().cues.length) return
   if(!text) text={title:'Tên bài hát',artist:'Nghệ sĩ',caption:'Vị trí phụ đề'}[key]
-  const style=layout()[key], box=pose(style,text,H)
+  const style=layout()[key], advanced=typeRow(key)
+  if(advanced){
+    const box=paintAdvancedWords(a,style,advanced,text,H,scale,time===null||placeholder?[0,0,1,1,1]:typeAt(key,time,advanced))
+    if(outline){a.save();a.strokeStyle='#c1f57c';a.lineWidth=2.5;a.setLineDash([10,6]);a.strokeRect(box.x-box.width/2-10,box.y-box.height/2,box.width+20,box.height);a.restore()}
+    return box
+  }
+  const box=pose(style,text,H)
   a.save()
   a.font=fontFor(style)
   a.textAlign='center'
@@ -183,16 +189,20 @@ function showLayers(a) {
 function movieConfig(cfg) {
   const d=design(), H=heightsMV[cfg.aspect], scale=dimensions(cfg)[0]/1440
   const cap=layout().caption
-  const y=pose(cap,'',H).y
+  const y=pose(cap,'',H).y,extra=typeRow('caption')?typeRow('caption').shadow*2+typeRow('caption').stroke+12:0
   cfg.mv={
     motion:d.motion,logo:d.logo,hasLogo:!!tr().media.logo,
-    top:Math.max(0,Math.floor((y-1.25*cap.size-8)*scale)),
+    top:Math.max(0,Math.floor((y-1.25*cap.size-8-extra)*scale)),
     cues:d.cues.map(c=>[c[0],!!c[1]])
   }
   if(d.composition) cfg.mv.composition=copyData(d.composition)
   if(d.sequence) cfg.mv.sequence=copyData(d.sequence)
   if(d.animation) cfg.mv.animation=copyData(d.animation)
   if(d.visualizer) cfg.mv.visualizer=copyData(d.visualizer)
+  if(d.typography){
+    cfg.mv.typography=copyData(d.typography)
+    cfg.mv.textAnchors=Object.fromEntries(Object.keys(d.typography.layers).map(k=>[k,[layout()[k].x,layout()[k].y]]))
+  }
   cfg.record={id:tr().id,song:tr().song,audio:tr().audio,source:tr().filename,
     version:tr().label,project:projectName,preset:presets[d.preset].name,
     artist:tr().artist===undefined?'TriTon Studio':tr().artist}
@@ -229,7 +239,7 @@ async function sendLayers(cfg) {
     await push('logo.png')
   }
   const cap=layout().caption
-  const end=Math.ceil((pose(cap,'',H).y+cap.size*1.25+8)*scale)
+  const end=Math.ceil((pose(cap,'',H).y+cap.size*1.25+8+(typeRow('caption')?typeRow('caption').shadow*2+typeRow('caption').stroke+12:0))*scale)
   layer.height=Math.min(h,end)-cfg.mv.top
   const cues=design().cues
   for(let i=0;i<cues.length;i++) {
@@ -284,6 +294,7 @@ function applyPreset(index) {
   if(old.sequence) d.sequence=copyData(old.sequence)
   if(old.animation) d.animation=copyData(old.animation)
   if(old.visualizer) d.visualizer=copyData(old.visualizer)
+  if(old.typography) d.typography=copyData(old.typography)
   tr().design=d
   setTheme(p.theme)
   mode=p.mode
@@ -324,7 +335,7 @@ function beginType(e) {
     if(design().composition&&!layerOpacity(layerById(key),pos)) continue
     const text=labelFor(key,pos)
     if(!text && (key!==selectedLayer || (key==='caption' && design().cues.length))) continue
-    const rect=pose(layout()[key],text||'Vị trí phụ đề',H)
+    const advanced=typeRow(key),rect=advanced?advancedBox($('visual').getContext('2d'),layout()[key],advancedText(text||'Vị trí phụ đề',advanced),H,advanced):pose(layout()[key],text||'Vị trí phụ đề',H)
     if(Math.abs(x-rect.x)<=rect.width/2+14 && Math.abs(y-rect.y)<=rect.height/2+14) {
       selectedLayer=key
       if(typeof designerOpen!=='undefined' && designerOpen) designerSelected=key
@@ -478,7 +489,10 @@ function syncMV() {
   if(!$('mvPane')) return
   const d=design(), style=layout()[selectedLayer]
   $('layer').selectedIndex=['title','artist','caption'].indexOf(selectedLayer)
-  $('font').selectedIndex=style.font
+  $('font').selectedIndex=typeRow(selectedLayer)?.font??style.font
+  $('font').disabled=!!typeRow(selectedLayer)
+  for(const b of all('#ink button'))b.disabled=!!typeRow(selectedLayer)
+  $('typeStudio').textContent=typeRow(selectedLayer)?'Typography · Đang áp dụng':'Typography & Animation'
   $('typeSize').value=style.size
   $('typeSize').style.setProperty('--fill', (style.size-14)*100/126+'%')
   $('sizeNumber').textContent=String(style.size)

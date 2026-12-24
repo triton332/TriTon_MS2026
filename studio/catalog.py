@@ -35,7 +35,7 @@ def verified_snapshot(row):
     raw, digest = row
     ensure(type(raw) is bytes and hashlib.sha256(raw).hexdigest() == digest, "Bản dựng bị hỏng.")
     doc = unpack(raw)
-    ensure(len(doc["tracks"]) == 1 and doc["format"] in ("TriTon/2", "TriTon/3", "TriTon/4", "TriTon/5"), BAD)
+    ensure(len(doc["tracks"]) == 1 and doc["format"] in ("TriTon/2", "TriTon/3", "TriTon/4", "TriTon/5", "TriTon/6"), BAD)
     return doc
 
 

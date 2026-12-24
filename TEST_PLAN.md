@@ -1,5 +1,11 @@
 # Kế hoạch kiểm thử v13.2
 
+## S16 · Typography Studio
+
+- Schema/anchor, TriTon/6, snapshot mismatch, short cue, blank cue và layer transform pixel native. 20 motion × 6 progress × 3 strength = 360 phép đối chiếu JS/Python.
+- GUI self-test duyệt 6 preset và 20 kiểu, áp dụng/xóa layer title, caption; lưu artist Slide Left magenta, mở lại modal và draft. MP4 landscape snapshot /6 và kiểm tra chuyển động chữ thực; portrait giữ S15.
+- UI screenshot, sample motion không nhạc, 3 tỷ lệ, ảnh/chữ có dấu. Backup/restore sạch và đọc dự án S15. Chưa nghiệm thu thẩm mỹ bài thật, latency và tốc độ MV 4K dài.
+
 ## S15 · Lyrics Studio
 
 - Logic Node: 15 ca gồm TXT chưa mốc, LRC UTF-8/BOM/CRLF, metadata lặp/offset, blank cue, trùng/sai/vượt mốc, giới hạn, shift atomic, clamp marker, boundary preview, chia đều và empty.

@@ -1,6 +1,14 @@
-# TriTon Music Studio 2026 · Sprint 15
+# TriTon Music Studio 2026 · Sprint 16
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint15/lyrics-editor`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint16/typography-animation`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+
+## Typography Studio · S16
+
+Mở MV Designer → chọn Tiêu đề, Nghệ sĩ hoặc Lời bài hát → Typography & Animation. Chọn 6 preset Ivory Serif, Gold Editorial, Ice Neon, Rose Cinema, Clean Subtitle, Modern Mono. Tinh chỉnh phông (Studio Serif, Inter, Inter Bold đã đóng gói), chữ nguyên bản/in hoa/thường, hai màu, gradient, màu/độ dày viền và bóng. Kích thước và vị trí X/Y vẫn chỉnh riêng theo tỷ lệ ở inspector; phong cách và motion áp dụng cùng lớp cho cả 3 tỷ lệ. Khi dùng kiểu S16, điều khiển font/màu cũ bị khóa; Dùng chữ cũ để bỏ kiểu của lớp. Apply mới ghi cấu hình.
+
+20 motion chia Classic, Cinematic, Kinetic, Expressive; một motion vào mỗi lớp hoặc mỗi dòng cue, 100–3000 ms và cường độ 0–100%. Tựa/nghệ sĩ bắt đầu ở đầu lớp; lyrics bắt đầu tại cue hoặc đầu lớp (mốc muộn hơn). Với lớp/cue ngắn, thời lượng hiệu ứng không quá nửa đoạn để còn thời gian đọc; hiệu ứng về vị trí, tỉ lệ và alpha chuẩn khi kết thúc. Fade In/Out S13 vẫn hoạt động. Preview hộp thoại là minh họa chữ giữa khung; Áp dụng rồi tua đầu lớp/cue để xem trong MV. Không có chuyển động riêng từng ký tự, exit motion ngoài fade S13 hay karaoke từng từ. Chữ dài tự nén ngang theo giới hạn một dòng; không có import font tùy ý. Preview canvas và native resize có thể khác nhẹ chống răng cưa.
+
+Dùng S16 Typography tạo TriTon/6; S16 đọc TriTon/1–5, S15 không mở TriTon/6. Sao lưu kho S15 trước, giải nén riêng và không chạy đồng thời. Rollback bằng backup trước S16 vào kho riêng. Không đổi media master.
 
 ## Lyrics Studio · S15
 
