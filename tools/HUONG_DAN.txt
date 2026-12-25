@@ -1,4 +1,13 @@
-TriTon Music Studio 2026 | S17 Preview | Windows x64
+TriTon Music Studio 2026 | S18 / V2.0 RC | Windows x64
+RENDER QUALITY — S18
+- Mở video đầu ra hoặc Xuất video/Xuất loạt: Chuẩn hoặc High quality, CPU
+  hoặc Auto GPU/CPU. Auto thử NVENC/QSV/AMF ở đúng kích thước trước khi dùng.
+- High dùng mục tiêu bitrate thích ứng (tối đa 80 Mbps), AAC 192 kbps.
+  VBR: dung lượng chỉ ước tính. GPU không hỗ trợ thì CPU; lỗi lúc đang
+  encode hãy thử lại CPU. Chất lượng/encoder theo phiên, lịch sử có kết quả.
+- Sau khi xuất xem codec, thời gian, fps dựng, A/V delta; giữ bản dựng để mở
+  lại thiết kế. Kiểm tra bản MP4 bằng trình phát; chưa có nghiệm thu máy thật.
+- Giữ bản S10/S17, backup .tritonbak và xuất mẫu riêng trước nâng cấp.
 MV TEMPLATE LIBRARY — S17
 - Chọn bản thu → Mẫu MV → chọn template, lọc thể loại, xem thử 3 tỷ lệ.
 - Brand Kit: hai màu LYRAVONA hoặc màu riêng; giữ logo/tên nghệ sĩ.

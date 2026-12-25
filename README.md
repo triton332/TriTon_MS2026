@@ -1,11 +1,20 @@
-# TriTon Music Studio 2026 · Sprint 17
+# TriTon Music Studio 2026 · Sprint 18 / V2.0 RC
+
+## Render Quality & Performance · S18 (V2.0 RC)
+
+Trong **Video đầu ra** hoặc hộp Xuất video/Xuất loạt, chọn **Chuẩn** (4/6/12 Mbps cũ, AAC 128 kbps) hoặc **High quality** (bitrate mục tiêu = max(giá trị cũ, ceil(width × height × fps × .18/1e6)), giới hạn 80 Mbps; AAC 192 kbps). Đây là VBR target, không bảo đảm kích thước/bitrate thực. 4K 16:9 30 fps high → 45 Mbps; 60 fps → 80 Mbps. CPU libx264 mặc định; Auto GPU thử NVENC, QSV, AMF thực sự ở độ phân giải/fps yêu cầu trước khi chọn. Nếu không qua probe, CPU; nếu lỗi sau khi chạy, giữ tệp cũ, xuất lại CPU. GPU chỉ tăng tốc encode, compositing/analysis vẫn CPU. Sau xuất xem encoder thực, thời gian, fps render, kích thước và chênh thời lượng A/V; lịch sử có telemetry. Chọn lại policy khi mở bản dựng (theo phiên, không đổi schema). 
+- S18 dùng peak-index chính xác theo block 64 khi xuất waveform, frame cache liên tiếp chỉ khi dữ liệu và trạng thái hình giống nhau. Không giảm FPS hoặc độ phân giải. Không cache khung động/sequence; giữ một caption plate.
+- Kiểm tra đích, dung lượng ước tính, stream H.264/AAC, yuv420p, frame count, fps, sample rate, channels, thời lượng, start-time A/V; chỉ publish file sau kiểm tra. Hủy/lỗi không ghi đè.
+- Tỷ lệ 4:5 dùng cạnh ngắn tương ứng mức resolution (1080×1350, 1440×1800, 2160×2700); 9:16 1080×1920, 1440×2560, 2160×3840. Kích thước thực luôn hiển thị.
+- V2.0 RC (ứng viên nghiệm thu), giữ TriTon/6 và S10/S17. QA dùng PCM im lặng, đồ họa test. Chưa nghiệm thu GPU vật lý, MV 4K 4 phút, nhạc/lyric thật, bộ cài ký số. Không chạy đồng thời hai bản dùng chung profile.
+
 
 ## MV Template Library · S17
 
 Mở bản thu → **Mẫu MV** → chọn 8 template Ballad, Bolero, Pop, EDM, Acoustic, Cinematic, LYRAVONA Signature, Reels Focus. Lọc theo thể loại, xem bố cục 16:9 / 4:5 / 9:16 với minh họa tĩnh, chọn đổi tỷ lệ hoặc giữ tỷ lệ hiện tại. Brand Kit phối màu trắng bạc / deep indigo hoặc hai màu riêng cho title, artist và visualizer; logo và metadata của Anh giữ nguyên. Áp dụng mới thay đổi thiết kế; xem MV chính. Mẫu thay layout 3 tỷ lệ, typography, visualizer, chuyển động nền mặc định và màu; giữ media, lyric, timeline, keyframe, chất lượng xuất và master. Mẫu lưu trong profile cục bộ, tối đa 48; lưu hiện tại, nhập/xuất .tritontemplate (không kèm asset, không overwrite). Tệp project vẫn TriTon/6, S16 mở được; template riêng không thuộc backup kho, xuất từng mẫu trước chuyển máy. Lịch sử dùng nhãn preset legacy, không giữ tên template sau áp dụng. Nền minh họa là stock của ứng dụng và mức visualizer giả lập hình ảnh, MV thật dùng media/mức đo của nguồn được cấp quyền. Chưa có import font/logo brand kit riêng, template video asset hoặc quản lý brand kit đa thương hiệu.
 
 
-Bản thử Windows chạy ngoại tuyến trên nhánh `sprint17/mv-templates-branding`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
+Bản thử Windows chạy ngoại tuyến trên nhánh `sprint18/render-quality-v2`. Xem [hướng dẫn tiếng Việt](tools/HUONG_DAN.txt). Tệp `.triton` chứa bản thu gốc, hình ảnh và thông tin riêng của dự án. Không đưa các tệp đó vào Git. Chỉ mở dự án từ nguồn tin cậy.
 
 ## Typography Studio · S16
 

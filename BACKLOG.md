@@ -1,5 +1,12 @@
 # Backlog | TriTon Music Studio 2026
 
+## Nhánh thử Sprint 18
+
+- P0: Encoder policy, High bitrate, preflight/probe A/V, telemetry, waveform block cache, exact consecutive-frame cache và Windows artifact. Kiểm thử matrix/long/EXE 4K/hồi quy.
+- P0 còn mở: nghiệm thu Windows vật lý, GPU driver thực tế, 4K 4–5 phút có nền video thực và lyric thật; đo latency đầu/giữa/cuối bằng bản thu được phép. Chốt chất lượng thẩm mỹ/hiệu suất, báo lỗi có phiên bản và cấu hình máy.
+- P1: GPU compositing, tiếp tục tối ưu background/video/FFT, quality profile lưu theo dự án, backup template global, batch diagnostics & memory profiling. Nghiệm thu trước khi merge stable.
+
+
 ## Nhánh thử Sprint 17
 
 - P0: 8 template, preview 3 tỷ lệ, apply bảo toàn nguồn và lyric/timeline; Brand Kit hai màu, lưu/nhập/xuất mẫu và strict schema. Test UI, persistence, native branded MP4.

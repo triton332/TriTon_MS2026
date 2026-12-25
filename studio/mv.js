@@ -461,6 +461,7 @@ async function showHistory(offset=0,keptOnly=false) {
       text.className='sub status'
       text.textContent=(r.path||'Chưa kèm MP4')+'\nNguồn · '+r.source+'\nMã bài · '+r.song+'\nMã bản thu · '+r.id+
         '\nSHA-256 · '+r.audio+'\nMẫu · '+r.preset+' · '+formats[r.aspect]+' · '+r.bitrate+' Mbps · '+r.captions+' mốc'
+      if(r.render)text.textContent+='\nRender · '+r.render.encoder+' · '+r.render.rate_mbps+' Mbps target · '+r.render.elapsed_s+'s · '+r.render.render_fps+' fps dựng · A/V Δ '+r.render.av_delta_ms+' ms'
       details.append(summary,text)
       row.firstChild.append(details)
       button(details,'Phát hành',()=>{

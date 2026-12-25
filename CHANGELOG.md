@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## Sprint 18 — Render Quality & Performance · V2.0 RC
+
+- Chính sách CPU/Auto GPU, probe thực NVENC/QSV/AMF và fallback trước render; high target thích ứng pixel/fps, AAC 192k. UI single/batch, ước tính kích thước, lịch sử và thống kê render thực.
+- Peak index max chính xác (không suy hao), cache khung liên tiếp khi tĩnh, khóa thời gian từng frame, kiểm stream/đồng bộ cấu trúc, dung lượng đích. Giữ schema, master và các nhánh cũ.
+- Unit/Node, matrix 9 độ phân giải/tỷ lệ, 4K động, Auto fallback, video 4 phút FHD, EXE template 4K và regression/restore. V2.0 còn chờ nghiệm thu trên máy thật; chi tiết kết quả trong CI và báo cáo QA.
+
+
 ## Sprint 17 — Professional MV Templates & Branding
 
 - Thư viện 8 template, bộ lọc, preview tỷ lệ, Brand Kit LYRAVONA phối hai màu tùy chỉnh và lưu mẫu độc lập. Native JSON TriTonTemplate/1 chặt, giới hạn 48 mẫu/256 KiB, ghi atomic, nhập kiểm tra và xuất tệp mới.

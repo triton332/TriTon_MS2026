@@ -1,5 +1,10 @@
 # Lộ trình phát triển
 
+## S18 · Render Quality & Performance (V2.0 RC)
+
+Kế thừa S17 commit 29c3260294f60090369dd28979de4976c44aaf7d. CPU/Auto GPU probe, high quality target, tối ưu peak và khung tĩnh, kiểm stream, ghi số liệu render, pipeline regression + benchmark ngắn Full HD/2K/4K, 4K động và FHD dài 4 phút. Bản RC kỹ thuật chờ Anh Tri nghiệm thu Windows máy thật, GPU, nhạc thật, MV 4K dài và thẩm mỹ. Không merge nhánh ổn định hay gắn tag stable trước khi nghiệm thu.
+
+
 ## S17 · Professional MV Templates & Branding
 
 Kế thừa S16 commit aca45921a6aad8c6d5e39f0e779841268b1b7f0e. 8 recipe, 3 layout/tỷ lệ, phối màu LYRAVONA, mẫu riêng, trao đổi tệp không chứa media. Hồi quy giữ schema S16. Bước kế S18 Render Quality & Performance (Full HD/2K/4K, log thời gian, kiểm tra A/V sync, nghiệm thu Windows vật lý).

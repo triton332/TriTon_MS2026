@@ -10,7 +10,7 @@
 <div id="brand" class="row">
 <i data-i="logo">
 </i>TriTon <span>Music Studio</span>
-<b id="version">S17</b>
+<b id="version">S18</b>
 </div>
 <div class="row" id="projectBar">
 <button id="projects" class="outline" data-i="folder" title="Quản lý dự án (Ctrl+O)">Dự án</button>
@@ -177,6 +177,15 @@
 <option value="12">12 Mbps</option>
 </select>
 </label>
+<label class="option">Chất lượng render<select id="renderQuality">
+<option value="standard">Chuẩn · bitrate đã chọn</option>
+<option value="high">High quality · bitrate thích ứng</option>
+</select></label>
+<label class="option">Bộ mã hóa<select id="renderBackend">
+<option value="cpu">CPU (tương thích)</option>
+<option value="auto">Auto GPU / CPU</option>
+</select></label>
+<small id="renderPolicyNote" class="sub">GPU chỉ dùng khi thử mã hóa thành công. Cấu hình render theo phiên.</small>
 </section>
 <section class="summary">
 <div class="row spread">Định dạng<b>MP4 · H.264 / AAC</b>
@@ -389,6 +398,7 @@
 <script src="typography.js"></script>
 <script src="templates.js"></script>
 <script src="mv.js"></script>
+<script src="render_quality.js"></script>
 <script src="studio.js">
 </script>
 <script src="projects.js"></script>

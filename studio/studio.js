@@ -326,7 +326,7 @@ function spectrum(a, b, at, sr) {
   }
 }
 
-function measure(t) {
+function measure(t,peakIndex=null) {
   const buf = tr().buffer,
     levels = new Uint8Array(154),
     amp = +$('amp').value
@@ -340,8 +340,8 @@ function measure(t) {
     f = mode ? spectrum(a, b, at, sr) : i => {
       const start = at + Math.floor((i - 77) * width),
         end = Math.min(a.length, at + Math.floor((i - 76) * width))
-      let peak = 0
-      for (let j = Math.max(0, start); j < end; j++) peak = Math.max(peak, Math.abs(a[j]), Math.abs(b[j]))
+      let peak = peakIndex?peakIndex(start,end):0
+      if(!peakIndex)for (let j = Math.max(0, start); j < end; j++) peak = Math.max(peak, Math.abs(a[j]), Math.abs(b[j]))
       return Math.min(1, peak)
     }
   } else f = i => mode ? (.4 + .5 * Math.sin(13 * i / 153 + t) ** 2) * (.55 + .45 * Math.sin(i * 2.1 + t) ** 2) * (1 - .63 * i / 153) : demo((i / 153 * .65 + .16 + t / dur() * .24) % 1, index)
@@ -350,7 +350,7 @@ function measure(t) {
 }
 
 // Raw normalized measurements for S14, no aesthetic taper/amplification.
-function measureAdvanced(t,v) {
+function measureAdvanced(t,v,peakIndex=null) {
   const buf=tr().buffer,levels=new Uint8Array(154)
   if(!buf)return levels
   const a=buf.getChannelData(0),b=buf.numberOfChannels===2?buf.getChannelData(1):a
@@ -362,8 +362,8 @@ function measureAdvanced(t,v) {
     if(b!==a){f=spectrum(b,b,at,sr);for(let i=0;i<154;i++)levels[i]=Math.max(levels[i],Math.round(f(i)*255))}
   } else for(let i=0;i<154;i++){
     const start=Math.max(0,at+Math.floor((i-77)*width)),end=Math.min(a.length,at+Math.floor((i-76)*width))
-    let peak=0
-    for(let j=start;j<end;j++)peak=Math.max(peak,Math.abs(a[j]),Math.abs(b[j]))
+    let peak=peakIndex?peakIndex(start,end):0
+    if(!peakIndex)for(let j=start;j<end;j++)peak=Math.max(peak,Math.abs(a[j]),Math.abs(b[j]))
     levels[i]=Math.round(Math.min(1,peak)*255)
   }
   return levels
@@ -496,8 +496,22 @@ function group(id, items, fn) {
   })
 }
 
+function renderPolicy(){return {backend:$('renderBackend').value,quality:$('renderQuality').value}}
+function renderChoices(){return '<div class="stack" id="renderChoices"><label>Chất lượng<select id="exportQuality"><option value="standard">Chuẩn · bitrate đã chọn</option><option value="high">High quality · bitrate thích ứng</option></select></label><label>Bộ mã hóa<select id="exportBackend"><option value="cpu">CPU (tương thích)</option><option value="auto">Auto GPU / CPU</option></select></label><small class="sub" id="exportPolicyNote"></small></div>'}
+function bindRenderChoices(batch=false){
+ for(const [id,source] of [['exportQuality','renderQuality'],['exportBackend','renderBackend']]){
+  $(id).value=$(source).value
+  $(id).onchange=()=>{$(source).value=$(id).value;settings();update()}
+ }
+ function update(){
+  $('exportPolicyNote').textContent=(batch?'Áp dụng chung cho các bản trong hàng đợi.':'Mục tiêu '+effectiveRate()+' Mbps · '+size())+' · '+($('renderBackend').value==='auto'?'Thử GPU trước; CPU dự phòng.':'CPU libx264.')
+  if($('exportTarget'))$('exportTarget').textContent=effectiveRate()+' Mbps'
+ }
+ update()
+}
+function effectiveRate(){const [w,h]=dimensions();return renderTargetRate(Number($('rate').value),w,h,fps,$('renderQuality').value)}
 function size() {
-  return '≈ ' + ((Number($('rate').value) + .128) * dur() / 8).toLocaleString('vi-VN', {
+  return '≈ ' + ((effectiveRate() + ($('renderQuality').value==='high'?.192:.128)) * dur() / 8).toLocaleString('vi-VN', {
     maximumFractionDigits: 1
   }) + ' MB'
 }
@@ -523,6 +537,7 @@ function settings() {
   $('legacyWaveControls').hidden=!!v
   $('level').textContent = $('amp').value + '%';
   $('size').textContent = size();
+  $('renderPolicyNote').textContent='Mục tiêu '+effectiveRate()+' Mbps · '+($('renderBackend').value==='auto'?'Thử GPU trước; nếu không khả dụng dùng CPU.':'CPU tương thích. Cấu hình theo phiên.')
   poster();
   draw()
 }
@@ -867,6 +882,7 @@ group('themes', all('.theme'), i=>{
 group('swatches', all('.swatch'), i => tint = i);
 group('modes', all('#modes button'), i => mode = i);
 group('fps', all('#fps button'), i => fps = [24, 30, 60][i])
+$('renderQuality').onchange=$('renderBackend').onchange=()=>settings()
 $('amp').oninput = $('rate').onchange = $('res').onchange = $('aspect').onchange = () => {
   settings()
   changed()
@@ -947,6 +963,8 @@ $('modal').oncancel = e => {
 }
 const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, channel => {
   native = channel.objects.studio
+  let renderStats=null
+  native.renderStats.connect(raw=>{try{renderStats=JSON.parse(raw)}catch{renderStats=null}})
   native.historyError.connect(msg=>historyWarning=msg)
   window.projectApi=channel.objects.projects
   projectApi.backgroundReady.connect(receiveBackground)
@@ -954,6 +972,7 @@ const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, cha
   native.done.connect((ok, message) => {
     busy = false;
     if (batchComplete) {
+      renderStats=null
       const next=batchComplete
       batchComplete=null
       next({ok,message})
@@ -966,6 +985,7 @@ const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, cha
     text.textContent = message+(historyWarning?' · Không ghi được lịch sử. '+historyWarning:'');
     $('dialogbody').append(text)
     if (ok) {
+      if(renderStats){const r=renderStats;const detail=document.createElement('p');detail.className='sub';detail.textContent=r.encoder+' · '+r.width+'×'+r.height+' · '+r.elapsed_s+'s · '+r.render_fps+' fps dựng · A/V Δ '+r.av_delta_ms+' ms · '+(r.file_bytes/1048576).toFixed(1)+' MiB';$('dialogbody').append(detail)}
       let b = document.createElement('button');
       b.className = 'primary';
       b.textContent = 'Mở thư mục';
@@ -977,6 +997,7 @@ const ready = new Promise(resolve => new QWebChannel(qt.webChannelTransport, cha
       plan.style.marginRight='8px'
       $('dialogbody').append(b)
     }
+    renderStats=null
   })
   syncExport()
   resolve()
@@ -1011,6 +1032,7 @@ async function exportVideo(keep=!!($('keepBuild') && $('keepBuild').checked)) {
     channels = buf.numberOfChannels
   const cfg = {
     ...options(),
+    ...renderPolicy(),
     batch: batchActive,
     samples,
     hz,
@@ -1052,10 +1074,12 @@ async function exportVideo(keep=!!($('keepBuild') && $('keepBuild').checked)) {
       updateProgress(Math.round(100 * (start + count) / samples), 'Đang chuẩn bị âm thanh')
     }
     const frames = Math.ceil(samples * fps / hz)
+    const wave=cfg.mv.visualizer?cfg.mv.visualizer.source==='wave':!cfg.mode
+    const peakIndex=wave?await buildPeakIndex(left,right||left,()=>cancelled,()=>new Promise(r=>setTimeout(r,0))):null
     for (let base = 0; base < frames; base += 80) {
       const n = Math.min(80, frames - base),
         pack = new Uint8Array(n * 154)
-      for (let i = 0; i < n; i++) pack.set(cfg.mv.visualizer?measureAdvanced((base+i)/fps,cfg.mv.visualizer):measure((base+i)/fps), i * 154)
+      for (let i = 0; i < n; i++) pack.set(cfg.mv.visualizer?measureAdvanced((base+i)/fps,cfg.mv.visualizer,peakIndex):measure((base+i)/fps,peakIndex), i * 154)
       await writeChunk('heights.bin', pack)
       updateProgress(Math.round((base + n) * 100 / frames), 'Đang phân tích hình ảnh')
     }
@@ -1072,7 +1096,7 @@ async function exportVideo(keep=!!($('keepBuild') && $('keepBuild').checked)) {
 $('export').onclick = () => {
   if (busy || $('export').disabled) return
   token++
-  modal('Xuất video', '<p>Xuất toàn bộ bài, không thay đổi âm lượng theo nút nghe thử.</p><div class="summary"></div>'+keepControl()+'<button class="primary" id="render">Chọn nơi lưu và xuất</button>')
+  modal('Xuất video', '<p>Xuất toàn bộ bài, không thay đổi âm lượng theo nút nghe thử.</p><div class="summary"></div>'+renderChoices()+keepControl()+'<button class="primary" id="render">Chọn nơi lưu và xuất</button>')
   const params = {
     'Tệp nguồn': tr().filename,
     'Phụ đề': design().cues.length+' mốc',
@@ -1081,10 +1105,9 @@ $('export').onclick = () => {
     'Tỷ lệ': $('aspect').value,
     'Độ phân giải': $('res').value,
     'Tốc độ khung hình': fps + ' fps',
-    'Bitrate': $('rate').value + ' Mbps',
+    'Bitrate mục tiêu': effectiveRate() + ' Mbps',
     'Định dạng': 'MP4 · H.264 / AAC',
-    'Thời lượng': clock(dur()),
-    'Ước tính': size()
+    'Thời lượng': clock(dur())
   }
   Object.entries(params).forEach(([k, v]) => {
     let line = document.createElement('div');
@@ -1092,9 +1115,11 @@ $('export').onclick = () => {
     line.textContent = k;
     let b = document.createElement('b');
     b.textContent = v;
+    if(k==='Bitrate mục tiêu')b.id='exportTarget'
     line.append(b);
     document.querySelector('#dialogbody .summary').append(line)
   })
+  bindRenderChoices()
   $('render').onclick = () => exportVideo().catch(() => {})
 }
 function silentTestFile(name='Thử im lặng.wav',hz=44100) {

@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,7 @@ from .mv import Compositor, layer_names
 from .background import BackgroundReader, prepare, sequence_index
 from .composition import opacity
 from .visualizer import draw as draw_advanced_visualizer
+from .render_quality import validate_policy, choose_encoder, video_args, audio_rate, target_rate, check_space, verify_streams
 
 SIZES = ((1280, 720), (1920, 1080), (2560, 1440), (3840, 2160))
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -37,6 +39,7 @@ def validate(cfg):
         if type(cfg.get(key)) is not int or cfg[key] not in allowed:
             raise ValueError(f"Thông số không hợp lệ ({key})")
     size_for(cfg)
+    validate_policy(cfg)
     layer_names(cfg)
     if type(cfg.get("samples")) is not int or not 1 <= cfg["samples"] <= cfg["hz"] * 1800:
         raise ValueError("Thời lượng hỗ trợ tối đa 30 phút.")
@@ -50,19 +53,18 @@ def probe(path, cfg, frames):
         "ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path)
     ], capture_output=True, check=True, timeout=45, creationflags=HIDDEN)
     streams = {s["codec_type"]: s for s in json.loads(result.stdout)["streams"]}
-    video, audio = streams["video"], streams["audio"]
-    expected = cfg["samples"] / cfg["hz"]
-    if (video["codec_name"] != "h264" or audio["codec_name"] != "aac"
-            or (video["width"], video["height"]) != size_for(cfg)
-            or int(video["nb_frames"]) != frames
-            or any(abs(float(s["duration"]) - expected) > .1 for s in (video, audio))):
-        raise ValueError("Thông số MP4 sau khi xuất không khớp.")
+    return verify_streams(streams,cfg,frames,size_for(cfg))
 
 
 def encode(folder, dest, cfg, stop, progress, media_root=None):
     """Each bar height is measured by the same JS function as the live preview."""
+    started = time.monotonic()
     frames = validate(cfg)
     w, h = size_for(cfg)
+    check_space(dest,cfg,(w,h),cfg["samples"]/cfg["hz"])
+    codec = choose_encoder(cfg,(w,h),stop)
+    if stop.is_set():
+        raise Cancelled
     if dest.exists():
         raise FileExistsError("Tệp đã có. Hãy chọn tên khác.")
     pcm = folder / "source.pcm"
@@ -85,15 +87,16 @@ def encode(folder, dest, cfg, stop, progress, media_root=None):
     center = round(offset + 614 * ratio)
     bottom = round(offset + 678 * ratio)
     fps = str(cfg["fps"])
+    previous_key = previous_bytes = None
+    reused = 0
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".triton-") as tmp:
         stage = Path(tmp) / "result.mp4"
         command = [
             "ffmpeg", "-nostdin", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
             "-s", f"{w}x{h}", "-r", fps, "-i", "pipe:0", "-f", "s16le", "-ar",
             str(cfg["hz"]), "-ac", str(cfg["channels"]), "-i", str(pcm),
-            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast",
-            "-pix_fmt", "yuv420p", "-threads", "4", "-b:v", f'{cfg["rate"]}M',
-            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(stage),
+            "-map", "0:v", "-map", "1:a", *video_args(codec,cfg,(w,h)),
+            "-c:a", "aac", "-b:a", f"{audio_rate(cfg)}k", "-movflags", "+faststart", str(stage),
         ]
         with (folder / "encoder.log").open("wb") as log:
             proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
@@ -103,33 +106,39 @@ def encode(folder, dest, cfg, stop, progress, media_root=None):
                 for index, row in enumerate(heights):
                     if stop.is_set():
                         raise Cancelled
-                    base = background
-                    if reader:
-                        layer = compositor.layers["layers"][0] if compositor and compositor.layers else None
-                        if layer is None or opacity(layer,index,cfg["fps"]):
-                            base = reader.get(sequence_index(index,cfg["fps"],layer["start"] if layer else 0))
-                    frame = compositor.background(base, index) if compositor else base.copy()
-                    def draw_visualizer(target, alpha=1):
-                        advanced=cfg.get("mv",{}).get("visualizer")
-                        if advanced is not None:
-                            draw_advanced_visualizer(target,advanced,row,alpha)
-                            return
-                        canvas = target if alpha == 1 else target.copy()
-                        draw = ImageDraw.Draw(canvas)
-                        for x, level in zip(columns, row):
-                            length = max(1, round(int(level) * ratio))
-                            y = bottom - length if cfg["mode"] else center - length // 2
-                            draw.rounded_rectangle((x, y, x+width-1, y+length-1),
-                                                   radius=width//2, fill=cfg["color"])
-                        if alpha < 1:
-                            target.paste(Image.blend(target, canvas, alpha))
-                    if compositor and compositor.layers is not None:
-                        compositor.overlay(frame, index, draw_visualizer)
+                    key = None if reader else compositor.frame_key(index,row) if compositor else row.tobytes()
+                    if key is not None and key == previous_key:
+                        reused += 1
                     else:
-                        draw_visualizer(frame)
-                        if compositor:
-                            compositor.overlay(frame, index)
-                    proc.stdin.write(frame.tobytes())
+                        base = background
+                        if reader:
+                            layer = compositor.layers["layers"][0] if compositor and compositor.layers else None
+                            if layer is None or opacity(layer,index,cfg["fps"]):
+                                base = reader.get(sequence_index(index,cfg["fps"],layer["start"] if layer else 0))
+                        frame = compositor.background(base, index) if compositor else base.copy()
+                        def draw_visualizer(target, alpha=1):
+                            advanced=cfg.get("mv",{}).get("visualizer")
+                            if advanced is not None:
+                                draw_advanced_visualizer(target,advanced,row,alpha)
+                                return
+                            canvas = target if alpha == 1 else target.copy()
+                            draw = ImageDraw.Draw(canvas)
+                            for x, level in zip(columns, row):
+                                length = max(1, round(int(level) * ratio))
+                                y = bottom - length if cfg["mode"] else center - length // 2
+                                draw.rounded_rectangle((x, y, x+width-1, y+length-1),
+                                                       radius=width//2, fill=cfg["color"])
+                            if alpha < 1:
+                                target.paste(Image.blend(target, canvas, alpha))
+                        if compositor and compositor.layers is not None:
+                            compositor.overlay(frame, index, draw_visualizer)
+                        else:
+                            draw_visualizer(frame)
+                            if compositor:
+                                compositor.overlay(frame, index)
+                        previous_bytes=frame.tobytes()
+                        previous_key=key
+                    proc.stdin.write(previous_bytes)
                     percent = min(99, int(100 * (index+1) / frames))
                     if last != percent:
                         progress(percent)
@@ -137,6 +146,8 @@ def encode(folder, dest, cfg, stop, progress, media_root=None):
                 proc.stdin.close()
                 if proc.wait(timeout=90):
                     raise RuntimeError("FFmpeg không thể tạo video.")
+            except BrokenPipeError as exc:
+                raise RuntimeError(f"FFmpeg ({codec}) dừng sớm. Nếu đang dùng Auto GPU, thử lại CPU.") from exc
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -149,7 +160,7 @@ def encode(folder, dest, cfg, stop, progress, media_root=None):
                     reader.close()
         if stop.is_set():
             raise Cancelled
-        probe(stage, cfg, frames)
+        timing = probe(stage, cfg, frames)
         if stop.is_set():
             raise Cancelled
         # Windows rename fails on collision. On POSIX publish by exclusive link.
@@ -158,3 +169,9 @@ def encode(folder, dest, cfg, stop, progress, media_root=None):
         else:
             os.link(stage, dest)
         progress(100)
+        elapsed=max(.001,time.monotonic()-started)
+        return {"encoder":codec,"requested_backend":cfg.get("backend","cpu"),
+                "quality":cfg.get("quality","standard"),"rate_mbps":target_rate(cfg,(w,h)),
+                "audio_kbps":audio_rate(cfg),"width":w,"height":h,"fps":cfg["fps"],
+                "frames":frames,"reused_frames":reused,"elapsed_s":round(elapsed,3),
+                "render_fps":round(frames/elapsed,2),"file_bytes":dest.stat().st_size,**timing}

@@ -1,5 +1,13 @@
 # Kế hoạch kiểm thử v13.2
 
+## S18 · Render quality / V2.0 RC
+
+- Unit: target bitrate/AAC, policy invalid, GPU probe fake success/fallback, stream count/time/fps/format/audio channel mismatch, exact frame key/cue/alpha/motion. JS 2.800 range comparisons trên mảng số (không phải âm nhạc), hủy, quality target.
+- `python tools/benchmark_render.py --matrix --long --output benchmark-s18.json`: 9 case .55s FHD/2K/4K × 3 tỷ lệ (24/30/60 fps theo tỷ lệ), Auto 720p, 4K 3s dynamic (geometry levels minh họa, im lặng), FHD 240s 30fps. FFprobe, colored cue pixels đầu/nửa sau, metrics native. Actual template 4K trong EXE profile độc lập. Không suy diễn performance bài nhạc thật từ fixture.
+- Hồi quy packaged EXE cả 3 tỷ lệ, restore sạch, S13–17. Windows CI upload app và benchmark JSON. Tất cả chỉ là QA kỹ thuật, chưa stable.
+- Anh thử trên Windows: CPU & Auto, 1080p/2K/4K, 3 tỷ lệ, bài có quyền 4–5 phút, ảnh & video nền, template, visualizer và lyric thật. Đo cue đầu/giữa/cuối, kích thước tệp, thời gian xuất, GPU/driver/CPU/RAM, thử hủy, lỗi đích, mở lại lịch sử. Báo PASS/FAIL theo từng case trước release.
+
+
 ## S17 · Template Library
 
 - Unit: roundtrip save/reload/delete/import/export, từ chối trùng, invalid content/range/oversize, không ghi đè và không đổi store khi nhập lỗi; giới hạn 48.

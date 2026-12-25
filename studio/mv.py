@@ -14,7 +14,7 @@ from .composition import validate_composition, opacity
 from .background import validate_sequence
 from .animation import validate_animation, camera_pose, layer_alpha, dip_amount
 from .visualizer import validate_visualizer
-from .typography import validate_typography, animate_plate
+from .typography import validate_typography, animate_plate, progress as text_progress
 
 
 def require(flag):
@@ -153,6 +153,30 @@ class Compositor:
         self.active, self.caption = -1, None
         self.typography=self.mv.get("typography",{}).get("layers",{})
 
+    def frame_key(self,index,levels):
+        """Exact consecutive-frame reuse, disabled for dynamic backgrounds.
+        No quantization of audio or motion; advancing frame key while moving."""
+        if self.mv["motion"] or self.animation or (self.logo and self.mv["logo"]):
+            return None
+        current=bisect_right(self.stamps,index*1000)-1
+        rows=self.layers["layers"] if self.layers else []
+        alphas=tuple(opacity(r,index,self.fps) for r in rows)
+        for key,typ in self.typography.items():
+            if typ["motion"]=="none" or not typ["strength"]:
+                continue
+            row=next(r for r in rows if r["id"]==key)
+            if not opacity(row,index,self.fps):
+                continue
+            if key=="caption" and (current<0 or not self.mv["cues"][current][1]):
+                continue
+            start=row["start"];end=min(self.duration,row["end"] if row["end"] is not None else self.duration)
+            if key=="caption":
+                start=max(start,self.mv["cues"][current][0])
+                if current+1<len(self.mv["cues"]):end=min(end,self.mv["cues"][current+1][0])
+            if text_progress(index*1000/self.fps,start,end,typ["ms"])<1:
+                return None
+        return (levels.tobytes(),current,alphas)
+
     def background(self, source, index):
         w, h = self.size
         z, fraction = camera(self.mv["motion"], index / self.fps)
@@ -231,6 +255,7 @@ class History:
     def add(self, config, output, size, snapshot=None, digest=None):
         data = config["record"]
         row = {k: data[k] for k in ("id", "song", "audio", "project", "source", "version", "preset")}
+        if "render" in config: row["render"]=config["render"]
         row.update(path=str(output), file=output.name, size=size, aspect=config["aspect"],
                    fps=config["fps"], bitrate=config["rate"], title=config["title"],
                    captions=len(config["mv"]["cues"]),

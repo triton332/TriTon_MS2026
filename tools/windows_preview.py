@@ -17,7 +17,7 @@ TEMPLATE_TEST = sys.argv[1:] == ["--template-test"]
 SMOKE = RESTORE_TEST or TEMPLATE_TEST or sys.argv[1:] == ["--self-test"]
 # Share the S06 library and single-instance lock. Never run fixtures in that profile.
 STATE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / (
-    "TriTonStudioS17-test" if SMOKE else "TriTonStudioS06")
+    "TriTonStudioS18-test" if SMOKE else "TriTonStudioS06")
 
 if os.name == "nt" and getattr(sys, "frozen", False):
     # WebEngine's child process must find its own data in the relocated bundle.
@@ -65,10 +65,11 @@ class Render(QThread):
         self.media_root = media_root
         self.stop = Event()
         self.error = self.digest = ""
+        self.stats = None
 
     def run(self):
         try:
-            encode(*self.args, self.stop, self.progress.emit, self.media_root)
+            self.stats = encode(*self.args, self.stop, self.progress.emit, self.media_root)
             try:
                 self.digest = fingerprint(self.args[1])
             except ValueError:
@@ -149,7 +150,7 @@ class ProjectBridge(QObject):
 
     def update_title(self):
         suffix = " · Kho phục hồi " + self.space.key[:8] if self.space.key else ""
-        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 17" + suffix)
+        self.window.setWindowTitle("TriTon Music Studio 2026 | Sprint 18" + suffix)
 
     @pyqtSlot()
     def cancelBackup(self):
@@ -514,6 +515,7 @@ class Bridge(QObject):
     progress = pyqtSignal(int)
     done = pyqtSignal(bool, str)
     historyError = pyqtSignal(str)
+    renderStats = pyqtSignal(str)
 
     def __init__(self, window):
         super().__init__(window)
@@ -629,10 +631,14 @@ class Bridge(QObject):
 
     def complete(self):
         error, digest = self.worker.error, self.worker.digest
+        stats = self.worker.stats
         self.worker.deleteLater()
         self.worker = None
         self.clear()
         if not error:
+            if stats:
+                self.cfg["render"]=stats
+                self.renderStats.emit(json.dumps(stats))
             self.last_dir = self.output.parent
             if "record" in self.cfg:
                 try:
@@ -759,7 +765,7 @@ def main():
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     QApplication.setAttribute(Qt.AA_UseSoftwareOpenGL)
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("TriTonStudioS17-test" if SMOKE else "TriTonStudioS06")
+    app.setApplicationName("TriTonStudioS18-test" if SMOKE else "TriTonStudioS06")
     lock = QLockFile(str(STATE / "studio.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock():

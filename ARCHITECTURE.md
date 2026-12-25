@@ -1,5 +1,10 @@
 # Kiến trúc ứng dụng | Từ v13.1 đến v13.2
 
+## S18 · Render pipeline
+
+`render_quality.py` kiểm policy session, target Mbps theo pixel/fps, chọn GPU bằng encode một khung thử đúng kích cỡ; CPU mặc định. FFmpeg output RGB24 → H.264 yuv420p + AAC; bitrate VBR; validate frame count/FPS/exact video duration, channels/sample rate/AAC block tolerance/start timestamps. Kiểm dung lượng ước tính và publish exclusive sau probe. Telemetry render lưu trong record lịch sử, không thêm project schema; mở snapshot tái chọn policy. `render_quality.js` tạo Float32 block peak max 64 mẫu/channel max, chỉ tối ưu range query waveform, giữ chính xác; FFT S14 giữ nguyên. Cache một raw RGB frame liên tiếp khi compositor.frame_key bằng nhau gồm mức visualizer, cue, layer alpha; bỏ cache khi motion/sequence/animation/logo động hoặc typography chưa ổn định; không giảm frame count. Native CPU compositing vẫn giữ, GPU chỉ phần encode. Render time đo native encode gồm probe/prepare/verify, không gồm JS/UI prep. Disk estimate không phải giới hạn kích thước VBR.
+
+
 ## S17 · Template / Brand Kit
 
 `templates.js` xây 8 recipe visual-only từ registry S14/S16, 3 bố cục x/y theo tỷ lệ. `mergeTemplate` sao chép design và whitelist preset/motion/logo/layouts/typography/visualizer, chỉ tạo composition mặc định nếu chưa có, không ghi cues, asset ref, sequence, animation, thời điểm clip hoặc master. Settings whitelist theme/tint/mode/amp và tùy chọn aspect. Brand Kit đổi title/artist fill và visualizer palette, không ghi logo/tên. `templates.py` kiểm tra schema TriTonTemplate/1 và validator S16, stores atomic `mv-templates.json` trong profile máy, không thuộc archive kho; xuất/import một template JSON <=256 KiB, từ chối trùng tên, không ghi đè. Không đổi schema project/snapshot, dữ liệu đã áp dụng tương thích S16. Preview template dùng stock scene và mức minh họa tĩnh, không phải full live composite; xác minh output bằng native renderer. Tên template không theo project; lịch sử dùng legacy preset.

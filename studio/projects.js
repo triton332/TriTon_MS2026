@@ -563,7 +563,8 @@ function showBatch() {
   dialog('Xuất loạt',
     '<p>Mặc định chọn bản chính của mỗi bài. Chọn nhiều tỷ lệ để xuất cùng một bản thu. Để trống nếu muốn giữ tỷ lệ riêng từng bản.</p>'+
     '<div class="row spread" id="ratios">'+formats.map((f,i)=>'<label><input type="checkbox" value="'+i+'">'+f+'</label>').join('')+'</div>'+
-    '<div id="jobs" class="scroller"></div>'+keepControl()+'<div class="actions"><button class="outline" id="allJobs">Chọn tất cả</button><button class="primary" id="startJobs">Chọn thư mục và xuất</button></div>')
+    '<div id="jobs" class="scroller"></div>'+renderChoices()+keepControl()+'<div class="actions"><button class="outline" id="allJobs">Chọn tất cả</button><button class="primary" id="startJobs">Chọn thư mục và xuất</button></div>')
+  bindRenderChoices(true)
   const boxes=projectTracks().map(t=>{
     const row=document.createElement('label')
     row.className='entry'
@@ -609,12 +610,12 @@ async function runBatch(sources,ratios=[]) {
   const keep=!!($('keepBuild') && $('keepBuild').checked)
   batchActive=true
   historyWarning=''
-  $('dialogbody').querySelectorAll('button,input').forEach(b=>b.disabled=true)
+  $('dialogbody').querySelectorAll('button,input,select').forEach(b=>b.disabled=true)
   batchStop=false
   $('close').hidden=true
   try {
     if(!await rpc('batch')) {
-      $('dialogbody').querySelectorAll('button,input').forEach(b=>b.disabled=false)
+      $('dialogbody').querySelectorAll('button,input,select').forEach(b=>b.disabled=false)
       return
     }
     for(const {t,aspect} of queue) {

@@ -190,7 +190,7 @@ async function testTemplateExport(){
  design().cues=[[200,'Lời minh họa'],[800,'']]
  const doc=brandedTemplate(templateBuiltins()[3].doc,'#ff00ff','#00ffff')
  await rpc('templateValidate',doc)
- applyTemplate(doc,0);fps=30;$('res').selectedIndex=0;settings();changed()
+ applyTemplate(doc,0);fps=30;$('res').selectedIndex=3;$('renderQuality').value='high';settings();changed()
  if(!await flushDraft())throw Error('Template draft failed')
  $('export').click();$('keepBuild').click();await exportVideo()
 }
